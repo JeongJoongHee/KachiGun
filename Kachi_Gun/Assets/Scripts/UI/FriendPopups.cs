@@ -13,8 +13,8 @@ namespace KachiGun
     {
         public const float Off = 100f;   // 탭 줄 높이만큼 창 내용이 아래로
         public const string Title = "컬렉션";
-        public const int SkinTab = 0, FriendTab = 1, SupplyTab = 2;
-        static readonly (string name, string unlock)[] Tabs = { ("코스튬", "skin"), ("카피친구", "friend"), ("보급품", "supply") };   // 11-18 2차 순서 코스튬 → 카피친구 → 보급품
+        public const int SkinTab = 0, FriendTab = 1, SupplyTab = 2, CodexTab = 3;
+        static readonly (string name, string unlock)[] Tabs = { ("코스튬", "skin"), ("카피친구", "friend"), ("보급품", "supply"), ("도감", "codex") };   // 11-18 2차 순서 코스튬 → 카피친구 → 보급품 · 11-20 + 도감(15-1)
 
         readonly List<(Button b, Image lk, GameObject dot)> btns = new();
         readonly int cur;
@@ -24,16 +24,17 @@ namespace KachiGun
         public static CollectionTabs Build(RectTransform content, int cur, Popup self)
         {
             var t = new CollectionTabs(cur);
-            float tw = 280;
+            float tw = 214;   // 11-20 탭 4개 (전 3개 280)
             for (int k = 0; k < Tabs.Length; k++)
             {
                 int i = k;
                 bool sel = i == cur;
                 float th = sel ? 96 : 82;
                 // 상점 탭과 같은 모양: 고른 탭 = 원래 나무색 · 높이 96 / 나머지 = 흐리게 · 높이 82
-                var b = UIKit.ColorBtn(content, new Color(0.55f, 0.36f, 0.22f), new Vector2(tw, th), L.T(Tabs[i].name), sel ? 40 : 36, () => Go(i, self));
+                var b = UIKit.ColorBtn(content, new Color(0.55f, 0.36f, 0.22f), new Vector2(tw, th), L.T(Tabs[i].name), sel ? 38 : 34, () => Go(i, self));
+                UIKit.Fit(UIKit.LabelOf(b), 20);
                 b.name = "CollTab" + i;
-                ((RectTransform)b.transform).Place(0.5f, 1, new Vector2((i - 1) * (tw + 12), sel ? -8 : -22), new Vector2(tw, th), new Vector2(0.5f, 1));
+                ((RectTransform)b.transform).Place(0.5f, 1, new Vector2((i - (Tabs.Length - 1) * 0.5f) * (tw + 12), sel ? -8 : -22), new Vector2(tw, th), new Vector2(0.5f, 1));
                 if (!sel) { b.GetComponent<Image>().color = new Color(0.7f, 0.66f, 0.6f); var tl = UIKit.LabelOf(b); if (tl) tl.color = new Color(1, 1, 1, 0.8f); }
                 var lk = UIKit.KitImg(b.transform, "lock", new Vector2(26, 37), "Lock");
                 lk.rectTransform.Place(1, 0.5f, new Vector2(-22, 0), new Vector2(26, 37), new Vector2(0.5f, 0.5f));
@@ -55,7 +56,7 @@ namespace KachiGun
             {
                 bool open = gm.Unlocked(Tabs[i].unlock);
                 btns[i].lk.gameObject.SetActive(!open);
-                btns[i].dot.SetActive(open && i == FriendTab && gm.AnyFriendReady);
+                btns[i].dot.SetActive(open && (i == FriendTab && gm.AnyFriendReady || i == CodexTab && (gm.AnyCodexReady || gm.AnyResearchReady)));
             }
         }
 
@@ -70,7 +71,7 @@ namespace KachiGun
         public static void Open(int i, Popup from = null)
         {
             if (from) from.Close();
-            Popup p = i switch { SupplyTab => HUD.I.Open<SupplyPopup>(), FriendTab => HUD.I.Open<FriendPopup>(), _ => HUD.I.Open<SkinPopup>() };
+            Popup p = i switch { SupplyTab => HUD.I.Open<SupplyPopup>(), FriendTab => HUD.I.Open<FriendPopup>(), CodexTab => CodexPopup.OpenLast(), _ => HUD.I.Open<SkinPopup>() };
             p.panel.localScale = from ? Vector3.one : p.panel.localScale;   // 탭을 바꿀 땐 창이 다시 커지는 효과 없이
         }
     }
@@ -234,8 +235,10 @@ namespace KachiGun
     /// <summary>11-18 친구 던전 입장 창 (기획 3~7번): 단계 고르기 ◀ ▶ (1 ~ 깬 단계 + 1) · 보스 3마리 · 받을 카드 · 오늘 입장(무료 2 + 광고 3)</summary>
     public class FriendDungeonPopup : Popup
     {
-        protected override Vector2 Size => new(900, 1240);
-        protected override string Title => "친구 던전";
+        protected override Vector2 Size => new(900, 1240 + PopupTabs.H);
+        protected override string Title => "던전";
+        protected override float TabsOff => PopupTabs.H;   // 11-20 [친구 던전 | 차원 균열]
+        PopupTabs tabs;
         Text lvText, info, tickets, poolText;
         Button prev, next, go;
         readonly List<Image> bossImgs = new();
@@ -245,6 +248,7 @@ namespace KachiGun
 
         protected override void Build()
         {
+            tabs = PopupTabs.Build(panel, PopupTabs.Dungeon, 0, this);
             lvText = UIKit.Label(content, "", 58, UIKit.Ink, TextAnchor.MiddleCenter, 0);
             lvText.rectTransform.Place(0.5f, 1, new Vector2(0, -50), new Vector2(420, 80), new Vector2(0.5f, 0.5f));
             prev = UIKit.ColorBtn(content, new Color(0.55f, 0.36f, 0.22f), new Vector2(130, 100), "", 50, () => { GM.FriendSelect(GM.FriendSelLv - 1); Refresh(); });
@@ -303,6 +307,7 @@ namespace KachiGun
 
         public override void Refresh()
         {
+            tabs?.Refresh();
             int lv = GM.FriendSelLv, top = GM.FriendTopLv;
             ShownLv = lv;
             lvText.text = $"Lv.{lv}" + (lv < top ? $" <size=30>({L.T("깬 단계")})</size>" : "");

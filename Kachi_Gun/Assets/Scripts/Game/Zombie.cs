@@ -13,6 +13,9 @@ namespace KachiGun
         public ZombieRow row;
         public double gold;
         public bool isBoss, standStill;
+        public bool execShown;   // 11-20 보스 처형 글자를 띄웠음
+        float slowEnd, slowK;    // 11-20 빙결 · 얼음 수정: slowEnd(Time.time) 까지 이동 속도 x (1 - slowK)
+        SpriteRenderer frostSr;
         Sprite[] f;
         SpriteRenderer flash, shadow;
         Vector3 shadowScale;
@@ -87,6 +90,8 @@ namespace KachiGun
             // 발밑 그림자 (기어 다니는 좀비는 몸이 길어서 넓게)
             z.shadow = Art.Shadow(go.transform, r.shadowW * scaleMul, r.shadowH * scaleMul);
             z.shadowScale = z.shadow.transform.localScale;
+            // 11-20 얼음 수정: 나온 뒤 Crystal_Time 초 동안 느림 (보스 제외)
+            if (!boss && Tactics.CrystalSlow > 0) z.Slow((float)Tactics.CrystalSlow / 100f, (float)Tables.C("Crystal_Time", 2));
             return z;
         }
 
@@ -121,6 +126,7 @@ namespace KachiGun
                 if (Treadmill) want = TreadmillStop ? 0f : speed;
                 else if (left > 0f) want = sp * Mathf.Clamp01(left / 0.6f + 0.15f);
                 if (hitT > 0) want *= 0.35f;
+                if (slowEnd > Time.time) want *= 1f - slowK;   // 11-20 빙결
             }
             curSpeed = Mathf.MoveTowards(curSpeed, want, speed * 5f * dt);
             if (curSpeed > 0.01f)
@@ -206,7 +212,31 @@ namespace KachiGun
             }
 
             UpdateFlash(dt);
+            if (frostSr && frostSr.enabled && slowEnd <= Time.time) frostSr.enabled = false;
         }
+
+        /// <summary>11-20 느리게 (빙결 · 얼음 수정): k = 줄이는 몫(0.4 = 40%), 더 센 쪽 · 더 늦게 끝나는 쪽으로. 파란 빛을 덮음 (좀비 색 칸은 색 번호를 숨겨 써서 건드리지 않음)</summary>
+        public void Slow(float k, float time)
+        {
+            if (dead) return;
+            float now = Time.time;
+            slowK = slowEnd > now ? Mathf.Max(slowK, k) : k;
+            slowEnd = Mathf.Max(slowEnd, now + time);
+            if (!frostSr)
+            {
+                var g = new GameObject("Frost");
+                g.transform.SetParent(transform, false);
+                g.transform.localPosition = new Vector3(0, height * 0.5f, 0);
+                g.transform.localScale = new Vector3(radius * 3.2f, height * 1.3f, 1);
+                frostSr = g.AddComponent<SpriteRenderer>();
+                frostSr.sprite = Art.Glow;
+                frostSr.color = new Color(0.45f, 0.78f, 1f, 0.6f);
+            }
+            frostSr.enabled = true;
+        }
+        public bool Slowed => slowEnd > Time.time;
+        /// <summary>11-20 질주 균열: 이동 속도 배율</summary>
+        public void SpeedMul(float m) => speed *= m;
 
         /// <summary>번쩍임: 셰이더면 몸 그림을 하얗게(보스는 약하게), 아니면 예전 흰 실루엣</summary>
         void UpdateFlash(float dt)
@@ -231,6 +261,7 @@ namespace KachiGun
             base.LateUpdate();
             if (flash) flash.sortingOrder = sr.sortingOrder + 1;
             if (rig) rig.sr.sortingOrder = sr.sortingOrder;
+            if (frostSr) frostSr.sortingOrder = sr.sortingOrder + 3;
         }
 
         /// <summary>보스 실패: 더 맞지 않고(목표에서 빠짐) 오른쪽 화면 밖으로 걸어 나간 뒤 사라짐</summary>
@@ -240,6 +271,7 @@ namespace KachiGun
             dead = true;           // 총알·조준 대상에서 빠짐 (OnTargetDead 는 안 부름 = 보상 없음)
             HideBar();
             hitT = 0;
+            if (frostSr) frostSr.enabled = false;
         }
 
         void RetreatTick(float dt)
@@ -329,7 +361,7 @@ namespace KachiGun
         /// <summary>11-11 드럼통(Effect=Blast): 쓰러진 자리에서 펑 — 주변 좀비에게 이 좀비 최대 체력 x Drum_Blast_Mul (넉백 없음)</summary>
         void Blast()
         {
-            float rad = Tables.Cf("Drum_Blast_Radius");
+            float rad = Tables.Cf("Drum_Blast_Radius") * Tactics.ExplodeRadiusMul;   // 11-20 화약통 인형 · 융단 폭격
             if (rad <= 0 || GameManager.I == null) return;
             Vector2 c = Center;
             Fx.I?.Boom(c, rad);
@@ -337,7 +369,7 @@ namespace KachiGun
             blastBuf.Clear(); blastBuf.AddRange(All);
             foreach (var t in blastBuf)
                 if (t != this && t is Zombie && t.Alive && (t.Center - c).magnitude <= rad + t.radius)
-                    GameManager.I.Damage(t, dmg, c, 1, false);
+                    GameManager.I.Damage(t, dmg, c, 1, false, GameManager.SrcExplode);
             blastBuf.Clear();
         }
 
@@ -348,7 +380,7 @@ namespace KachiGun
             hitT = HitTime;
             // 11-04: 계속 맞아도(레이저·속사) 하얗게 덮이지 않게 — 번쩍임은 0.14초(보스 0.22초)에 한 번
             if (flashCool <= 0) { flashT = FlashTime; flashCool = isBoss ? 0.22f : 0.14f; }
-            if (!isBoss && knock) this.knock = (Pos - from).normalized * 1.1f;
+            if (!isBoss && knock) this.knock = (Pos - from).normalized * 1.1f * Tactics.KnockMul;   // 11-20 근접 제압 넉백
             Fx.I?.Damage(Center + Random.insideUnitCircle * 0.25f, dmg, isBoss, this);
             if (hp <= 0) Die(from, knock);
             else { AudioManager.Play(AudioManager.Sfx.Hit); ShowBar(isBoss); }
@@ -362,6 +394,7 @@ namespace KachiGun
             dead = true;
             hp = 0;
             HideBar();
+            if (frostSr) frostSr.enabled = false;
             sr.sprite = f[Art.ZDie];
             sr.color = Art.TintColor(tint);
             blastPending = row != null && row.Blast;

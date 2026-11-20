@@ -53,6 +53,18 @@ namespace KachiGun
     /// <summary>11-18 카피친구 (Friend.xlsx Friend_List): stat = Atk · Spd · Gold · Boss, 효과 = bonus x 레벨(%), unlockLv = 이 친구 던전 단계부터 나옴</summary>
     public class FriendRow { public int id, unlockLv; public string name, stat, icon; public double bonus, weight, cardMul = 1; }   // 11-18 2차 cardMul = 레벨마다 필요한 카드 배율 (하위 친구일수록 큼)
 
+    // 11-20 2차 업데이트 (업데이트/2차 업데이트/2차_업데이트_기획서.md) — tools/update2_1120.py 가 만든 표
+    /// <summary>분대 탄종 시너지 (Synergy.xlsx Bullet_Synergy): rule = Same · Has · Set · Distinct, types = 탄종들, key = 효과 종류</summary>
+    public class SynergyRow { public string id, name, desc, rule, key; public string[] types; public int priority; public double v1, v2; }
+    /// <summary>좀비 도감 단계 (Codex.xlsx Zombie_Codex)</summary>
+    public class CodexTierRow { public bool boss; public int tier; public long target; public double gems; public int rp; }
+    /// <summary>전술 연구소 (Codex.xlsx Research_Tree): 효과 = valBase + valPer x (Lv-1), 비용 = costBase → costMax 고르게</summary>
+    public class ResearchRow { public string id, branch, name, desc, icon; public int maxLv; public double costBase, costMax, valBase, valPer, val2Base, val2Per; }
+    /// <summary>일일 균열 변이 (Rift.xlsx Rift_Affix)</summary>
+    public class AffixRow { public string id, name, desc, good; public double v1, v2; }
+    /// <summary>유물 (Rift.xlsx Relic_Master): 효과 Lv1 → Lv10 고르게</summary>
+    public class RelicRow { public int index; public string id, grade, name, desc, key, icon; public double weight, v1, v10, w1, w10; }
+
     /// <summary>
     /// 기획 표 (원본 = Kachi_Gun/Table/*.xlsx → [카치건 → 표 변환] 또는 재생할 때 자동으로 Resources/Tables/*.csv).
     /// 시트 하나 = csv 하나. 표 끝(750 스테이지·강화 1500 레벨 등)을 넘으면 마지막 줄의 성장률로 이어서 계산.
@@ -84,6 +96,14 @@ namespace KachiGun
         static readonly List<EnchantRow> enchants = new();
         public static readonly List<FriendRow> Friends = new();
         static readonly List<int> friendNeed = new();   // 11-18 Friend_Level: [lv-1] = 그 레벨이 되는 데 드는 카드
+        // 11-20 2차 업데이트
+        public static readonly List<SynergyRow> Synergies = new();
+        public static readonly List<CodexTierRow> CodexTiers = new();
+        public static readonly List<ResearchRow> Research = new();
+        public static readonly List<AffixRow> Affixes = new();
+        public static readonly List<RelicRow> Relics = new();
+        public static readonly List<(string id, string wave, double weight)> RiftZombies = new();
+        static readonly List<int> relicNeed = new();    // [lv-1] = 그 레벨이 되는 데 드는 조각 (Lv1 = 0)
 
         public static void Load()
         {
@@ -257,6 +277,80 @@ namespace KachiGun
             var fl = Read("Friend_Level");
             fl.Sort((a, b) => a.I("Lv").CompareTo(b.I("Lv")));
             foreach (var r in fl) friendNeed.Add(Math.Max(1, r.I("Cards_Need", 1)));
+
+            // 11-20 2차 업데이트
+            foreach (var r in Read("Bullet_Synergy"))
+                Synergies.Add(new SynergyRow
+                {
+                    id = r.S("Id"), name = r.S("Name"), desc = r.S("Desc"), rule = r.S("Rule_Type"), key = r.S("Effect_Key"),
+                    types = r.S("Types").Split(new[] { '|' }, StringSplitOptions.RemoveEmptyEntries), priority = r.I("Priority"), v1 = r.D("Value1"), v2 = r.D("Value2")
+                });
+            foreach (var r in Read("Zombie_Codex"))
+                CodexTiers.Add(new CodexTierRow { boss = r.S("Role_Type") == "Boss", tier = r.I("Tier"), target = (long)r.D("Kill_Target"), gems = r.D("Reward_Gems"), rp = r.I("Reward_RP") });
+            CodexTiers.Sort((a, b) => a.tier.CompareTo(b.tier));
+            foreach (var r in Read("Research_Tree"))
+                Research.Add(new ResearchRow
+                {
+                    id = r.S("Id"), branch = r.S("Branch"), name = r.S("Name"), desc = r.S("Desc"), icon = r.S("Icon"), maxLv = Math.Max(1, r.I("Max_Lv", 10)),
+                    costBase = r.D("Cost_Base", 1), costMax = r.D("Cost_Max", 1), valBase = r.D("Val_Base"), valPer = r.D("Val_Per_Lv"), val2Base = r.D("Val2_Base"), val2Per = r.D("Val2_Per_Lv")
+                });
+            foreach (var r in Read("Rift_Affix"))
+                Affixes.Add(new AffixRow { id = r.S("Id"), name = r.S("Name"), desc = r.S("Desc"), good = r.S("Good_For"), v1 = r.D("Val1"), v2 = r.D("Val2") });
+            foreach (var r in Read("Rift_Zombies")) RiftZombies.Add((r.S("Id"), r.S("Wave"), Math.Max(0, r.D("Weight", 1))));
+            foreach (var r in Read("Relic_Master"))
+                Relics.Add(new RelicRow
+                {
+                    index = Relics.Count, id = r.S("Id"), grade = r.S("Grade"), name = r.S("Name"), desc = r.S("Desc"), key = r.S("Effect_Key"), icon = r.S("Icon"),
+                    weight = Math.Max(0, r.D("Weight", 1)), v1 = r.D("Val_Lv1"), v10 = r.D("Val_Lv10"), w1 = r.D("Val2_Lv1"), w10 = r.D("Val2_Lv10")
+                });
+            var rl = Read("Relic_Level");
+            rl.Sort((a, b) => a.I("Lv").CompareTo(b.I("Lv")));
+            foreach (var r in rl) relicNeed.Add(Math.Max(0, r.I("Need_Pieces")));
+        }
+
+        // =====================================================================
+        // 11-20 2차 업데이트: 도감 · 연구소 · 균열 · 유물
+        // =====================================================================
+        /// <summary>도감 단계 (tier 1~5) 줄</summary>
+        public static CodexTierRow CodexTier(bool boss, int tier) { Load(); return CodexTiers.Find(c => c.boss == boss && c.tier == tier); }
+        public static int CodexMaxTier(bool boss) { Load(); int m = 0; foreach (var c in CodexTiers) if (c.boss == boss) m = Math.Max(m, c.tier); return m; }
+        public static ResearchRow ResearchOf(string id) { Load(); return Research.Find(r => r.id == id); }
+        /// <summary>그 연구를 lv 레벨로 올리는 비용 (RP)</summary>
+        public static int ResearchCost(ResearchRow r, int lv) => (int)Math.Round(r.costBase + (r.costMax - r.costBase) * (Math.Max(1, lv) - 1) / Math.Max(1, r.maxLv - 1));
+        public static double ResearchVal(ResearchRow r, int lv) => lv <= 0 ? 0 : r.valBase + r.valPer * (lv - 1);
+        public static double ResearchVal2(ResearchRow r, int lv) => lv <= 0 ? 0 : r.val2Base + r.val2Per * (lv - 1);
+        /// <summary>유물 최대 레벨 (Relic_Level 줄 수)</summary>
+        public static int RelicMaxLv { get { Load(); return relicNeed.Count > 0 ? relicNeed.Count : 10; } }
+        /// <summary>lv 레벨이 되는 데 드는 조각 (Lv1 = 0)</summary>
+        public static int RelicNeed(int lv) { Load(); return relicNeed.Count == 0 ? lv : relicNeed[Mathf.Clamp(lv - 1, 0, relicNeed.Count - 1)]; }
+        public static double RelicVal(RelicRow r, int lv) => lv <= 0 ? 0 : r.v1 + (r.v10 - r.v1) * (lv - 1) / Math.Max(1, RelicMaxLv - 1);
+        public static double RelicVal2(RelicRow r, int lv) => lv <= 0 ? 0 : r.w1 + (r.w10 - r.w1) * (lv - 1) / Math.Max(1, RelicMaxLv - 1);
+        /// <summary>균열 단계(1부터) → 맞먹는 스테이지 번호 (Lv.1 = 30-1)</summary>
+        public static int RiftStage(int lv) => Math.Max(0, (Ci("Rift_Ch_Base") + Ci("Rift_Ch_Step") * Math.Max(1, lv) - 1) * 5);
+        /// <summary>균열 보스 체력 = 그 스테이지 좀비 체력 x 그 챕터 보스 배율 x Rift_Boss_Hp_Mul (친구 던전과 같은 식)</summary>
+        public static double RiftBossHp(int lv)
+        {
+            int idx = RiftStage(lv);
+            var b = Stage(idx / 5 * 5 + 4);
+            double mul = b.bossHp > 0 && b.hp > 0 ? b.bossHp / b.hp : C("BossHpMul", 15);
+            return Stage(idx).hp * mul * C("Rift_Boss_Hp_Mul", 1);
+        }
+        public static int RiftShards(int lv) => Ci("Rift_Shards") + Ci("Rift_Shards_Add") * (Math.Max(1, lv) - 1);
+        /// <summary>오늘의 변이 (기기 날짜 yyyyMMdd 를 씨앗으로 — 서버 없이 그날은 늘 같은 변이)</summary>
+        public static AffixRow AffixOf(string day)
+        {
+            Load();
+            if (Affixes.Count == 0) return null;
+            int seed = int.TryParse(day, out var d) ? d : 0;
+            return Affixes[new System.Random(seed).Next(Affixes.Count)];
+        }
+        /// <summary>균열 보스 (단계마다 Boss 줄을 차례로 · k = 거신 균열 두 번째 보스)</summary>
+        public static string RiftBoss(int lv, int k = 0)
+        {
+            Load();
+            var l = RiftZombies.FindAll(z => z.wave == "Boss");
+            if (l.Count == 0) return "minotaur";
+            return l[((Math.Max(1, lv) - 1 + k) % l.Count + l.Count) % l.Count].id;
         }
 
         // =====================================================================

@@ -115,7 +115,7 @@ namespace KachiGun
     {
         protected override Vector2 Size => new(1000, 1600);
         protected override string Title => "상점";
-        Button adGemBtn, adBulletBtn;
+        Button adGemBtn, adBulletBtn, adRelicBtn;
         ScrollRect scroll;
         // 11-17 사용자 "상점에 탭을 추가해서 상품을 배치": Shop 표 Tab(순서 번호) · Tab_Name(탭 글자) 칸 — 고른 탭의 줄만 보임
         int tab;                                          // 고른 탭 번호 (0 = 맨 앞 탭)
@@ -189,6 +189,7 @@ namespace KachiGun
                 else if (r.id == "buff_gold") { act = () => Msg(GM.Buff(false)); price = L.T("광고"); kind = 0; }
                 else if (r.id == "free_gems_ad") { act = () => { Msg(GM.AdGems()); Refresh(); }; price = L.T("광고"); kind = 0; }
                 else if (r.id == "free_bullets_ad") { act = () => { Msg(GM.AdBullets()); Refresh(); }; price = L.T("광고"); kind = 0; }   // 11-18 무료 총알
+                else if (r.id == "free_relic_ad") { act = () => { Msg(GM.AdRelic(() => RelicPullPopup.Show())); Refresh(); }; price = L.T("광고"); kind = 0; }   // 11-20 무료 유물 소환 (30-1 전엔 잠김 글)
                 else if (r.priceType == "Gems")
                 {
                     price = L.T("다이아") + " " + Num.F(GameManager.Digits(r.priceValue));
@@ -230,7 +231,7 @@ namespace KachiGun
                 ((RectTransform)tb.transform).Place(0.5f, 1, new Vector2(x, sel ? -8 : -22), new Vector2(tw, th), new Vector2(0.5f, 1));
                 var tl = UIKit.LabelOf(tb);
                 if (!sel) { tb.GetComponent<Image>().color = new Color(0.7f, 0.66f, 0.6f); if (tl) tl.color = new Color(1, 1, 1, 0.8f); }
-                if (Tables.Shop.Exists(x => x.tab == t && (x.id == "free_gems_ad" || x.id == "free_bullets_ad")))
+                if (Tables.Shop.Exists(x => x.tab == t && (x.id == "free_gems_ad" || x.id == "free_bullets_ad" || x.id == "free_relic_ad")))
                 {
                     var dot = UIKit.KitImg(tb.transform, "badge", new Vector2(34, 34), "Dot");
                     dot.rectTransform.Place(1, 1, new Vector2(8, 8), new Vector2(34, 34), new Vector2(1, 1));
@@ -260,6 +261,7 @@ namespace KachiGun
                 ((RectTransform)b.transform).Place(1, 0.5f, new Vector2(-24, 0), new Vector2(220, 100), new Vector2(1, 0.5f));
                 if (it.id == "free_gems_ad") adGemBtn = b;
                 if (it.id == "free_bullets_ad") adBulletBtn = b;
+                if (it.id == "free_relic_ad") adRelicBtn = b;
                 var srow = Tables.Shop.Find(x => x.id == it.id);
                 if (it.kind == 2 && Iap.FirstBonus(srow)) FirstBadge(rb.transform, b.transform);
                 if (Iap.IsBomb(srow)) Badge(rb.transform, b.transform, L.F("월 {0}회", Iap.BombLimit), Iap.BombMulText(srow) + L.T("배"), "Bomb", it.kind == 3);   // 11-17
@@ -298,7 +300,7 @@ namespace KachiGun
         {
             if (this == null) { Iap.Changed -= Rebuild; return; }
             for (int i = content.childCount - 1; i >= 0; i--) Destroy(content.GetChild(i).gameObject);
-            adGemBtn = null; adBulletBtn = null;
+            adGemBtn = null; adBulletBtn = null; adRelicBtn = null;
             Build();
             Refresh();
         }
@@ -308,12 +310,18 @@ namespace KachiGun
         /// <summary>광고 무료 다이아: 남은 횟수 "광고 2/3"</summary>
         public override void Refresh()
         {
-            foreach (var kv in tabDots) if (kv.Value) kv.Value.SetActive(GM.Unlocked("shop") && (GM.AdGemsLeft > 0 || GM.AdBulletsLeft > 0));   // 11-17 무료 탭 빨간 점 · 11-18 무료 총알도
+            foreach (var kv in tabDots) if (kv.Value) kv.Value.SetActive(GM.Unlocked("shop") && (GM.AdGemsLeft > 0 || GM.AdBulletsLeft > 0 || GM.RelicAdLeft > 0));   // 11-17 무료 탭 빨간 점 · 11-18 무료 총알도 · 11-20 유물
             if (adBulletBtn)
             {
                 int bl = GM.AdBulletsLeft;
                 UIKit.LabelOf(adBulletBtn).text = $"{L.T("광고")} {bl}/{Tables.Ci("AdBullets_Daily")}";
                 UIKit.SetOn(adBulletBtn, bl > 0);
+            }
+            if (adRelicBtn)
+            {
+                int rl = GM.RelicAdLeft;
+                UIKit.LabelOf(adRelicBtn).text = GM.RiftOpen ? $"{L.T("광고")} {rl}/{Tables.Ci("AdRelic_Daily")}" : "30-1";
+                UIKit.SetOn(adRelicBtn, rl > 0);
             }
             if (!adGemBtn) return;
             int left = GM.AdGemsLeft;

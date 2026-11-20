@@ -1,0 +1,9 @@
+﻿Id,Branch,Name,Desc,Max_Lv,Cost_Base,Cost_Max,Total_Cost,Val_Base,Val_Per_Lv,Val2_Base,Val2_Per_Lv,Val_Max,Icon,Note
+res_crit_rate,화력,치명타 훈련,명중할 때 {0}% 확률로 치명타,15,2,6,60,2,2,0,0,30,res_crit_rate,Lv 비용 = Cost_Base → Cost_Max 를 레벨에 따라 고르게(반올림) · 효과 = Val_Base + Val_Per_Lv x (Lv-1) · Desc 의 {0} = 효과 · {1} = Val2
+res_crit_dmg,화력,치명타 증폭,치명타 피해 +{0}% (기본 150%),15,2,6,60,10,10,0,0,150,res_crit_dmg,Lv 비용 = Cost_Base → Cost_Max 를 레벨에 따라 고르게(반올림) · 효과 = Val_Base + Val_Per_Lv x (Lv-1) · Desc 의 {0} = 효과 · {1} = Val2
+res_exec,화력,보스 처형,보스 체력 15% 이하일 때 피해 +{0}%,10,3,8,55,15,5,0,0,60,res_exec,Lv 비용 = Cost_Base → Cost_Max 를 레벨에 따라 고르게(반올림) · 효과 = Val_Base + Val_Per_Lv x (Lv-1) · Desc 의 {0} = 효과 · {1} = Val2
+res_chain,특수,연쇄 번개,명중할 때 {0}% 확률로 주변 3마리에 번개 (공격력 80%),10,3,8,55,4,1,0,0,13,res_chain,Lv 비용 = Cost_Base → Cost_Max 를 레벨에 따라 고르게(반올림) · 효과 = Val_Base + Val_Per_Lv x (Lv-1) · Desc 의 {0} = 효과 · {1} = Val2
+res_frost,특수,빙결 탄두,명중할 때 {0}% 확률로 1.5초 동안 이동 속도 -40% (보스 -15%),10,3,8,55,5,1,0,0,14,res_frost,Lv 비용 = Cost_Base → Cost_Max 를 레벨에 따라 고르게(반올림) · 효과 = Val_Base + Val_Per_Lv x (Lv-1) · Desc 의 {0} = 효과 · {1} = Val2
+res_corpse,특수,연쇄 폭발,처치할 때 {0}% 확률로 주변에 폭발 (그 좀비 최대 체력의 15%),10,3,8,55,8,2,0,0,26,res_corpse,Lv 비용 = Cost_Base → Cost_Max 를 레벨에 따라 고르게(반올림) · 효과 = Val_Base + Val_Per_Lv x (Lv-1) · Desc 의 {0} = 효과 · {1} = Val2
+res_treasure,지원,보물 추적,돈가방 좀비 출현 +{0}% · 돈가방 골드 +{1}%,10,2,6,40,15,15,5,5,150,res_treasure,Lv 비용 = Cost_Base → Cost_Max 를 레벨에 따라 고르게(반올림) · 효과 = Val_Base + Val_Per_Lv x (Lv-1) · Desc 의 {0} = 효과 · {1} = Val2
+res_offline,지원,보급 최적화,방치 최대 시간 +{0}시간 · 방치 효율 +{1}%p,10,2,6,40,0.4,0.4,2,2,4,res_offline,Lv 비용 = Cost_Base → Cost_Max 를 레벨에 따라 고르게(반올림) · 효과 = Val_Base + Val_Per_Lv x (Lv-1) · Desc 의 {0} = 효과 · {1} = Val2

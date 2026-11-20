@@ -516,6 +516,7 @@ namespace KachiGun
                 timerText.color = GM.dungeonTime < 10 ? UIKit.Red : Color.white;
                 leftText.text = GM.mode == GameManager.Mode.Mine ? L.T("다이아") + $" +{GM.dungeonGems:0.0}"
                               : GM.mode == GameManager.Mode.Friend ? L.F("남은 보스 {0}/{1}", GM.FriendBossLeft, GM.dungeonTotal)
+                              : GM.mode == GameManager.Mode.Rift ? L.F("웨이브 {0}/{1} · 남은 좀비 {2}", GM.riftWave, GM.RiftWaves, GM.DungeonLeft)   // 11-20 차원 균열
                               : L.F("남은 좀비 {0}", GM.DungeonLeft);
             }
         }
@@ -594,8 +595,9 @@ namespace KachiGun
             side["mine"].label.text = GM.MineOpen ? $"{MineNav} {S.mineTickets}/{Tables.Ci("MineTickets")}" : MineNav;
             side["boss"].label.text = GM.BossRaidOpen ? $"{L.T("보스")} {S.bossTickets}/{Tables.Ci("BossRaidTickets")}" : L.T("보스");
             side["friend"].label.text = GM.FriendOpen ? $"{L.T("던전")} {S.friendTickets}/{Tables.Ci("FriendDgn_Tickets")}" : L.T("던전");
-            side["friend"].dot.SetActive(GM.FriendOpen && S.friendTickets > 0);
-            side["collection"].dot.SetActive(GM.SkinOpen && GM.FriendOpen && GM.AnyFriendReady);   // 11-18 카피친구 레벨 업 가능
+            side["friend"].dot.SetActive(GM.FriendOpen && S.friendTickets > 0 || GM.RiftOpen && S.riftTickets > 0);   // 11-20 + 차원 균열 입장
+            side["collection"].dot.SetActive(GM.SkinOpen && (GM.FriendOpen && GM.AnyFriendReady || GM.AnyCodexReady || GM.AnyResearchReady));   // 11-18 카피친구 레벨 업 가능 · 11-20 도감 보상 · 연구 가능
+            side["weapon"].dot.SetActive(GM.WeaponOpen && GM.AnyRelicReady);   // 11-20 유물 무료 소환 · 소환 · 레벨 업 가능
             side["mine"].dot.SetActive(GM.MineOpen && S.mineTickets > 0);
             side["boss"].dot.SetActive(GM.BossRaidOpen && S.bossTickets > 0);
             side["shop"].dot.SetActive(GM.Unlocked("shop") && GM.AdGemsLeft > 0);
@@ -904,8 +906,9 @@ namespace KachiGun
         List<RectTransform> UnlockTargets(string id)
         {
             var l = new List<RectTransform>();
-            string sk = id == "supply" || id == "skin" ? "collection" : id == "boss_raid" ? "boss" : id;   // 11-18 코스튬·보급품 = 컬렉션 버튼
+            string sk = id == "supply" || id == "skin" || id == "codex" ? "collection" : id == "boss_raid" ? "boss" : id == "synergy" ? "weapon" : id == "rift" ? "friend" : id;   // 11-18 코스튬·보급품 = 컬렉션 버튼 · 11-20 시너지 = 총알 · 도감 = 컬렉션 · 균열 = 던전
             if (side.TryGetValue(sk, out var sb)) l.Add((RectTransform)sb.b.transform);
+            if (id == "rift" && side.TryGetValue("weapon", out var wb)) l.Add((RectTransform)wb.b.transform);   // 11-20 유물 탭도 같이 열림
             if (id == "mission") l.Add((RectTransform)missionBtn.transform);
             if (id == "eco") l.Add((RectTransform)ecoBtn.transform);
             if (id == "buff") { l.Add((RectTransform)buffAtk.transform); l.Add((RectTransform)buffGold.transform); }
@@ -923,6 +926,7 @@ namespace KachiGun
                 wasOpen[u.id] = open;
                 if (!had || was || !open) continue;
                 UnlockNow(u.id);
+                if (u.id == "rift") Speech.Say("RiftOpen");   // 11-20 "차원문이 열렸다!" 말풍선
                 if (!string.IsNullOrEmpty(u.bannerMsg) && u.bannerMsg != "-") msg = L.T(u.bannerMsg);
             }
             if (msg != null) ShowToast(msg, UIKit.Gold, Mathf.Max(1.8f, (float)Tables.C("Unlock_Toast_Time", 3.5)));
@@ -1015,6 +1019,7 @@ namespace KachiGun
         {
             Make<WeaponPopup>(); Make<WeaponInfoPopup>(); Make<SkinPopup>(); Make<SupplyPopup>(); Make<FriendPopup>(); Make<FriendDungeonPopup>();
             Make<ShopPopup>(); Make<MissionPopup>(); Make<ConfirmPopup>(); Make<ResultPopup>();
+            Make<RelicPopup>(); Make<CodexPopup>(); Make<ResearchPopup>(); Make<RiftPopup>();   // 11-20 2차 업데이트
             var made = new List<Popup>(popups.Values);
             foreach (var p in made) p.gameObject.SetActive(true);
             Canvas.ForceUpdateCanvases();                   // 글자 그물·글꼴 그림을 지금 만듦 (화면에 그려지기 전에 다시 닫음)

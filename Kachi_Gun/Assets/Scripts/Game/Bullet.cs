@@ -15,6 +15,9 @@ namespace KachiGun
         public float life, speed, splash, maxSpeed, accel, turn, hitBonus;
         public double bossMul = 1;          // 보스 피해 배율 (쏜 카피바라의 보급품·슬롯 강화)
         public int grade;                   // 총알 등급 (오오라·폭발 색)
+        public int src;                     // 11-20 피해 종류 (GameManager.Src*)
+        public double pierceStep;           // 11-20 관통 일섬: 꿰뚫을 때마다 피해 + 이 몫
+        int hits;
         SpriteRenderer auraOut, auraIn;     // 11-04 요청_02: A 등급부터 일반탄 네온 오오라 (등급 색)
         float auraT;
         public Target homing;
@@ -41,6 +44,7 @@ namespace KachiGun
             b.gameObject.SetActive(true);
             var k = KindOf(spec.kind);
             b.kind = k; b.grade = grade; b.dmg = dmg; b.pierceLeft = pierce; b.dir = dir.normalized; b.homing = null; b.splash = 0; b.bossMul = bossMul;
+            b.src = k == Kind.Drill ? GameManager.SrcPierce : k == Kind.Missile ? GameManager.SrcExplode : GameManager.SrcBullet; b.pierceStep = 0; b.hits = 0;
             b.speed = Mathf.Max(0.5f, spec.speed); b.maxSpeed = Mathf.Max(b.speed, spec.maxSpeed); b.accel = spec.accel; b.turn = spec.turn; b.hitBonus = spec.hitBonus;
             string path = string.IsNullOrEmpty(spec.sprite) ? "Bullet/bullet_basic" : spec.sprite;
             b.hitSet.Clear();
@@ -124,7 +128,8 @@ namespace KachiGun
                     DistToSeg(t.Pos + Vector2.up * 0.25f, p0, p1) > t.radius) continue;
                 if (kind == Kind.Missile) { Explode(); Recycle(); return; }
                 hitSet.Add(t);
-                GameManager.I.Damage(t, dmg, p0, bossMul);
+                GameManager.I.Damage(t, dmg * (1 + pierceStep * hits), p0, bossMul, true, src);
+                hits++;
                 Fx.I?.Spark(p1, kind == Kind.Drill);
                 pierceLeft--;
                 if (pierceLeft <= 0) { Recycle(); return; }
@@ -138,7 +143,7 @@ namespace KachiGun
             hitBuf.Clear(); hitBuf.AddRange(Target.All);
             foreach (var t in hitBuf)
                 if (t.Alive && (t.Center - c).magnitude <= splash + t.radius)
-                    GameManager.I.Damage(t, dmg, c, bossMul, false);   // 11-04 요청_02: 미사일은 넉백 없음
+                    GameManager.I.Damage(t, dmg, c, bossMul, false, GameManager.SrcExplode);   // 11-04 요청_02: 미사일은 넉백 없음
         }
 
         void Recycle()
@@ -154,7 +159,7 @@ namespace KachiGun
             hitBuf.Clear(); hitBuf.AddRange(Target.All);
             foreach (var t in hitBuf)
                 if (t.Alive && DistToSeg(t.Center, from, to) <= t.radius + hitBonus)
-                    GameManager.I.Damage(t, dmg, from, bossMul);
+                    GameManager.I.Damage(t, dmg, from, bossMul, true, GameManager.SrcLaser);
         }
 
         public static void ClearAll()

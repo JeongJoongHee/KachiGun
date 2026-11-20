@@ -9,9 +9,9 @@ namespace KachiGun
     /// 게임 진행: 스테이지(N-1~N-5, N-5 끝에 변이 오우거 보스) · 도전(60초 섬멸) · 다이아 광산(고정 피해 1) · 보스 던전.
     /// 총알 뽑기/합성·스킨·미션 규칙도 여기서 처리하고, 화면은 HUD 가 그린다.
     /// </summary>
-    public class GameManager : MonoBehaviour
+    public partial class GameManager : MonoBehaviour   // 11-20 2차 업데이트 = GameManager2.cs
     {
-        public enum Mode { Stage, Challenge, Mine, Boss, Friend }   // 11-18 Friend = 친구 던전
+        public enum Mode { Stage, Challenge, Mine, Boss, Friend, Rift }   // 11-18 Friend = 친구 던전 · 11-20 Rift = 차원 균열
         public static GameManager I;
         public Mode mode = Mode.Stage;
         public event Action Changed;          // 골드·레벨 등 화면 갱신
@@ -24,7 +24,7 @@ namespace KachiGun
         public float bossTime;            // 보스 남은 시간
         public bool upgradeHint;          // 보스 실패 뒤 강화 안내 화살표 (강화하면 꺼짐)
         public bool BossFarm => S.bossFarm;
-        public float BossTimeMax { get { float t = Tables.Stage(S.stage).bossTime; return t > 0 ? t : Tables.Cf("BossTime"); } }
+        public float BossTimeMax { get { float t = Tables.Stage(S.stage).bossTime; return (t > 0 ? t : Tables.Cf("BossTime")) + Tactics.TimeBonus; } }   // 11-20 모래시계 · 약점 포착
 
         // 던전
         public float dungeonTime;
@@ -72,6 +72,7 @@ namespace KachiGun
                 case Mode.Stage: StageTick(dt); AutoUpgradeTick(); break;
                 default: DungeonTick(dt); break;
             }
+            Update2Tick(dt);   // 11-20 용의 심장 · 처형 등 (GameManager2.cs)
         }
 
         // =====================================================================
@@ -101,7 +102,7 @@ namespace KachiGun
         public bool AdvanceMode => AdvanceOn && mode == Mode.Stage;
         public static bool BossOnly => Tables.C("Boss_Only", 1) >= 0.5;
         public static bool TravelOn => Tables.C("Travel_On", 1) >= 0.5;
-        public static float AdvanceSpeed => Mathf.Max(0.1f, (float)Tables.C("Advance_Speed", 1.6));
+        public static float AdvanceSpeed => Mathf.Max(0.1f, (float)Tables.C("Advance_Speed", 1.6)) * Tactics.AdvanceMul;   // 11-20 가벼운 부츠
         public bool advancing;          // 분대가 걷는 중 (땅이 흐름)
         public bool traveling;          // 보스 처치 뒤 다음 맵으로 이동 중
         float travelT, travelSpeed;
@@ -341,6 +342,7 @@ namespace KachiGun
                 foreach (var z in Tables.Zombies)
                 {
                     float w = ZombieWeight(z, chapter, biome);
+                    if (z.role == "보물") w *= (float)Tactics.TreasureWeightMul;   // 11-20 보물 추적 · 도적의 주머니
                     all += w;
                     if (w > 0 && z.role == "보물") { tre += w; if (tz == null || Random.value < w / tre) tz = z; }
                 }
@@ -528,6 +530,7 @@ namespace KachiGun
                 Mode.Challenge => new Color(1f, 0.82f, 0.8f),
                 Mode.Boss => new Color(0.8f, 0.68f, 0.68f),
                 Mode.Friend => new Color(0.9f, 0.86f, 0.72f),
+                Mode.Rift => new Color(0.8f, 0.72f, 0.98f),   // 11-20 차원 균열 = 보랏빛
                 _ => Field.ChapterTint(S.Chapter),
             };
             Field.I.SetMap(Tables.Chapter(S.Chapter).mapSprite);   // 11-11 챕터 좀비 색에 맞춘 배경 판 (세모 나무 · 죽은 나무 · 황폐)
@@ -538,11 +541,24 @@ namespace KachiGun
         // 피해·처치
         // =====================================================================
         /// <summary>bossMul = 쏜 카피바라의 보스 피해 배율 (보급품 + 슬롯 강화)</summary>
-        public void Damage(Target t, double dmg, Vector2 from, double bossMul = 1, bool knock = true)
+        /// <summary>11-20 src = 피해 종류 (Src* — 차원 균열 중갑 변이 · 연쇄 번개/폭발이 또 번개를 부르지 않게)</summary>
+        public const int SrcBullet = 0, SrcPierce = 1, SrcLaser = 2, SrcExplode = 3, SrcProc = 4;
+
+        public void Damage(Target t, double dmg, Vector2 from, double bossMul = 1, bool knock = true, int src = SrcBullet)
         {
-            if (mode == Mode.Mine) dmg = 1;      // 광산 = 고정 피해 1
-            else if (t is Zombie z && z.isBoss) dmg *= bossMul;
+            if (mode == Mode.Mine) { t.Hit(1, from, knock); return; }     // 광산 = 고정 피해 1 (11-20 치명타 · 연구 효과 없음)
+            // 11-20 2차 업데이트: 치명타 → 보스(처형 · 광전사의 뿔) → 폭발 → 균열 중갑 → 맞음 → 번개 · 빙결 (GameManager2.cs)
+            double baseDmg = dmg;
+            bool crit = src != SrcProc && Tactics.CritChance > 0 && Random.value * 100 < Tactics.CritChance;
+            if (crit) dmg *= Tactics.CritMul;
+            var z = t as Zombie;
+            if (z != null && z.isBoss) dmg *= bossMul * BossPhaseMul(z);
+            if (src == SrcExplode) dmg *= Tactics.ExplodeDmgMul;
+            if (mode == Mode.Rift) dmg *= ArmorMul(src, crit);
+            Fx.critHit = crit;
             t.Hit(dmg, from, knock);
+            Fx.critHit = false;
+            if (z != null && src != SrcProc && src != SrcExplode) AfterHit(z, baseDmg);
         }
 
         public void OnTargetDead(Target t)
@@ -550,9 +566,12 @@ namespace KachiGun
             if (t is Zombie z)
             {
                 S.statKills++;
+                CodexAdd(z.row);            // 11-20 좀비 도감: 어디서 잡아도
+                if (mode != Mode.Mine) CorpseBlast(z);   // 11-20 연쇄 폭발
+                if (mode == Mode.Rift) { RiftKilled(); return; }
                 if (mode == Mode.Stage)
                 {
-                    double g = z.gold * Stats.GoldMul;
+                    double g = z.gold * Stats.GoldMul * Tactics.PouchGoldMul * (z.row != null && z.row.role == "보물" ? Tactics.TreasureGoldMul : 1);   // 11-20 도적의 주머니 · 보물 추적
                     Fx.I?.Money(z.Center, g, z.isBoss ? 5 : 2);
                     if (z.isBoss) { Speech.SayBoss("BossDie", z); S.statBossKills++; AdvanceStage(true); return; }
                     if (!bossPhase && !S.bossFarm) S.kills++;   // 반복 사냥 중엔 골드만
@@ -686,6 +705,7 @@ namespace KachiGun
             S.inv[a] = -1;
             S.inv[b] = Tables.Code(g + 1, Tables.RandomType(g + 1));   // 한 단계 위 등급, Merge_Weight 비중 (10-24: 일반탄 각 18% · 레이저/미사일 각 14%)
             S.statMerges++;
+            CloverBonus();   // 11-20 행운의 클로버
             AudioManager.Play(AudioManager.Sfx.Merge);
             Notify();
             return null;
@@ -710,6 +730,7 @@ namespace KachiGun
                     S.inv[j] = -1;
                     S.inv[i] = Tables.Code(g + 1, Tables.RandomType(g + 1));   // Merge 와 같은 규칙
                     S.statMerges++;
+                    CloverBonus();
                     made.Add(i);
                     break;
                 }
@@ -729,6 +750,7 @@ namespace KachiGun
                 S.inv[i] = -1; n++;
             }
             if (n == 0) return 0;
+            sum *= Tactics.CloverSalvage;   // 11-20 행운의 클로버
             S.gems += sum;
             S.SaveSoon();
             AudioManager.Play(AudioManager.Sfx.Coin);
@@ -742,7 +764,7 @@ namespace KachiGun
         {
             int c = S.inv[invIdx];
             if (c < 0) return "";
-            double g = Tables.Grade(Tables.GradeOf(c)).salvage;
+            double g = Tables.Grade(Tables.GradeOf(c)).salvage * Tactics.CloverSalvage;   // 11-20 행운의 클로버
             S.inv[invIdx] = -1;
             S.gems += g;
             S.SaveSoon();
@@ -1272,7 +1294,7 @@ namespace KachiGun
             Fx.I?.FlushMoney();
             ClearTargets();
             mode = m;
-            dungeonTime = time;
+            dungeonTime = time + (m != Mode.Mine ? Tactics.TimeBonus : 0);   // 11-20 모래시계 · 약점 포착 (광산 제외)
             dungeonOver = false;
             bossPhase = false; boss = null;
             Squad.I.ResetPosition();
@@ -1298,6 +1320,11 @@ namespace KachiGun
                 friendNextT -= dt;
                 if (friendNextT <= 0) SpawnFriendBoss();
             }
+            if (mode == Mode.Rift && riftNextT > 0)
+            {
+                riftNextT -= dt;
+                if (riftNextT <= 0) NextRiftWave();
+            }
             dungeonTime -= dt;
             if (dungeonTime <= 0)
             {
@@ -1316,6 +1343,7 @@ namespace KachiGun
             string title;
             if (mode == Mode.Challenge) { title = win ? L.F("도전 {0} 성공!", dungeonChapter) : L.T("시간 초과"); if (win) reward = Tables.Challenge(dungeonChapter).reward; }
             else if (mode == Mode.Mine) { title = L.T("채굴 끝!"); reward = Math.Round(dungeonGems, 1); }
+            else if (mode == Mode.Rift) { EndRift(win); return; }   // 11-20 GameManager2.cs
             else if (mode == Mode.Friend)
             {
                 // 11-18 이기면 카드를 여기서 정해 결과 창에 보여 주고, [받기] 때 넣음 · 지면 티켓은 돌아오지 않음 (기획 6번)
@@ -1339,6 +1367,7 @@ namespace KachiGun
                 if (win) GiveFriendCards(friendReward, friendRunLv);
                 friendReward.Clear();
             }
+            else if (mode == Mode.Rift) ClaimRift(reward, win);   // 11-20 파편 (광고 = 배율) · 첫 돌파 보너스
             else if (win || mode == Mode.Mine)
             {
                 S.gems += reward;
@@ -1382,11 +1411,11 @@ namespace KachiGun
                 double hp = Stats.ZombieHp(S.stage);
                 double byDps = hp > 0 ? Stats.SquadDps() / hp : 0;
                 double bySpawn = 1.0 / Math.Max(0.05, st.spawn);
-                return Math.Min(byDps, bySpawn) * Stats.ZombieGold(S.stage) * Stats.GoldMulBase * Tables.C("Offline_Rate", 0.5);
+                return Math.Min(byDps, bySpawn) * Stats.ZombieGold(S.stage) * Stats.GoldMulBase * (Tables.C("Offline_Rate", 0.5) + Tactics.OfflineRatePct / 100);   // 11-20 보급 최적화
             }
         }
 
-        public static double OfflineMaxSec => Tables.C("Offline_MaxHours", 8) * 3600;
+        public static double OfflineMaxSec => (Tables.C("Offline_MaxHours", 8) + Tactics.OfflineHours) * 3600;   // 11-20 보급 최적화
 
         bool offlineReady;   // 첫 프레임 뒤(HUD 다 만든 뒤)부터
 

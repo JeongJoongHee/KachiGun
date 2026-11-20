@@ -11,7 +11,7 @@ namespace KachiGun
         public RectTransform uiLayer;      // HUD 가 넣어 줌 (HUD 아래 층)
         Camera cam;
 
-        class Anim { public Transform t; public SpriteRenderer sr; public Sprite[] frames; public float time, dur, scale; public Vector2 vel; public bool fade; }
+        class Anim { public Transform t; public SpriteRenderer sr; public Sprite[] frames; public float time, dur, scale, grow; public Vector2 vel; public bool fade; }
         readonly List<Anim> anims = new();
         readonly Stack<Anim> animPool = new();   // 11-08: 끝난 효과를 지우지 않고 다시 씀 (맞을 때마다 새로 만들고 지웠음)
         class Pop { public RectTransform rt; public Text tx; public Vector2 vel; public float t, dur; public object key; public double val; public bool dirty; }
@@ -41,7 +41,7 @@ namespace KachiGun
             a.sr.sprite = fr[0];
             a.sr.sortingOrder = order;
             a.sr.color = Color.white;
-            a.frames = fr; a.dur = dur; a.scale = scale; a.time = 0; a.vel = Vector2.zero; a.fade = false;
+            a.frames = fr; a.dur = dur; a.scale = scale; a.time = 0; a.vel = Vector2.zero; a.fade = false; a.grow = 0;
             anims.Add(a);
             return a;
         }
@@ -97,16 +97,48 @@ namespace KachiGun
         }
 
         Sprite[] beam;
-        public void Beam(Vector2 from, Vector2 dir, float len, int grade)
+        public void Beam(Vector2 from, Vector2 dir, float len, int grade, float thickMul = 1f)
         {
             beam ??= new[] { Art.Get("Bullet/laser_beam", 100f, new Vector2(0, 0.5f)) };
             var a = Spawn(beam, from, 0.14f, 1f, 20500);
             a.t.rotation = Quaternion.Euler(0, 0, Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg);
-            float thick = 1f + Mathf.Clamp(grade - 4, 0, 4) * 0.3f;
+            float thick = (1f + Mathf.Clamp(grade - 4, 0, 4) * 0.3f) * thickMul;   // 11-20 프리즘 과부하 = 굵게
             a.t.localScale = new Vector3(len / 0.32f, thick * 1.3f, 1);
             a.scale = -1;   // 크기 고정
             a.fade = true;
             if (grade >= 5) a.sr.color = grade >= 6 ? new Color(1f, 0.7f, 1f) : new Color(0.75f, 1f, 0.8f);
+        }
+
+        // ---------- 11-20 2차 업데이트: 연쇄 번개 · 충격파 ----------
+        /// <summary>a → b 지그재그 번개 (레이저 줄 그림을 하늘색으로 · 3토막)</summary>
+        public void Bolt(Vector2 a, Vector2 b)
+        {
+            if (anims.Count > 150) return;
+            beam ??= new[] { Art.Get("Bullet/laser_beam", 100f, new Vector2(0, 0.5f)) };
+            Vector2 d = b - a, n = new Vector2(-d.y, d.x).normalized;
+            Vector2 p1 = a + d * 0.33f + n * Random.Range(-0.35f, 0.35f), p2 = a + d * 0.66f + n * Random.Range(-0.35f, 0.35f);
+            Seg(a, p1); Seg(p1, p2); Seg(p2, b);
+        }
+
+        void Seg(Vector2 a, Vector2 b)
+        {
+            var s = Spawn(beam, a, 0.28f, 1f, 20600);   // 번개는 조금 오래 (0.18초는 눈에 잘 안 띔)
+            Vector2 d = b - a;
+            s.t.rotation = Quaternion.Euler(0, 0, Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg);
+            s.t.localScale = new Vector3(d.magnitude / 0.32f, 1.0f, 1);
+            s.scale = -1; s.fade = true;
+            s.sr.color = new Color(0.65f, 0.92f, 1f);
+        }
+
+        Sprite[] ringFx;
+        /// <summary>앞으로 퍼지는 충격파 고리 (반지름 radius)</summary>
+        public void Wave(Vector2 p, float radius)
+        {
+            ringFx ??= new[] { Art.Ring };
+            var a = Spawn(ringFx, p, 0.4f, 1f, 20800);
+            a.grow = radius * 2f / 0.7f * 0.5f; a.fade = true; a.scale = -1;
+            a.sr.color = new Color(1f, 0.92f, 0.6f);
+            CamShake(0.08f);
         }
 
         float shake;
@@ -137,6 +169,7 @@ namespace KachiGun
                 if (a.vel != Vector2.zero) { a.t.position += (Vector3)(a.vel * dt); a.vel += Vector2.down * 9f * dt; }
                 if (a.fade) { var c = a.sr.color; c.a = 1 - k; a.sr.color = c; }
                 if (a.scale > 0 && a.frames.Length > 1) a.t.localScale = Vector3.one * a.scale * (0.7f + k * 0.5f);
+                if (a.grow > 0) a.t.localScale = Vector3.one * a.grow * (0.25f + 0.75f * Mathf.Sqrt(k));   // 11-20 충격파 고리가 퍼짐
             }
 
             if (shake > 0 && Field.I)
@@ -153,9 +186,19 @@ namespace KachiGun
         // ---------- UI: 피해 숫자 ----------
         /// <summary>피해 숫자. key(맞은 대상)가 같고 막 뜬 숫자(0.3초 안)가 있으면 새로 띄우지 않고 그 숫자에 더함
         /// — 11-04: 레이저·속사로 빠르게 맞으면 숫자가 겹쳐 읽을 수 없던 것</summary>
+        /// <summary>11-20 GameManager.Damage 가 치명타일 때 켜 두는 동안 뜨는 숫자 = 노란 큰 글자 + "!" (합치지 않음)</summary>
+        public static bool critHit;
+
         public void Damage(Vector2 world, double dmg, bool big, object key = null)
         {
             if (!uiLayer) return;
+            if (critHit)
+            {
+                if (pops.Count > 40) return;
+                var cp = PopText(world + Vector2.up * 0.2f, Num.F(dmg) + "!", new Color(1f, 0.82f, 0.18f), big ? 58 : 48, 0.75f);
+                if (cp != null) { cp.key = null; cp.val = dmg; }
+                return;
+            }
             if (key != null)
                 foreach (var q in pops)
                     if (q.key == key && q.t < 0.3f)

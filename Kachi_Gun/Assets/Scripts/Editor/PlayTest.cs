@@ -706,6 +706,7 @@ namespace KachiGun.EditorTools
                 Check(fpp.gameObject.activeSelf && !HUD.I.Get<SupplyPopup>().gameObject.activeSelf && fpp.Shown.Count == 15, $"[카피친구] 탭 → 15칸 ({fpp.Shown.Count})");
                 CloseAll();
                 int be0 = S.bestEver; S.bestEver = 3; GM.Notify();
+                GameManager.HoldFire = true;   // 11-20 잠김 시험 동안 사격 멈춤 (그 사이 스테이지가 넘어가면 bestEver 가 다시 올라감 — 2차 시너지로 잡는 속도가 빨라져 걸렸음)
                 CollectionTabs.Open(0); yield return Wait(0.3f);
                 GameObject.Find("CollTab2").GetComponent<Button>().onClick.Invoke(); yield return Wait(0.2f);
                 string lt = HUD.I.ToastText;
@@ -719,7 +720,7 @@ namespace KachiGun.EditorTools
                 Check(!GM.FriendOpen && GameObject.Find("Nav_friend").transform.Find("Lock").gameObject.activeSelf, "2-1 전엔 친구 던전 잠김");
                 S.bestEver = 5; GM.Notify(); yield return Wait(0.2f);
                 Check(GM.FriendOpen && !GM.FishOpen, "2-1 에서 친구 던전·카피친구 열림 (보급품은 아직 6-1)");
-                S.bestEver = be0; GM.Notify(); yield return Wait(0.2f);
+                S.bestEver = be0; GameManager.HoldFire = false; GM.Notify(); yield return Wait(0.2f);
 
                 // 친구 던전: 하루 무료 2 + 광고 3 · 던전 N = 스테이지 2N 번째 (1:2)
                 for (int i = 0; i < S.friendLv.Count; i++) { S.friendLv[i] = 0; S.friendCards[i] = 0; }
@@ -865,6 +866,9 @@ namespace KachiGun.EditorTools
                 S.adBulletUsed = 0; S.friendTickets = 2; GM.Notify();
             }
 
+            // 10-2c) 11-20 2차 업데이트 (업데이트/2차 업데이트/2차_업데이트_기획서.md) — 시너지 · 도감 · 연구소 · 차원 균열 · 유물
+            yield return Update2Tour();
+
             // 10-3) 총알 슬롯 강화 (Weapon_Enchant) · 분해
             S.slots[0] = Tables.Code(4, "laser"); Squad.I.Rebuild();
             S.gold += 1e7;
@@ -993,7 +997,7 @@ namespace KachiGun.EditorTools
                 S.adGemUsed = (int)Tables.C("AdGems_Daily", 3); int ub0 = S.adBulletUsed; S.adBulletUsed = Tables.Ci("AdBullets_Daily"); sp.Refresh();   // 11-18 무료 총알도 다 봐야 점이 꺼짐
                 bool dotOff = dot && !dot.gameObject.activeSelf;
                 S.adGemUsed = used0; S.adBulletUsed = ub0; sp.Refresh();
-                Check(sp.CurTab == 3 && freeNames.Count == 4 && freeNames.Contains(L.T("무료 다이아")) && freeNames.Contains(L.T("무료 총알")) && dotOn && dotOff,
+                Check(sp.CurTab == 3 && freeNames.Count == 5 && freeNames.Contains(L.T("무료 다이아")) && freeNames.Contains(L.T("무료 총알")) && freeNames.Contains(L.T("무료 유물 소환")) && dotOn && dotOff,   // 11-20 + 무료 유물 소환
                     $"[무료] 탭 → {freeNames.Count}줄 · 광고 다이아가 남으면 빨간 점({dotOn}) · 다 보면 꺼짐({dotOff})");
                 CloseAll();
                 ShopPopup.OpenGems(); yield return Wait(0.2f);
@@ -1239,7 +1243,7 @@ namespace KachiGun.EditorTools
                         { int mc = Tables.Zombie(nid).minChapter; lo = Mathf.Min(lo, mc); hi = Mathf.Max(hi, mc); where += nid + mc + " "; }
                         var wy = RigData.Get("z_wyvern"); var dr = RigData.Get("z_dragon");
                         Log("11-15 새 좀비 처음 나오는 챕터: " + where);
-                        Check(lo >= 58 && hi <= 150 && Tables.Zombie("yeti").name == "거대 설인" && Tables.Zombie("yetiz").name == "설인 좀비"
+                        Check(lo >= 31 && hi <= 86 && Tables.Zombie("yeti").name == "거대 설인" && Tables.Zombie("yetiz").name == "설인 좀비"
                               && wy != null && wy.A("W") > 0 && dr != null && dr.kind == "crawl" && dr.A("W") == 0 && Tables.Zombie("mimic").Hop && Tables.Zombie("eyeball").name == "눈알 좀비" && RigData.Get("z_spider").kind == "robe" && RigData.Get("z_dog").kind == "crawl",
                             $"11-15 새 좀비 12종 챕터 {lo}~{hi} · 보스 설인 = 거대 설인 · 와이번 날개 · 용 = 두 발 티라노(날개 없음) · 눈알 좀비 · 미믹 깡총 · 개 네발 · 거미 떠다님");
                     }

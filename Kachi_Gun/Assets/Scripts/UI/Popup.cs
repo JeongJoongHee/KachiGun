@@ -16,6 +16,8 @@ namespace KachiGun
         protected virtual bool CloseOnDim => true;
         /// <summary>11-05 (추가 요청/UI 수정.png): 띠 없는 크림 창 + 위 가운데 노란 제목 띠 + 오른쪽 위 빨간 X</summary>
         protected virtual bool PillTitle => false;
+        /// <summary>11-20 위 탭 줄 높이 (PopupTabs) — 내용(content)이 이만큼 아래에서 시작</summary>
+        protected virtual float TabsOff => 0;
 
         protected static SaveData S => SaveData.Cur;
         protected static GameManager GM => GameManager.I;
@@ -58,7 +60,7 @@ namespace KachiGun
                 xb.gameObject.AddComponent<Button>().onClick.AddListener(p.Close);
             }
 
-            p.content = UIKit.Rect(p.panel, "Content").Fill(44, 50, 44, 100);
+            p.content = UIKit.Rect(p.panel, "Content").Fill(44, 50, 44, 100 + p.TabsOff);
             p.Build();
             rt.gameObject.SetActive(false);
             return p;
@@ -529,9 +531,28 @@ namespace KachiGun
             ((RectTransform)p.take.transform).anchoredPosition = new Vector2(0, 10);
         }
 
+        // 11-20 차원 균열: 파편 (광고 x2) + 첫 돌파 보너스(다이아 · 파편) + 황금 균열 골드
+        bool rift;
+        public static void ShowRift(string t, bool win, double shards, double bonusGems, int bonusShards, double gold)
+        {
+            Show(t, win, shards);
+            var p = HUD.I.Get<ResultPopup>();
+            p.rift = true;
+            p.gemIcon.sprite = Art.Get("Relic/shard");
+            if (shards > 0)
+            {
+                string extra = (bonusGems > 0 ? "\n<size=28>" + L.F("첫 돌파 보너스: 다이아 {0} · 파편 {1}", Num.Gem(bonusGems), bonusShards) + "</size>" : "")
+                             + (gold > 0 ? "\n<size=28>" + L.T("골드") + " +" + Num.F(gold) + "</size>" : "");
+                p.body.text = L.T("균열의 파편") + $" +{shards:0}" + extra;
+                ((RectTransform)p.body.transform).sizeDelta = new Vector2(620, 170);
+            }
+        }
+
         public static void Show(string t, bool win, double reward)
         {
             var p = HUD.I.Open<ResultPopup>();
+            p.rift = false;
+            p.gemIcon.sprite = Art.Get("UI/icon_gem");
             if (p.cardRow) { Destroy(p.cardRow.gameObject); p.cardRow = null; }
             ((RectTransform)p.body.transform).sizeDelta = new Vector2(600, 80);
             p.panel.sizeDelta = new Vector2(860, 760);
@@ -556,7 +577,7 @@ namespace KachiGun
             claimed = true;
             base.Close();
             GM.ClaimDungeon(reward * mul, win);
-            if (reward > 0) H.Toast(L.T("다이아") + $" +{reward * mul:0.#}");
+            if (reward > 0) H.Toast(L.T(rift ? "균열의 파편" : "다이아") + $" +{reward * mul:0.#}");
         }
 
         public override void Open() { claimed = false; base.Open(); }

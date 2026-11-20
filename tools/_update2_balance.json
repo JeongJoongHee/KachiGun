@@ -1,0 +1,86 @@
+{
+ "광고 다 봄 · 2차 없음 (1.0.18)": {
+  "ch30": 58,
+  "ch60": 157,
+  "ch100": 298,
+  "ch150": 401,
+  "rift": 0,
+  "rp": 0,
+  "res": {
+   "res_crit_rate": 0,
+   "res_crit_dmg": 0,
+   "res_exec": 0,
+   "res_chain": 0,
+   "res_frost": 0,
+   "res_corpse": 0,
+   "res_treasure": 0,
+   "res_offline": 0
+  },
+  "mul": 1.0,
+  "bmul": 1.0,
+  "relics": 0
+ },
+ "광고 다 봄 · 2차 있음": {
+  "ch30": 22,
+  "ch60": 56,
+  "ch100": 119,
+  "ch150": 171,
+  "rift": 55,
+  "rp": 305.0,
+  "res": {
+   "res_crit_rate": 15,
+   "res_crit_dmg": 15,
+   "res_exec": 10,
+   "res_chain": 10,
+   "res_frost": 0,
+   "res_corpse": 10,
+   "res_treasure": 0,
+   "res_offline": 0
+  },
+  "mul": 22.967603222222223,
+  "bmul": 22.76078646063282,
+  "relics": 116
+ },
+ "광고 안 봄 · 2차 없음 (1.0.18)": {
+  "ch30": 204,
+  "ch60": 493,
+  "ch100": 866,
+  "ch150": 1142,
+  "rift": 0,
+  "rp": 0,
+  "res": {
+   "res_crit_rate": 0,
+   "res_crit_dmg": 0,
+   "res_exec": 0,
+   "res_chain": 0,
+   "res_frost": 0,
+   "res_corpse": 0,
+   "res_treasure": 0,
+   "res_offline": 0
+  },
+  "mul": 1.0,
+  "bmul": 1.0,
+  "relics": 0
+ },
+ "광고 안 봄 · 2차 있음": {
+  "ch30": 84,
+  "ch60": 223,
+  "ch100": 414,
+  "ch150": 583,
+  "rift": 55,
+  "rp": 305.0,
+  "res": {
+   "res_crit_rate": 15,
+   "res_crit_dmg": 15,
+   "res_exec": 10,
+   "res_chain": 10,
+   "res_frost": 0,
+   "res_corpse": 10,
+   "res_treasure": 0,
+   "res_offline": 0
+  },
+  "mul": 22.967603222222223,
+  "bmul": 22.76078646063282,
+  "relics": 116
+ }
+}

@@ -25,7 +25,8 @@ TABLE_COLS = [
     ('Shop_Products', ['Name', 'Description', 'Tab_Name']), ('Chapter_Summary', ['Biome_Name']),
     ('Unlock_Roadmap', ['Lock_Toast_Message', 'Unlock_Banner_Message']), ('Mine_Ore_Spec', ['Name_KR']),
     ('Speech_Lines', ['Text']),
-    ('Friend_List', ['Name']),   # 11-18 카피친구 이름   # 11-14 말풍선 대사 (speech_add_1111.py 가 넣은 줄이 '안 씀'으로 밀리지 않게)
+    ('Friend_List', ['Name']),
+    ('Bullet_Synergy', ['Name', 'Desc']), ('Research_Tree', ['Name', 'Desc', 'Branch']), ('Relic_Master', ['Name', 'Desc']), ('Rift_Affix', ['Name', 'Desc', 'Good_For']),   # 11-20 2차 업데이트   # 11-18 카피친구 이름   # 11-14 말풍선 대사 (speech_add_1111.py 가 넣은 줄이 '안 씀'으로 밀리지 않게)
 ]
 # 코드에 있어도 번역하지 않는 것 (출시 전에 지울 테스트 버튼 등)
 SKIP = {'[테스트용 — 에디터에서만 보임]', '다이아 +1000', '골드 x100', '다음 스테이지', '처음부터', '세이브를 지우고 처음부터 시작할까요?',
@@ -250,6 +251,72 @@ EN.update({
     '던전': 'Dungeon',
     '웜뱃': 'Wombat', '기니피그': 'Guinea Pig', '너구리': 'Raccoon', '고양이': 'Cat', '강아지': 'Puppy', '젖소': 'Cow', '당나귀': 'Donkey',
 })
+
+# ---------- 11-20 2차 업데이트 (시너지 · 도감 · 연구소 · 차원 균열 · 유물) ----------
+EN.update({
+    '처형!': 'Execute!', '행운의 클로버! D 등급 총알 +1': 'Lucky Clover! +1 D-grade bullet', '보스전용': 'Boss',
+    '없는 연구입니다': 'Unknown research', '연구 포인트가 부족합니다 ({0}/{1})': 'Not enough Research Points ({0}/{1})', '되돌릴 연구가 없습니다': 'No research to reset',
+    '균열의 파편이 부족합니다 ({0}/{1})': 'Not enough Rift Shards ({0}/{1})', '없는 유물입니다': 'Unknown relic', '아직 없는 유물입니다': "You don't own this relic yet",
+    '조각이 부족합니다 ({0}/{1})': 'Not enough pieces ({0}/{1})', '장착 칸이 가득 찼습니다 (먼저 하나를 해제하세요)': 'All slots are full (unequip one first)',
+    '차원 균열 Lv.{0}': 'Dimension Rift Lv.{0}', '균열 보스!': 'Rift Boss!', '웨이브 {0}/{1}': 'Wave {0}/{1}', '차원 균열 Lv.{0} 돌파!': 'Dimension Rift Lv.{0} cleared!',
+    '도감': 'Codex', '웨이브 {0}/{1} · 남은 좀비 {2}': 'Wave {0}/{1} · Zombies left {2}', '첫 돌파 보너스: 다이아 {0} · 파편 {1}': 'First clear bonus: {0} gems · {1} shards',
+    '균열의 파편': 'Rift Shards', '유물': 'Relics', '차원 균열': 'Dimension Rift', '분대 시너지': 'Squad Synergy', '아무거나': 'any',
+    '서로 다른 탄종 3개': '3 different types', '지금: {0}': 'Active: {0}', '지금: 없음': 'Active: none',
+    '장착 3칸의 탄종 조합 · 여러 개가 맞으면 위쪽 하나만': 'Based on your 3 equipped ammo types · only the top match applies',
+    '카피바라 왕관 x{0}': 'Capybara Crown x{0}', '차원 균열 Lv.{0} 을 깨면 열립니다': 'Unlocks after clearing Dimension Rift Lv.{0}',
+    '아래 유물을 눌러 장착하세요': 'Tap a relic below to equip it', '전설 확정까지 {0}회': 'Legendary guaranteed in {0}', '빈 칸': 'Empty', '균열 Lv.{0}': 'Rift Lv.{0}',
+    '보유 효과 (장착 안 해도): 공격력 +{0}%': 'Owned bonus (even unequipped): ATK +{0}%', '미보유': 'Not owned', '광고 소환': 'Ad Summon',
+    '1회 소환': 'Summon x1', '파편': 'Shards', '10회 소환': 'Summon x10', '아직 없음': 'Not owned yet', '조각 {0}/{1}': 'Pieces {0}/{1}',
+    '보유 효과: 레벨마다 공격력 +{0}%': 'Owned bonus: ATK +{0}% per level', '레벨 업': 'Level Up', '유물 소환': 'Relic Summon', '조각': 'Piece',
+    '좀비 도감': 'Zombie Codex', '전술 연구소': 'Tactics Lab', '모두 받기': 'Claim All', '받을 보상이 없습니다': 'Nothing to claim',
+    '아직 만나지 못한 좀비입니다': "You haven't met this zombie yet", '{0} · 모든 단계 완료 ({1}마리)': '{0} · all tiers done ({1} kills)',
+    '{0} · {1}/{2}마리 → 다이아 {3} · RP {4}': '{0} · {1}/{2} kills → {3} gems · {4} RP',
+    '발견 {0}/{1} · 받은 단계 {2}/{3} · 연구 포인트 {4}': 'Found {0}/{1} · Tiers {2}/{3} · Research Points {4}', '연구 초기화': 'Reset Research',
+    '오늘 1번 무료': 'Free once today', '연구를 모두 되돌리고 연구 포인트 {0} 을(를) 돌려받을까요?': 'Reset all research and get {0} Research Points back?',
+    '연구 포인트 {0} · 도감 단계를 받으면 모입니다': 'Research Points {0} · earned from Codex tiers', '연구': 'Research',
+    '오늘의 변이': "Today's mutation", '유리한 세팅': 'Good with', '{0}초 안에 균열 보스 {1}마리를 처치!': 'Defeat {1} rift bosses within {0}s!',
+    '{0}초 안에 웨이브 3개를 모두 처치!': 'Clear all 3 waves within {0}s!', '잡졸 {0} · 엘리트 {1} · 보스': '{0} minions · {1} elites · boss',
+    '이기면 균열의 파편 {0}개': 'Win: {0} Rift Shards', '없음 — 3칸 탄종 조합을 맞춰 보세요 (눌러서 목록)': 'None — match your 3 ammo types (tap for list)',
+    '무료 유물 소환': 'Free Relic Summon', '광고 1편 · 유물 1회 소환 · 하루 1번 (차원 균열이 열리면)': '1 ad · 1 relic summon · once a day (after the Rift opens)',
+    'Stage 8-1 에서 열립니다': 'Unlocks at Stage 8-1', '분대 시너지가 열렸습니다!': 'Squad Synergy unlocked!', 'Stage 15-1 에서 열립니다': 'Unlocks at Stage 15-1',
+    '좀비 도감 · 전술 연구소가 열렸습니다!': 'Zombie Codex · Tactics Lab unlocked!', 'Stage 30-1 에서 열립니다': 'Unlocks at Stage 30-1',
+    '차원 균열이 열렸습니다! (2부 개방)': 'The Dimension Rift has opened! (Part 2)', '차원문이 열렸다! 2부 시작이야!': 'The rift is open! Part 2 begins!',
+    '저 너머에서 처음 보는 좀비들이 와!': 'New zombies are coming through!',
+    # 시너지
+    '정밀 사격': 'Precision Fire', '치명타 확률 +{0}% · 치명타 피해 +{1}%': 'Crit chance +{0}% · Crit DMG +{1}%', '근접 제압': 'Close Suppression',
+    '산탄 +{0}발 · 넉백 x{1}': '+{0} pellets · Knockback x{1}', '탄막 폭주': 'Bullet Storm', '공격속도 +{0}% (상한을 넘으면 공격력으로)': 'Attack speed +{0}% (overflow becomes ATK)',
+    '관통 일섬': 'Piercing Flash', '관통 +{0} · 꿰뚫을 때마다 피해 +{1}%': 'Pierce +{0} · +{1}% DMG per pierce', '프리즘 과부하': 'Prism Overload',
+    '보스 피해 +{0}% · 레이저 굵게': 'Boss DMG +{0}% · thicker laser', '융단 폭격': 'Carpet Bombing', '폭발 범위 +{0}% · {1}발마다 대형 미사일(피해 2배)': 'Blast radius +{0}% · big missile every {1} shots (2x DMG)',
+    '화력 지원': 'Fire Support', '보스 피해 +{0}% · 폭발 피해 +{1}%': 'Boss DMG +{0}% · Blast DMG +{1}%', '약점 포착': 'Weak Spot',
+    '치명타 확률 +{0}% · 보스전 시간 +{1}초': 'Crit chance +{0}% · Boss time +{1}s', '제압 사격': 'Suppressing Fire',
+    '{0}번 쏠 때마다 앞으로 충격파 (분대 초당 피해 x{1}%)': 'Shockwave every {0} shots (squad DPS x{1}%)', '전술 분대': 'Tactical Squad', '공격력 +{0}% · 골드 +{1}%': 'ATK +{0}% · Gold +{1}%',
+    # 연구
+    '치명타 훈련': 'Crit Training', '명중할 때 {0}% 확률로 치명타': '{0}% chance to crit on hit', '화력': 'Firepower', '치명타 증폭': 'Crit Amplifier',
+    '치명타 피해 +{0}% (기본 150%)': 'Crit DMG +{0}% (base 150%)', '보스 처형': 'Boss Execution', '보스 체력 15% 이하일 때 피해 +{0}%': '+{0}% DMG when the boss is below 15% HP',
+    '연쇄 번개': 'Chain Lightning', '명중할 때 {0}% 확률로 주변 3마리에 번개 (공격력 80%)': '{0}% chance on hit to zap 3 nearby (80% ATK)', '특수': 'Special',
+    '빙결 탄두': 'Frost Rounds', '명중할 때 {0}% 확률로 1.5초 동안 이동 속도 -40% (보스 -15%)': '{0}% chance on hit to slow by 40% for 1.5s (boss 15%)',
+    '연쇄 폭발': 'Chain Blast', '처치할 때 {0}% 확률로 주변에 폭발 (그 좀비 최대 체력의 15%)': '{0}% chance on kill to explode (15% of its max HP)',
+    '보물 추적': 'Treasure Tracking', '돈가방 좀비 출현 +{0}% · 돈가방 골드 +{1}%': 'Money Bag zombies +{0}% · their gold +{1}%', '지원': 'Support',
+    '보급 최적화': 'Supply Optimization', '방치 최대 시간 +{0}시간 · 방치 효율 +{1}%p': 'Idle max time +{0}h · idle rate +{1}%p',
+    # 유물
+    '황금 모래시계': 'Golden Hourglass', '보스전 · 던전 제한 시간 +{0}초': 'Boss · dungeon time +{0}s', '도적의 주머니': "Thief's Pouch",
+    '스테이지 골드 +{0}% · 돈가방 출현 +{1}%': 'Stage gold +{0}% · Money Bags +{1}%', '날카로운 송곳니': 'Sharp Fang', '치명타 확률 +{0}%': 'Crit chance +{0}%',
+    '가벼운 부츠': 'Light Boots', '분대 전진 속도 +{0}%': 'Squad advance speed +{0}%', '화약통 인형': 'Powder Keg Doll', '폭발 범위 +{0}% · 폭발 피해 +{1}%': 'Blast radius +{0}% · Blast DMG +{1}%',
+    '광전사의 뿔': "Berserker's Horn", '보스 체력 50% 이하일 때 공격력 +{0}%': 'ATK +{0}% when the boss is below 50% HP', '얼음 수정': 'Ice Crystal',
+    '좀비가 나오면 2초 동안 이동 속도 -{0}%': 'New zombies are slowed by {0}% for 2s', '행운의 클로버': 'Lucky Clover',
+    '총알 분해 다이아 +{0}% · 합성할 때 {1}% 확률로 D 총알 하나 더': 'Salvage gems +{0}% · {1}% chance of a bonus D bullet when merging',
+    '용의 심장': 'Dragon Heart', '8초마다 리더가 화염구 (분대 초당 피해 x{0}% 범위 피해)': 'Leader casts a fireball every 8s (squad DPS x{0}% area DMG)',
+    '차원 시계': 'Dimension Clock', '번개 · 빙결 · 연쇄 폭발 확률 x{0}': 'Lightning · Frost · Chain Blast chance x{0}', '카피바라 왕관': 'Capybara Crown',
+    '분대 시너지 효과 x{0}': 'Squad Synergy effect x{0}', '무한의 탄창': 'Infinite Magazine', '{0}발 쏠 때마다 총알 1발 더': '+1 bullet every {0} shots',
+    # 변이
+    '군단 균열': 'Legion Rift', '웨이브 마릿수 x{0} · 한 마리 체력 x{1}': 'Wave size x{0} · HP each x{1}', '미사일 · 산탄 · 연쇄 폭발': 'Missiles · Shotguns · Chain Blast',
+    '중갑 균열': 'Armored Rift', '일반 피해 x{0} · 관통 · 레이저 · 치명타 피해 x{1}': 'Normal DMG x{0} · Pierce · Laser · Crit DMG x{1}', '관통 · 레이저 · 치명타 연구': 'Pierce · Laser · Crit research',
+    '질주 균열': 'Sprint Rift', '좀비 이동 속도 x{0} · 빙결 효과 x{1}': 'Zombie speed x{0} · Frost effect x{1}', '빙결 탄두 · 산탄 넉백': 'Frost Rounds · Shotgun knockback',
+    '거신 균열': 'Titan Rift', '웨이브 1~2 없이 보스 {0}마리 · 파편 x{1}': 'No waves 1-2 · {0} bosses · Shards x{1}', '보스 처형 · 단발/레이저 · 모래시계': 'Boss Execution · Single/Laser · Hourglass',
+    '황금 균열': 'Golden Rift', '돈가방 좀비가 {0}% 섞임 · 이기면 골드 보너스 (좀비 {1}마리분)': '{0}% Money Bag zombies · win for bonus gold ({1} kills worth)',
+    '도적의 주머니 · 보물 추적': "Thief's Pouch · Treasure Tracking",
+})
+
 
 def code_strings():
     """(글자, 파일) — 주석·Debug 줄 제외, $"" 안 한글은 경고"""

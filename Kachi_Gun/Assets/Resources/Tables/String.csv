@@ -95,6 +95,21 @@
 친구 던전 Lv.{0} 성공!,Friend Dungeon Lv.{0} cleared!,Game/GameManager.cs
 보스 처치!,Boss defeated!,Game/GameManager.cs
 세이브를 읽지 못해 예비 세이브로 불러왔습니다,Couldn't read your save - loaded the backup save,Game/GameManager.cs
+처형!,Execute!,Game/GameManager2.cs
+행운의 클로버! D 등급 총알 +1,Lucky Clover! +1 D-grade bullet,Game/GameManager2.cs
+보스전용,Boss,Game/GameManager2.cs
+없는 연구입니다,Unknown research,Game/GameManager2.cs
+연구 포인트가 부족합니다 ({0}/{1}),Not enough Research Points ({0}/{1}),Game/GameManager2.cs
+되돌릴 연구가 없습니다,No research to reset,Game/GameManager2.cs
+균열의 파편이 부족합니다 ({0}/{1}),Not enough Rift Shards ({0}/{1}),Game/GameManager2.cs
+없는 유물입니다,Unknown relic,Game/GameManager2.cs
+아직 없는 유물입니다,You don't own this relic yet,Game/GameManager2.cs
+조각이 부족합니다 ({0}/{1}),Not enough pieces ({0}/{1}),Game/GameManager2.cs
+장착 칸이 가득 찼습니다 (먼저 하나를 해제하세요),All slots are full (unequip one first),Game/GameManager2.cs
+차원 균열 Lv.{0},Dimension Rift Lv.{0},Game/GameManager2.cs
+균열 보스!,Rift Boss!,Game/GameManager2.cs
+웨이브 {0}/{1},Wave {0}/{1},Game/GameManager2.cs
+차원 균열 Lv.{0} 돌파!,Dimension Rift Lv.{0} cleared!,Game/GameManager2.cs
 클라우드 저장,Cloud Save,UI/CloudPopups.cs
 지금 저장,Save Now,UI/CloudPopups.cs
 불러오기,Load,UI/CloudPopups.cs
@@ -123,6 +138,7 @@
 코스튬,Costumes,UI/FriendPopups.cs
 카피친구,Capy Friends,UI/FriendPopups.cs
 보급품,Supplies,UI/FriendPopups.cs
+도감,Codex,UI/FriendPopups.cs
 공격력,Attack,UI/FriendPopups.cs
 공격속도,Attack Speed,UI/FriendPopups.cs
 금전,Gold,UI/FriendPopups.cs
@@ -133,7 +149,7 @@
 공격력 +{0}% · 공격속도 +{1}% · 금전 +{2}% · 보스 +{3}%,ATK +{0}% · SPD +{1}% · Gold +{2}% · Boss +{3}%,UI/FriendPopups.cs
 던전 Lv.{0},Dungeon Lv.{0},UI/FriendPopups.cs
 레벨 업!,Level up!,UI/FriendPopups.cs
-친구 던전,Friend Dungeon,UI/FriendPopups.cs
+던전,Dungeon,UI/FriendPopups.cs
 깬 단계는 왼쪽 버튼으로 다시 골라 도전할 수 있어요,Use the left button to replay cleared levels,UI/FriendPopups.cs
 입장,Enter,UI/FriendPopups.cs
 깬 단계,cleared,UI/FriendPopups.cs
@@ -159,13 +175,13 @@
 동료 2,Ally 2,UI/HUD.cs
 비어 있음,Empty,UI/HUD.cs
 총알,Ammo,UI/HUD.cs
-던전,Dungeon,UI/HUD.cs
 보스,Boss,UI/HUD.cs
 포기,Give Up,UI/HUD.cs
 던전을 포기할까요?\n(사용한 티켓은 돌아오지 않습니다),Give up the dungeon?\n(Used tickets are not refunded),UI/HUD.cs
 눌러서 강화!,Tap to upgrade!,UI/HUD.cs
 절전 모드\n\n화면을 누르면 돌아옵니다,Eco Mode\n\nTap the screen to return,UI/HUD.cs
 남은 보스 {0}/{1},Bosses left {0}/{1},UI/HUD.cs
+웨이브 {0}/{1} · 남은 좀비 {2},Wave {0}/{1} · Zombies left {2},UI/HUD.cs
 남은 좀비 {0},Zombies left {0},UI/HUD.cs
 도전 {0},Challenge {0},UI/HUD.cs
 보스! {0}초,BOSS! {0}s,UI/HUD.cs
@@ -253,6 +269,57 @@
 새 친구!,New!,UI/Popup.cs
 사용한 입장은 돌아오지 않습니다,Used entries are not refunded,UI/Popup.cs
 돌아가기,Back,UI/Popup.cs
+첫 돌파 보너스: 다이아 {0} · 파편 {1},First clear bonus: {0} gems · {1} shards,UI/Popup.cs
+균열의 파편,Rift Shards,UI/Popup.cs
+유물,Relics,UI/Update2Popups.cs
+친구 던전,Friend Dungeon,UI/Update2Popups.cs
+차원 균열,Dimension Rift,UI/Update2Popups.cs
+분대 시너지,Squad Synergy,UI/Update2Popups.cs
+아무거나,any,UI/Update2Popups.cs
+서로 다른 탄종 3개,3 different types,UI/Update2Popups.cs
+지금: {0},Active: {0},UI/Update2Popups.cs
+지금: 없음,Active: none,UI/Update2Popups.cs
+장착 3칸의 탄종 조합 · 여러 개가 맞으면 위쪽 하나만,Based on your 3 equipped ammo types · only the top match applies,UI/Update2Popups.cs
+카피바라 왕관 x{0},Capybara Crown x{0},UI/Update2Popups.cs
+차원 균열 Lv.{0} 을 깨면 열립니다,Unlocks after clearing Dimension Rift Lv.{0},UI/Update2Popups.cs
+아래 유물을 눌러 장착하세요,Tap a relic below to equip it,UI/Update2Popups.cs
+전설 확정까지 {0}회,Legendary guaranteed in {0},UI/Update2Popups.cs
+빈 칸,Empty,UI/Update2Popups.cs
+균열 Lv.{0},Rift Lv.{0},UI/Update2Popups.cs
+보유 효과 (장착 안 해도): 공격력 +{0}%,Owned bonus (even unequipped): ATK +{0}%,UI/Update2Popups.cs
+장착,Equip,UI/Update2Popups.cs
+미보유,Not owned,UI/Update2Popups.cs
+광고 소환,Ad Summon,UI/Update2Popups.cs
+1회 소환,Summon x1,UI/Update2Popups.cs
+파편,Shards,UI/Update2Popups.cs
+10회 소환,Summon x10,UI/Update2Popups.cs
+아직 없음,Not owned yet,UI/Update2Popups.cs
+조각 {0}/{1},Pieces {0}/{1},UI/Update2Popups.cs
+보유 효과: 레벨마다 공격력 +{0}%,Owned bonus: ATK +{0}% per level,UI/Update2Popups.cs
+해제,Unequip,UI/Update2Popups.cs
+레벨 업,Level Up,UI/Update2Popups.cs
+유물 소환,Relic Summon,UI/Update2Popups.cs
+조각,Piece,UI/Update2Popups.cs
+좀비 도감,Zombie Codex,UI/Update2Popups.cs
+전술 연구소,Tactics Lab,UI/Update2Popups.cs
+모두 받기,Claim All,UI/Update2Popups.cs
+받을 보상이 없습니다,Nothing to claim,UI/Update2Popups.cs
+아직 만나지 못한 좀비입니다,You haven't met this zombie yet,UI/Update2Popups.cs
+{0} · 모든 단계 완료 ({1}마리),{0} · all tiers done ({1} kills),UI/Update2Popups.cs
+{0} · {1}/{2}마리 → 다이아 {3} · RP {4},{0} · {1}/{2} kills → {3} gems · {4} RP,UI/Update2Popups.cs
+발견 {0}/{1} · 받은 단계 {2}/{3} · 연구 포인트 {4},Found {0}/{1} · Tiers {2}/{3} · Research Points {4},UI/Update2Popups.cs
+연구 초기화,Reset Research,UI/Update2Popups.cs
+오늘 1번 무료,Free once today,UI/Update2Popups.cs
+연구를 모두 되돌리고 연구 포인트 {0} 을(를) 돌려받을까요?,Reset all research and get {0} Research Points back?,UI/Update2Popups.cs
+연구 포인트 {0} · 도감 단계를 받으면 모입니다,Research Points {0} · earned from Codex tiers,UI/Update2Popups.cs
+무료,Free,UI/Update2Popups.cs
+연구,Research,UI/Update2Popups.cs
+오늘의 변이,Today's mutation,UI/Update2Popups.cs
+유리한 세팅,Good with,UI/Update2Popups.cs
+{0}초 안에 균열 보스 {1}마리를 처치!,Defeat {1} rift bosses within {0}s!,UI/Update2Popups.cs
+{0}초 안에 웨이브 3개를 모두 처치!,Clear all 3 waves within {0}s!,UI/Update2Popups.cs
+잡졸 {0} · 엘리트 {1} · 보스,{0} minions · {1} elites · boss,UI/Update2Popups.cs
+이기면 균열의 파편 {0}개,Win: {0} Rift Shards,UI/Update2Popups.cs
 총알 관리,Ammo,UI/WeaponPopup.cs
 ※ 뽑기는 무조건 D 등급 총알만 나옵니다,※ Draws always give D grade ammo only,UI/WeaponPopup.cs
 일괄 합성,Merge All,UI/WeaponPopup.cs
@@ -263,6 +330,7 @@ D 등급 총알 획득!,Got D grade ammo!,UI/WeaponPopup.cs
 분해,Salvage,UI/WeaponPopup.cs
 카드로 끌어다 놓아 장착 · 같은 등급끼리 겹쳐 합성,Drag onto a card to equip · Drop same-grade ammo together to merge,UI/WeaponPopup.cs
 카드로 끌어다 놓아 장착 · 같은 탄알끼리 겹쳐 합성,Drag onto a card to equip · Drop matching ammo together to merge,UI/WeaponPopup.cs
+없음 — 3칸 탄종 조합을 맞춰 보세요 (눌러서 목록),None — match your 3 ammo types (tap for list),UI/WeaponPopup.cs
 장착 중인 총알은 분해할 수 없습니다,Equipped ammo can't be salvaged,UI/WeaponPopup.cs
 합성할 수 있는 같은 등급 총알이 없습니다,No same-grade ammo to merge,UI/WeaponPopup.cs
 합성할 수 있는 같은 탄알이 없습니다,No matching ammo to merge,UI/WeaponPopup.cs
@@ -278,7 +346,6 @@ D 등급 총알 획득!,Got D grade ammo!,UI/WeaponPopup.cs
 일직선 전부,hits the whole line,UI/WeaponPopup.cs
 공격력 {0} · 연사 {1}초,ATK {0} · fires every {1}s,UI/WeaponPopup.cs
 넘친 공속 → 공격 x{0},Excess speed → ATK x{0},UI/WeaponPopup.cs
-해제,Unequip,UI/WeaponPopup.cs
 장착: 총알을 위 카드로 끌어다 놓으세요,To equip: drag the ammo onto a card above,UI/WeaponPopup.cs
 {0} 을(를) 분해할까요?,Salvage {0}?,UI/WeaponPopup.cs
 기본 카피,Classic Capy,Skin_Table.Name
@@ -465,7 +532,6 @@ D 등급 총알 획득!,Got D grade ammo!,UI/WeaponPopup.cs
 "다이아 27,000개 · 한 달에 3번","27,000 gems · 3 times a month",Shop_Products.Description
 공격력 x2 (5분),Attack x2 (5 min),Shop_Products.Name
 광고 1편 · 연속 시청 시 시간 누적,1 ad · time stacks when watched again,Shop_Products.Description
-무료,Free,Shop_Products.Tab_Name
 금전 획득량 x2 (5분),Gold x2 (5 min),Shop_Products.Name
 모든 광고 제거,Remove All Ads,Shop_Products.Name
 광고 없이 바로 보상 + 다이아 1000,"Rewards without ads + 1,000 gems",Shop_Products.Description
@@ -484,6 +550,8 @@ SS급 미사일탄,SS Missile,Shop_Products.Name
 1회 한정 · SS 미사일탄 1개 · 빈 칸에 바로 장착,One-time offer · 1 SS Missile · auto-equipped,Shop_Products.Description
 무료 총알,Free Bullets,Shop_Products.Name
 광고 1편 · D 등급 총알 1개 · 하루 3번,1 ad · 1 D-grade bullet · 3 per day,Shop_Products.Description
+무료 유물 소환,Free Relic Summon,Shop_Products.Name
+광고 1편 · 유물 1회 소환 · 하루 1번 (차원 균열이 열리면),1 ad · 1 relic summon · once a day (after the Rift opens),Shop_Products.Description
 폐허 숲길,Ruined Forest Trail,Chapter_Summary.Biome_Name
 오염된 해안,Polluted Coast,Chapter_Summary.Biome_Name
 사막 도로,Desert Road,Chapter_Summary.Biome_Name
@@ -502,6 +570,12 @@ Stage 10-1 에서 열립니다,Unlocks at Stage 10-1,Unlock_Roadmap.Lock_Toast_M
 보스 던전이 열렸습니다!,Boss Dungeon unlocked!,Unlock_Roadmap.Unlock_Banner_Message
 Stage 2-1 에서 열립니다,Unlocks at Stage 2-1,Unlock_Roadmap.Lock_Toast_Message
 친구 던전이 열렸습니다!,Friend Dungeon unlocked!,Unlock_Roadmap.Unlock_Banner_Message
+Stage 8-1 에서 열립니다,Unlocks at Stage 8-1,Unlock_Roadmap.Lock_Toast_Message
+분대 시너지가 열렸습니다!,Squad Synergy unlocked!,Unlock_Roadmap.Unlock_Banner_Message
+Stage 15-1 에서 열립니다,Unlocks at Stage 15-1,Unlock_Roadmap.Lock_Toast_Message
+좀비 도감 · 전술 연구소가 열렸습니다!,Zombie Codex · Tactics Lab unlocked!,Unlock_Roadmap.Unlock_Banner_Message
+Stage 30-1 에서 열립니다,Unlocks at Stage 30-1,Unlock_Roadmap.Lock_Toast_Message
+차원 균열이 열렸습니다! (2부 개방),The Dimension Rift has opened! (Part 2),Unlock_Roadmap.Unlock_Banner_Message
 큰 푸른 보석,Big Blue Gem,Mine_Ore_Spec.Name_KR
 작은 푸른 보석,Small Blue Gem,Mine_Ore_Spec.Name_KR
 회색 바위,Gray Rock,Mine_Ore_Spec.Name_KR
@@ -613,6 +687,8 @@ Stage 2-1 에서 열립니다,Unlocks at Stage 2-1,Unlock_Roadmap.Lock_Toast_Mes
 곧 안 간지러울걸!,Won't tickle for long!,Speech_Lines.Text
 이제 알았어?,Took you long enough?,Speech_Lines.Text
 ㅇㅋ 기달!,"OK, wait for us!",Speech_Lines.Text
+차원문이 열렸다! 2부 시작이야!,The rift is open! Part 2 begins!,Speech_Lines.Text
+저 너머에서 처음 보는 좀비들이 와!,New zombies are coming through!,Speech_Lines.Text
 토끼,Rabbit,Friend_List.Name
 다람쥐,Squirrel,Friend_List.Name
 햄스터,Hamster,Friend_List.Name
@@ -628,6 +704,84 @@ Stage 2-1 에서 열립니다,Unlocks at Stage 2-1,Unlock_Roadmap.Lock_Toast_Mes
 강아지,Puppy,Friend_List.Name
 젖소,Cow,Friend_List.Name
 당나귀,Donkey,Friend_List.Name
+정밀 사격,Precision Fire,Bullet_Synergy.Name
+치명타 확률 +{0}% · 치명타 피해 +{1}%,Crit chance +{0}% · Crit DMG +{1}%,Bullet_Synergy.Desc
+근접 제압,Close Suppression,Bullet_Synergy.Name
+산탄 +{0}발 · 넉백 x{1},+{0} pellets · Knockback x{1},Bullet_Synergy.Desc
+탄막 폭주,Bullet Storm,Bullet_Synergy.Name
+공격속도 +{0}% (상한을 넘으면 공격력으로),Attack speed +{0}% (overflow becomes ATK),Bullet_Synergy.Desc
+관통 일섬,Piercing Flash,Bullet_Synergy.Name
+관통 +{0} · 꿰뚫을 때마다 피해 +{1}%,Pierce +{0} · +{1}% DMG per pierce,Bullet_Synergy.Desc
+프리즘 과부하,Prism Overload,Bullet_Synergy.Name
+보스 피해 +{0}% · 레이저 굵게,Boss DMG +{0}% · thicker laser,Bullet_Synergy.Desc
+융단 폭격,Carpet Bombing,Bullet_Synergy.Name
+폭발 범위 +{0}% · {1}발마다 대형 미사일(피해 2배),Blast radius +{0}% · big missile every {1} shots (2x DMG),Bullet_Synergy.Desc
+화력 지원,Fire Support,Bullet_Synergy.Name
+보스 피해 +{0}% · 폭발 피해 +{1}%,Boss DMG +{0}% · Blast DMG +{1}%,Bullet_Synergy.Desc
+약점 포착,Weak Spot,Bullet_Synergy.Name
+치명타 확률 +{0}% · 보스전 시간 +{1}초,Crit chance +{0}% · Boss time +{1}s,Bullet_Synergy.Desc
+제압 사격,Suppressing Fire,Bullet_Synergy.Name
+{0}번 쏠 때마다 앞으로 충격파 (분대 초당 피해 x{1}%),Shockwave every {0} shots (squad DPS x{1}%),Bullet_Synergy.Desc
+전술 분대,Tactical Squad,Bullet_Synergy.Name
+공격력 +{0}% · 골드 +{1}%,ATK +{0}% · Gold +{1}%,Bullet_Synergy.Desc
+치명타 훈련,Crit Training,Research_Tree.Name
+명중할 때 {0}% 확률로 치명타,{0}% chance to crit on hit,Research_Tree.Desc
+화력,Firepower,Research_Tree.Branch
+치명타 증폭,Crit Amplifier,Research_Tree.Name
+치명타 피해 +{0}% (기본 150%),Crit DMG +{0}% (base 150%),Research_Tree.Desc
+보스 처형,Boss Execution,Research_Tree.Name
+보스 체력 15% 이하일 때 피해 +{0}%,+{0}% DMG when the boss is below 15% HP,Research_Tree.Desc
+연쇄 번개,Chain Lightning,Research_Tree.Name
+명중할 때 {0}% 확률로 주변 3마리에 번개 (공격력 80%),{0}% chance on hit to zap 3 nearby (80% ATK),Research_Tree.Desc
+특수,Special,Research_Tree.Branch
+빙결 탄두,Frost Rounds,Research_Tree.Name
+명중할 때 {0}% 확률로 1.5초 동안 이동 속도 -40% (보스 -15%),{0}% chance on hit to slow by 40% for 1.5s (boss 15%),Research_Tree.Desc
+연쇄 폭발,Chain Blast,Research_Tree.Name
+처치할 때 {0}% 확률로 주변에 폭발 (그 좀비 최대 체력의 15%),{0}% chance on kill to explode (15% of its max HP),Research_Tree.Desc
+보물 추적,Treasure Tracking,Research_Tree.Name
+돈가방 좀비 출현 +{0}% · 돈가방 골드 +{1}%,Money Bag zombies +{0}% · their gold +{1}%,Research_Tree.Desc
+지원,Support,Research_Tree.Branch
+보급 최적화,Supply Optimization,Research_Tree.Name
+방치 최대 시간 +{0}시간 · 방치 효율 +{1}%p,Idle max time +{0}h · idle rate +{1}%p,Research_Tree.Desc
+황금 모래시계,Golden Hourglass,Relic_Master.Name
+보스전 · 던전 제한 시간 +{0}초,Boss · dungeon time +{0}s,Relic_Master.Desc
+도적의 주머니,Thief's Pouch,Relic_Master.Name
+스테이지 골드 +{0}% · 돈가방 출현 +{1}%,Stage gold +{0}% · Money Bags +{1}%,Relic_Master.Desc
+날카로운 송곳니,Sharp Fang,Relic_Master.Name
+치명타 확률 +{0}%,Crit chance +{0}%,Relic_Master.Desc
+가벼운 부츠,Light Boots,Relic_Master.Name
+분대 전진 속도 +{0}%,Squad advance speed +{0}%,Relic_Master.Desc
+화약통 인형,Powder Keg Doll,Relic_Master.Name
+폭발 범위 +{0}% · 폭발 피해 +{1}%,Blast radius +{0}% · Blast DMG +{1}%,Relic_Master.Desc
+광전사의 뿔,Berserker's Horn,Relic_Master.Name
+보스 체력 50% 이하일 때 공격력 +{0}%,ATK +{0}% when the boss is below 50% HP,Relic_Master.Desc
+얼음 수정,Ice Crystal,Relic_Master.Name
+좀비가 나오면 2초 동안 이동 속도 -{0}%,New zombies are slowed by {0}% for 2s,Relic_Master.Desc
+행운의 클로버,Lucky Clover,Relic_Master.Name
+총알 분해 다이아 +{0}% · 합성할 때 {1}% 확률로 D 총알 하나 더,Salvage gems +{0}% · {1}% chance of a bonus D bullet when merging,Relic_Master.Desc
+용의 심장,Dragon Heart,Relic_Master.Name
+8초마다 리더가 화염구 (분대 초당 피해 x{0}% 범위 피해),Leader casts a fireball every 8s (squad DPS x{0}% area DMG),Relic_Master.Desc
+차원 시계,Dimension Clock,Relic_Master.Name
+번개 · 빙결 · 연쇄 폭발 확률 x{0},Lightning · Frost · Chain Blast chance x{0},Relic_Master.Desc
+카피바라 왕관,Capybara Crown,Relic_Master.Name
+분대 시너지 효과 x{0},Squad Synergy effect x{0},Relic_Master.Desc
+무한의 탄창,Infinite Magazine,Relic_Master.Name
+{0}발 쏠 때마다 총알 1발 더,+1 bullet every {0} shots,Relic_Master.Desc
+군단 균열,Legion Rift,Rift_Affix.Name
+웨이브 마릿수 x{0} · 한 마리 체력 x{1},Wave size x{0} · HP each x{1},Rift_Affix.Desc
+미사일 · 산탄 · 연쇄 폭발,Missiles · Shotguns · Chain Blast,Rift_Affix.Good_For
+중갑 균열,Armored Rift,Rift_Affix.Name
+일반 피해 x{0} · 관통 · 레이저 · 치명타 피해 x{1},Normal DMG x{0} · Pierce · Laser · Crit DMG x{1},Rift_Affix.Desc
+관통 · 레이저 · 치명타 연구,Pierce · Laser · Crit research,Rift_Affix.Good_For
+질주 균열,Sprint Rift,Rift_Affix.Name
+좀비 이동 속도 x{0} · 빙결 효과 x{1},Zombie speed x{0} · Frost effect x{1},Rift_Affix.Desc
+빙결 탄두 · 산탄 넉백,Frost Rounds · Shotgun knockback,Rift_Affix.Good_For
+거신 균열,Titan Rift,Rift_Affix.Name
+웨이브 1~2 없이 보스 {0}마리 · 파편 x{1},No waves 1-2 · {0} bosses · Shards x{1},Rift_Affix.Desc
+보스 처형 · 단발/레이저 · 모래시계,Boss Execution · Single/Laser · Hourglass,Rift_Affix.Good_For
+황금 균열,Golden Rift,Rift_Affix.Name
+돈가방 좀비가 {0}% 섞임 · 이기면 골드 보너스 (좀비 {1}마리분),{0}% Money Bag zombies · win for bonus gold ({1} kills worth),Rift_Affix.Desc
+도적의 주머니 · 보물 추적,Thief's Pouch · Treasure Tracking,Rift_Affix.Good_For
 친구,Friends,(지금은 안 씀) UI/HUD.cs
 광고 1편 · D 등급 총알 5개 · 하루 3번,1 ad · 5 D-grade bullets · 3 per day,(지금은 안 씀) Shop_Products.Description
 코스튬이 열렸습니다!,Costumes unlocked!,(지금은 안 씀) Unlock_Roadmap.Unlock_Banner_Message
@@ -644,7 +798,6 @@ Stage 2-1 에서 열립니다,Unlocks at Stage 2-1,Unlock_Roadmap.Lock_Toast_Mes
 불러오기 · 구매 복원 · 문의,Load · Restore · Contact,(지금은 안 씀) UI/MenuPopups.cs
 클라우드 저장·결제 복원·문의는 준비 중입니다,"Cloud save, restore and contact are coming soon",(지금은 안 씀) UI/MenuPopups.cs
 같은 탄알을 겹쳐서 합성하세요!,Drop matching ammo together to merge!,(지금은 안 씀) UI/WeaponPopup.cs
-장착,Equip,(지금은 안 씀) UI/WeaponPopup.cs
 "(칸 +{0}, 이 등급은 +{1}까지)","(slot +{0}, this grade caps at +{1})",(지금은 안 씀) UI/WeaponPopup.cs
 최대 +{0},max +{0},(지금은 안 씀) UI/WeaponPopup.cs
 공격 +{0}% · 속도 +{1}% · 보스 +{2}%,ATK +{0}% · SPD +{1}% · Boss +{2}%,(지금은 안 씀) UI/WeaponPopup.cs

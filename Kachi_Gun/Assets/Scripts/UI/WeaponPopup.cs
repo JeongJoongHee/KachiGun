@@ -16,9 +16,16 @@ namespace KachiGun
     /// </summary>
     public class WeaponPopup : Popup
     {
-        protected override Vector2 Size => new(1010, 1590);
+        // 11-20 2차 업데이트: 위 탭 [총알 | 유물] (TabsOff) + 장착 카드 아래 시너지 띠 (SynH)
+        public const float TabH = 100f, SynH = 76f;
+        protected override Vector2 Size => new(1010, 1590 + TabH + SynH);
         protected override string Title => "총알 관리";
         protected override bool PillTitle => true;
+        protected override float TabsOff => TabH;
+        PopupTabs tabs;
+        Button synBtn;
+        Text synText;
+        public string SynergyShown => synText ? synText.text : "";
         readonly WeaponCell[] slots = new WeaponCell[SaveData.SlotCount];
         readonly Text[] slotAtk = new Text[SaveData.SlotCount], slotSpd = new Text[SaveData.SlotCount];
         readonly WeaponCell[] inv = new WeaponCell[SaveData.InvSize];
@@ -87,7 +94,14 @@ namespace KachiGun
             }
 
             // ---- 인벤토리 5x4 (11-05 밤: 판에 꽉 차게 — 칸 172 · 사이 6 · 판 안쪽 여백 10) ----
-            const float cs = 172, gap = 6, pad = 10, gridTop = -460;
+            tabs = PopupTabs.Build(panel, PopupTabs.Weapon, 0, this);
+            // ---- 11-20 시너지 띠 (누르면 시너지 목록) ----
+            synBtn = UIKit.KitBtn(content, "wood_dark", new Vector2(930, 64), null, 0, () => H.Open<SynergyListPopup>(), "SynergyBar");
+            ((RectTransform)synBtn.transform).Place(0.5f, 1, new Vector2(0, -450), new Vector2(930, 64), new Vector2(0.5f, 1));
+            synText = UIKit.Fit(UIKit.Label(synBtn.transform, "", 30, Color.white, TextAnchor.MiddleCenter, 2), 18);
+            synText.rectTransform.Fill(16, 6, 16, 4);
+
+            const float cs = 172, gap = 6, pad = 10, gridTop = -460 - SynH;
             float gw = 5 * cs + 4 * gap + 2 * pad, gh = 4 * cs + 3 * gap + 2 * pad;
             var gridBg = UIKit.Box(content, new Color(0.95f, 0.89f, 0.76f), "GridBg");
             gridBg.rectTransform.Place(0.5f, 1, new Vector2(0, gridTop), new Vector2(gw, gh), new Vector2(0.5f, 1));
@@ -101,12 +115,12 @@ namespace KachiGun
             }
 
             hint = UIKit.Label(content, "", 34, UIKit.Ink, TextAnchor.MiddleCenter, 0);
-            hint.rectTransform.Place(0.5f, 1, new Vector2(0, -1214), new Vector2(900, 46), new Vector2(0.5f, 0.5f));   // 11-14 아래 뽑기 안내 줄 자리만큼 위로 (전 -1236)
+            hint.rectTransform.Place(0.5f, 1, new Vector2(0, -1214 - SynH), new Vector2(900, 46), new Vector2(0.5f, 0.5f));   // 11-14 아래 뽑기 안내 줄 자리만큼 위로 (전 -1236)
             UIKit.Fit(hint, 22);
             // 11-14 사용자 "뽑기는 무조건 D등급만 나온다는 문구를 무기 뽑기창에": 판 아래 · 뽑기 버튼 바로 위
             var gn = UIKit.Fit(UIKit.Label(content, L.T("※ 뽑기는 무조건 D 등급 총알만 나옵니다"), 28, new Color(0.72f, 0.27f, 0.2f), TextAnchor.MiddleCenter, 0), 18);
             gn.name = "GachaNote";
-            gn.rectTransform.Place(0.5f, 1, new Vector2(0, -1258), new Vector2(900, 36), new Vector2(0.5f, 0.5f));
+            gn.rectTransform.Place(0.5f, 1, new Vector2(0, -1258 - SynH), new Vector2(900, 36), new Vector2(0.5f, 0.5f));
             gn.raycastTarget = false;
 
             // ---- 아래 버튼 3개 ----
@@ -155,6 +169,8 @@ namespace KachiGun
 
         public override void Refresh()
         {
+            tabs?.Refresh();
+            RefreshSynergy();
             for (int i = 0; i < slots.Length; i++)
             {
                 int code = S.slots[i];
@@ -188,6 +204,16 @@ namespace KachiGun
                 mergeBtn.GetComponent<Image>().color = Color.white;
                 salvageLabel.text = L.T("분해");
             }
+        }
+
+        /// <summary>11-20 시너지 띠: 켜진 시너지 이름 + 효과 / 없으면 조합 안내 / 8-1 전 = 잠김</summary>
+        void RefreshSynergy()
+        {
+            if (!synText) return;
+            if (!Tactics.SynergyOpen) { synText.text = $"<color=#d0c2b0>{L.T("분대 시너지")} · {GM.LockMsg("synergy")}</color>"; return; }
+            var r = Tactics.Active;
+            synText.text = r == null ? $"{L.T("분대 시너지")}: <color=#d0c2b0>{L.T("없음 — 3칸 탄종 조합을 맞춰 보세요 (눌러서 목록)")}</color>"
+                                     : $"<color=#ffd34d>{L.T(r.name)}</color> · {Tactics.SynText(r)}";
         }
 
         /// <summary>칸을 누름: 고르기 중이면 인벤토리 총알 고르기/빼기, 아니면 정보 창</summary>
