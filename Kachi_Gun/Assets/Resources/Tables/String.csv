@@ -576,7 +576,7 @@ D 등급 총알 획득!,Got D grade ammo!,UI/WeaponPopup.cs
 광고 1편 · 연속 시청 시 시간 누적,1 ad · time stacks when watched again,Shop_Products.Description
 금전 획득량 x2 (5분),Gold x2 (5 min),Shop_Products.Name
 모든 광고 제거,Remove All Ads,Shop_Products.Name
-광고 없이 바로 보상 + 다이아 1000,"Rewards without ads + 1,000 gems",Shop_Products.Description
+광고 없이 바로 보상 + 다이아 1000 · 비밀던전·보스·친구 던전 소탕,"No ads, instant rewards · Sweep for Secret/Boss/Friend dungeons",Shop_Products.Description
 패키지,Packs,Shop_Products.Tab_Name
 자동강화 패키지,Auto Upgrade Pack,Shop_Products.Name
 하단 강화 자동 + 다이아 500,Upgrades buy themselves + 500 gems,Shop_Products.Description
@@ -874,6 +874,7 @@ Stage 35-1 에서 열립니다,Unlocks at Stage 35-1,Unlock_Roadmap.Lock_Toast_M
 SS 등급 이상 단발 · 산탄 · 속사 · 관통 · 레이저 총알 공격력 상향,SS+ single · shotgun · rapid · piercing · laser bullets deal more damage,Patch_Notes.Text
 상점: 연구 슬롯 · SSS 등급 랜덤 총알 · 무료 균열의 파편,Shop: research slots · random SSS bullet · free rift shards,Patch_Notes.Text
 보스 체력은 화면 아래 막대로 · 업데이트 내용은 설정에서 다시 볼 수 있어요,Boss HP bar moved to the bottom · Update notes are in Settings,Patch_Notes.Text
+광고 없이 바로 보상 + 다이아 1000,"Rewards without ads + 1,000 gems",(지금은 안 씀) Shop_Products.Description
 차원 균열 · 유물 12종 (Stage 45-1): 매일 바뀌는 변이 · 균열의 파편으로 유물 소환,Dimension Rift · 12 Relics (Stage 45-1): daily mutations · summon relics with rift shards,(지금은 안 씀) Patch_Notes.Text
 Stage 45-1 에서 열립니다,Unlocks at Stage 45-1,(지금은 안 씀) Unlock_Roadmap.Lock_Toast_Message
 {0} 최대 레벨 · {1} +{2}%,{0} max level · {1} +{2}%,(지금은 안 씀) UI/FriendPopups.cs
