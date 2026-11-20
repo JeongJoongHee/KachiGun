@@ -19,7 +19,7 @@ namespace KachiGun.EditorTools
             // ---------- 표 ----------
             Check(Tables.Synergies.Count == 10 && Tables.Research.Count == 8 && Tables.Relics.Count == 12 && Tables.Affixes.Count == 5 && Tables.RelicMaxLv == 10 && Tables.CodexTiers.Count == 10,
                   $"2차 표: 시너지 {Tables.Synergies.Count} · 연구 {Tables.Research.Count} · 유물 {Tables.Relics.Count} · 변이 {Tables.Affixes.Count} · 유물 최대 Lv.{Tables.RelicMaxLv}");
-            Check(Tables.Unlock("synergy")?.stageIdx == 70 && Tables.Unlock("codex")?.stageIdx == 120 && Tables.Unlock("rift")?.stageIdx == 220, "해금 (2차 수정): 시너지 15-1 · 도감·연구소 25-1 · 차원 균열 45-1");
+            Check(Tables.Unlock("synergy")?.stageIdx == 70 && Tables.Unlock("codex")?.stageIdx == 120 && Tables.Unlock("rift")?.stageIdx == 170, "해금: 시너지 15-1 · 도감·연구소 25-1 · 차원 균열 · 유물 35-1");
             Check(Tables.Zombie("skeleton").minChapter == 45 && Tables.Zombie("eyeball").minChapter == 100 && Tables.Zombie("golem").minChapter == 75, "판타지 좀비 12종 45~100 챕터 (5챕터 간격)");
             int need = 0; for (int lv = 2; lv <= 10; lv++) need += Tables.RelicNeed(lv);
             int rpAll = 0; foreach (var r in Tables.Research) for (int lv = 1; lv <= r.maxLv; lv++) rpAll += Tables.ResearchCost(r, lv);
@@ -240,17 +240,17 @@ namespace KachiGun.EditorTools
             for (int i = 0; i < S.relicLv.Count; i++) { S.relicLv[i] = 0; S.relicPieces[i] = 0; }
             for (int i = 0; i < S.relicSlots.Count; i++) S.relicSlots[i] = -1;
             S.riftBest = 0; S.riftSel = 0; S.riftShards = 0; S.relicPity = 0; S.riftTickets = 2; S.riftAdUsed = 0; S.shardAdUsed = 0;
-            S.bestEver = 219; S.stage = 219; GM.Notify(); yield return Wait(0.25f);
-            Check(!GM.RiftOpen && GM.StartRift() != null, "45-1 전엔 차원 균열 잠김");
-            S.bestEver = 220; S.stage = 220; GM.Notify(); yield return Wait(0.3f);
+            S.bestEver = 169; S.stage = 169; GM.Notify(); yield return Wait(0.25f);
+            Check(!GM.RiftOpen && GM.StartRift() != null, "35-1 전엔 차원 균열 잠김");
+            S.bestEver = 170; S.stage = 170; GM.Notify(); yield return Wait(0.3f);
             string ut = H.ToastText;
-            Check(GM.RiftOpen && ut != null && ut.Contains(L.T("차원 균열이 열렸습니다! (2부 개방)")), $"45-1 → 차원 균열 열림 알림 \"{ut}\"");
+            Check(GM.RiftOpen && ut != null && ut.Contains(L.T("차원 균열이 열렸습니다! (2부 개방)")), $"35-1 → 차원 균열 열림 알림 \"{ut}\"");
             GameObject.Find("Nav_friend").GetComponent<Button>().onClick.Invoke(); yield return Wait(0.3f);
             Check(H.Get<FriendDungeonPopup>().gameObject.activeSelf && GameObject.Find("Tab_rift"), "[던전] → 친구 던전 + 탭 [친구 던전 | 차원 균열]");
             GameObject.Find("Tab_rift").GetComponent<Button>().onClick.Invoke(); yield return Wait(0.35f);
             var rp = H.Get<RiftPopup>();
             Check(rp.gameObject.activeSelf && rp.ShownLv == 1 && rp.AffixShown.Length > 0 && GM.RiftAdLeft == 3, $"[차원 균열] 탭 → Lv.1 · 오늘의 변이 \"{GM.TodayAffix?.name}\" · 광고 입장 3");
-            Check(Tables.RiftStage(1) == 220 && Tables.RiftStage(2) == 230, $"균열 Lv.1 = {SaveData.StageName(Tables.RiftStage(1))} · Lv.2 = {SaveData.StageName(Tables.RiftStage(2))}");
+            Check(Tables.RiftStage(1) == 170 && Tables.RiftStage(2) == 180, $"균열 Lv.1 = {SaveData.StageName(Tables.RiftStage(1))} · Lv.2 = {SaveData.StageName(Tables.RiftStage(2))}");
             Capture("22g_rift_enter");
             GameObject.Find("RiftGo").GetComponent<Button>().onClick.Invoke(); yield return Wait(0.3f);
             int waves = GM.RiftWaves;
@@ -410,6 +410,14 @@ namespace KachiGun.EditorTools
                   $"수정_01 울타리: 맨 앞 카피바라와 {BaseWall.FrontX - frontCat:0.0}칸 (한 마리 들어갈 만큼) · 위 · 아래 바퀴 {bw.WheelCount}개");
             float wa0 = bw.WheelAngle; Field.I.Scroll(0.8f); yield return null; yield return null;
             Check(bw.WheelAngle < wa0 - 30f, $"분대가 걸어가면(땅 0.8칸) 바퀴가 굴러감 {wa0:0} → {bw.WheelAngle:0}도");
+            {   // 11-20 의견 "좀비는 본진을 넘지 않게": 울타리 왼쪽에 놓은 좀비 · 왼쪽으로 세게 밀친 좀비도 울타리 앞으로
+                var zr0 = Tables.Zombie("basic");
+                var inside = Zombie.Spawn(zr0, new Vector2(BaseWall.FrontX - 1.5f, Field.I.Home.y), 1e30, 0);
+                yield return null; yield return null;
+                bool okPos = inside.Pos.x >= BaseWall.FrontX - 0.01f;
+                Check(okPos, $"울타리 안쪽에 나온 좀비도 울타리 앞으로 (x {inside.Pos.x:0.00} · 울타리 {BaseWall.FrontX:0.00})");
+                Destroy(inside.gameObject);
+            }
             Check(BaseWall.On && bw && bw.Shown && bw.SegCount >= 3 && System.Math.Abs(bw.maxHp - Tables.C("Base_Hp", 100)) < 1e-6 && bw.hp > 0,
                   $"본진: 울타리 {(bw ? bw.SegCount : 0)}칸 · 체력 {(bw ? bw.hp : 0):0}/{(bw ? bw.maxHp : 0):0}");
             // 좀비가 울타리까지 와서 때림 (안 죽게 체력을 크게)
@@ -486,9 +494,13 @@ namespace KachiGun.EditorTools
             UnlockIntroPopup.AutoSkip = false;
             S.bestEver = 170; GM.Notify(); yield return Wait(0.4f);
             var ip = H.Get<UnlockIntroPopup>();
-            Check(ip && ip.gameObject.activeSelf && ip.Shown == "relic" && Time.timeScale == 0f && ip.TalkText == L.T(Tables.Unlock("relic").introText),
-                  $"35-1 유물 열림 → 안내 창 (화면 멈춤 timeScale {Time.timeScale}) \"{ip?.TalkText}\"");
+            Check(ip && ip.gameObject.activeSelf && (ip.Shown == "relic" || ip.Shown == "rift") && Time.timeScale == 0f && ip.TalkText == L.T(Tables.Unlock(ip.Shown).introText),
+                  $"35-1 차원 균열 · 유물 열림 → 안내 창 (화면 멈춤 timeScale {Time.timeScale}) \"{ip?.TalkText}\"");
             Capture("25a_unlock_intro");
+            string first = ip.Shown;
+            GameObject.Find("IntroOk").GetComponent<Button>().onClick.Invoke(); yield return Wait(0.3f);
+            Check(ip.gameObject.activeSelf && ip.Shown != first && Time.timeScale == 0f, $"두 개가 같이 열리면 차례로: 다음 안내 \"{ip.Shown}\"");
+            Capture("25b_unlock_intro2");
             GameObject.Find("IntroOk").GetComponent<Button>().onClick.Invoke(); yield return Wait(0.3f);
             Check(!ip.gameObject.activeSelf && Time.timeScale == 1f, "[알겠어!] → 닫힘 · 게임 다시 움직임");
             int nIntro = 0; foreach (var u in Tables.Unlocks) if (!string.IsNullOrEmpty(u.introText)) nIntro++;
@@ -501,7 +513,7 @@ namespace KachiGun.EditorTools
             S.bestEver = 169; GM.Notify();
             Check(!GM.RelicOpen && GM.SummonRelic(1) != null && GM.ShardAdLeft == 0, "34-5 까지 유물 잠김");
             S.bestEver = 170; S.shardAdUsed = 0; GM.Notify();
-            Check(GM.RelicOpen && !GM.RiftOpen && GM.ShardAdLeft > 0 && Tables.Unlock("relic")?.stageIdx == 170, "35-1 → 유물 열림 (차원 균열은 아직 · 광고 파편 가능)");
+            Check(GM.RelicOpen && GM.RiftOpen && GM.ShardAdLeft > 0 && Tables.Unlock("relic")?.stageIdx == 170, "35-1 → 유물 · 차원 균열 같이 열림 (광고 파편 가능)");
             S.bestEver = beB; GM.Notify();
 
             // ---------- 수정_01: 소탕 (모든 광고 제거 패키지 · 마지막에 깬 단계) ----------

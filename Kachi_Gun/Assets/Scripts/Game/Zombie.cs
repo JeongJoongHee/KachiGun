@@ -156,6 +156,12 @@ namespace KachiGun
                     walkDist += Mathf.Max(0f, before.x - transform.position.x) / stride;   // 앞으로 간 만큼만 걸음 (옆으로 밀린 건 빼고)
                 }
             }
+            // 11-20 의견 "좀비는 본진을 넘지 않게": 울타리가 있는 판이면 울타리 앞(몸 반지름 절반)보다 왼쪽으로 못 감 (밀치기 · 넉백 · 무리 겹침 모두)
+            if (BaseWall.Visible)
+            {
+                float minX = BaseWall.FrontX + radius * 0.5f;
+                if (transform.position.x < minX) transform.position = new Vector3(minX, transform.position.y, transform.position.z);
+            }
             AttackTick(dt);
             walkW = Mathf.MoveTowards(walkW, moving ? 1f : 0f, dt * (moving ? 6f : 3.5f));
             sr.flipX = flash.flipX = dir < 0;

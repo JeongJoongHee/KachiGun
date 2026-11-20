@@ -373,7 +373,7 @@ EN.update({
     '본진 등장! 카피바라 앞 덩굴 울타리를 지키세요 — 무너지면 앞 스테이지로 물러나 다시 준비합니다': 'New: the Base! Defend the vine fence in front of the capybaras — if it falls you step back a stage to regroup',
     '분대 시너지 (Stage 15-1): SSS 등급 총알 3칸의 탄종 조합으로 10가지 효과': 'Squad Synergy (Stage 15-1): 10 effects from the bullet types of 3 SSS+ bullets',
     '좀비 도감 · 전술 연구소 (Stage 25-1): 좀비를 잡아 다이아와 연구 포인트를 모으세요': 'Zombie Codex · Tactics Lab (Stage 25-1): defeat zombies for gems and research points',
-    '차원 균열 · 유물 12종 (Stage 45-1): 매일 바뀌는 변이 · 균열의 파편으로 유물 소환': 'Dimension Rift · 12 Relics (Stage 45-1): daily mutations · summon relics with rift shards',
+    '차원 균열 · 유물 12종 (Stage 35-1): 매일 바뀌는 변이 · 균열의 파편으로 유물 소환': 'Dimension Rift · 12 Relics (Stage 35-1): daily mutations · summon relics with rift shards',
     '새 전투 효과: 치명타 · 연쇄 번개 · 빙결 · 하늘에서 떨어지는 화염구 · 환영 카피': 'New combat effects: crits · chain lightning · freeze · falling fireballs · phantom capy',
     'SS 등급 이상 단발 · 산탄 · 속사 · 관통 · 레이저 총알 공격력 상향': 'SS+ single · shotgun · rapid · piercing · laser bullets deal more damage',
     '상점: 연구 슬롯 · SSS 등급 랜덤 총알 · 무료 균열의 파편': 'Shop: research slots · random SSS bullet · free rift shards',

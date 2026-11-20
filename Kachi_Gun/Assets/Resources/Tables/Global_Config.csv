@@ -141,11 +141,11 @@ Research_Reset_Gems,100,다이아,2차 연구소,Codex.xlsx,"11-20 연구 초기
 Rift_Tickets,2,회/일,2차 균열,Rift.xlsx,11-20 차원 균열 하루 무료 입장
 Rift_Ad_Daily,3,회/일,2차 균열,Rift.xlsx,11-20 무료를 다 쓴 뒤 광고 보고 더 들어갈 수 있는 수
 Rift_Time,60,초,2차 균열,Rift.xlsx,11-20 제한 시간
-Rift_Ch_Base,43,챕터,2차 균열,Rift.xlsx,11-20 균열 Lv.N 체력 = 챕터 (이 값 + Rift_Ch_Step x N) 첫 스테이지 — 2차 수정 Lv.1 = 챕터 45 (45-1 해금)
+Rift_Ch_Base,33,챕터,2차 균열,Rift.xlsx,11-20 균열 Lv.N 체력 = 챕터 (이 값 + Rift_Ch_Step x N) 첫 스테이지 — Lv.1 = 챕터 35 (의견: 균열 35-1 오픈 · 2차 수정 때는 43 = 45챕터)
 Rift_Ch_Step,2,챕터,2차 균열,Rift.xlsx,11-20 균열 한 단계마다 오르는 챕터
 Rift_W1,20,마리,2차 균열,Rift.xlsx,11-20 웨이브 1 잡졸 수
 Rift_W2,5,마리,2차 균열,Rift.xlsx,11-20 웨이브 2 엘리트 수
-Rift_Hp_Mul,0.28,배,2차 균열,Rift.xlsx,11-20 잡졸 체력 = 그 스테이지 좀비 체력 x 이 값 (밸런스 1 → 0.28: 스테이지 좀비 = 표 체력 ÷ Horde_Mul 3.5 와 맞춤)
+Rift_Hp_Mul,0.32,배,2차 균열,Rift.xlsx,11-20 잡졸 체력 = 그 스테이지 좀비 체력 x 이 값 (35-1 도착 화력으로 Lv.1 을 겨우 깨는 정도 — 시뮬 광고 1.04배 · 무광고 1.2배)
 Rift_Elite_Hp,2,배,2차 균열,Rift.xlsx,11-20 엘리트 체력 = 잡졸 체력 x 이 값 (밸런스 4 → 2)
 Rift_Elite_Scale,1.25,배,2차 균열,Rift.xlsx,11-20 엘리트 크기
 Rift_Boss_Hp_Mul,0.75,배,2차 균열,Rift.xlsx,11-20 균열 보스 체력 = 친구 던전 보스와 같은 식 x 이 값 (밸런스 1 → 0.75)
@@ -186,7 +186,7 @@ Base_On,1,0/1,본진,Config.xlsx,11-20 본진 시스템.docx: 1 = 분대 앞 덩
 Base_Hp,100,체력,본진,Config.xlsx,11-20 본진 체력 (단단한 방패 유물 + %)
 Base_Hit_Dmg,1,체력,본진,Config.xlsx,"11-20 좀비 한 대 = 이 값 x 그 좀비 체력 배율(HpMul, 최소 0.5) · 보스는 안 때림"
 Base_Hit_Gap,1,초,본진,Config.xlsx,11-20 좀비가 울타리를 때리는 간격 (조금씩 흔들림)
-Base_Gap,4.2,칸,본진,Config.xlsx,"11-20 울타리 자리 = 맨 앞 카피바라 + 이 칸 (수정_01 1.0 → 2.1 · 본진_밸런스 의견 ""2배 앞으로"" → 4.2)"
+Base_Gap,2.9,칸,본진,Config.xlsx,"11-20 울타리 자리 = 맨 앞 카피바라 + 이 칸 (1.0 → 2.1 → 4.2 → 의견 ""지금의 0.7"" 2.9)"
 Base_Reach,1.2,칸,본진,Config.xlsx,11-20 울타리에서 이 칸 안에 멈춘 좀비만 때림
 Base_Regen_Delay,3,초,본진,Config.xlsx,11-20 이 초 동안 안 맞으면 체력이 차오름
 Base_Regen_Pct,2,%/초,본진,Config.xlsx,11-20 차오르는 빠르기 (최대 체력의 %)
