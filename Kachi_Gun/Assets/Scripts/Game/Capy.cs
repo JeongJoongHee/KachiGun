@@ -155,7 +155,9 @@ namespace KachiGun
             // 11-05 좀비가 사정거리 절반(Capy_Angry_Range) 안으로 오면 화난 얼굴 (멀어져도 0.6초는 그대로)
             if (angrySr)
             {
-                if (ZombieNear(AngryDist)) angryT = 0.6f; else angryT -= dt;
+                var gmA = GameManager.I;
+                // 결함_01: 울타리 앞에 막힌 좀비를 만나 멈춰 섰으면(사정거리 절반 밖이어도) 화난 얼굴
+                if (ZombieNear(AngryDist) || (gmA != null && gmA.AdvanceMode && gmA.engagedNow && !gmA.advancing)) angryT = 0.6f; else angryT -= dt;
                 angrySr.enabled = angryT > 0;
             }
 

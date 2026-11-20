@@ -2023,7 +2023,7 @@ namespace KachiGun.EditorTools
             yield return Wait(2.0f);
             SetupCapture();
             yield return Wait(0.5f);
-            Check(System.Math.Abs(S.gems - 77777) < 0.5 && S.stage == newer.stage && GameManager.I != null && HUD.I != null, $"같은 진행 · 클라우드가 더 새것 → 불러와 화면 다시 만듦 (다이아 {Num.Gem(S.gems)})");
+            Check(System.Math.Abs(S.gems - 77777) < 0.5 && S.stage == newer.stage && GameManager.I != null && HUD.I != null, $"같은 진행 · 클라우드가 더 새것 → 불러와 화면 다시 만듦 (다이아 {Num.Gem(S.gems)} · 스테이지 {S.stage}/{newer.stage})");
             Check(CloudSync.pendingToast == null, "불러온 뒤 알림 띄움");
 
             // 자동 올리기: 저장하면 1분 뒤 올림 → [지금 저장]은 바로

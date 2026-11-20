@@ -540,6 +540,7 @@ namespace KachiGun.EditorTools
                 var cfgD = (Dictionary<string, double>)typeof(Tables).GetField("config", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic).GetValue(null);
                 double eng0 = cfgD.TryGetValue("Advance_Engage", out var e0) ? e0 : 0.5;
                 cfgD["Advance_Engage"] = 0.1;
+                int stD = S.stage, keD = S.kills;
                 int bIdx = S.stage; while (!Tables.Stage(bIdx).boss) bIdx++;
                 GameManager.HoldFire = true;
                 GM.ClearTargets(); S.stage = bIdx; S.bossFarm = false; S.kills = GM.Quota; GM.Notify();
@@ -552,7 +553,7 @@ namespace KachiGun.EditorTools
                       $"결함_01 보스전: 보스 앞(울타리에서 {gap:0.0}칸)에서 멈춤 · 걷지 않음 · 보스 시간 {btD:0.0} → {GM.bossTime:0.0}초");
                 Capture("26c_boss_hold");
                 cfgD["Advance_Engage"] = eng0;
-                GM.BossFail(); GM.ClearTargets(); S.bossFarm = false; S.kills = 0; GM.Notify();
+                GM.BossFail(); GM.ClearTargets(); S.bossFarm = false; S.stage = stD; S.kills = keD; GM.Notify();
                 GameManager.HoldFire = false;
                 yield return Wait(0.3f);
             }

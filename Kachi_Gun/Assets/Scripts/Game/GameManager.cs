@@ -107,6 +107,8 @@ namespace KachiGun
         public bool advancing;          // 분대가 걷는 중 (땅이 흐름)
         /// <summary>11-20 의견: 그 스테이지에서 좀비를 만나 멈춰 섬 (스테이지가 끝날 때까지) · 스테이지를 깬 뒤 걸어가는 남은 시간</summary>
         public bool stageHold;
+        /// <summary>결함_01: 지금 좀비를 만나 서 있는지 (AdvanceTick 이 매 프레임 · 카피바라 화난 얼굴도 이걸 봄)</summary>
+        public bool engagedNow;
         public float stageWalkT;
         public int haltCount;   // 시험용
         public static bool StageHoldOn => Tables.C("Stage_Hold", 1) >= 0.5;
@@ -143,7 +145,7 @@ namespace KachiGun
                 if (!Demo) Field.I.Scroll(AdvanceSpeed * dt);
                 return;
             }
-            if (AdvanceMode) AdvanceTick(dt); else advancing = false;
+            if (AdvanceMode) AdvanceTick(dt); else advancing = engagedNow = false;
 
             // 보스 제한 시간: 못 잡으면 보스가 물러나고 반복 사냥 (11-15 전진 중 = 아직 보스에게 다가가는 중이면 시간이 안 감)
             if (bossPhase)
@@ -189,6 +191,7 @@ namespace KachiGun
             // 11-20 의견 "스테이지가 넘어가면 '좀비다! 잠시 멈춰!' 하고 자리를 고정해 전투 → 모두 잡으면 다시 전진":
             //   한 번 좀비를 만나면(Engaged) 그 스테이지가 끝날 때까지 서서 싸움 · 보스전은 예전대로(보스에게 다가감)
             bool eng = Engaged();
+            engagedNow = eng;
             if (eng && !stageHold && !bossPhase && StageHoldOn)
             {
                 stageHold = true;
