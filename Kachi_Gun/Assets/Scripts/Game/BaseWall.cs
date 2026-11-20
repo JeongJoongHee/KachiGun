@@ -85,6 +85,7 @@ namespace KachiGun
             if (!Active || hp <= 0) return false;
             hits++;
             if (GameManager.Demo || GameManager.HoldFire || Invincible) return true;   // 시험 촬영 · 사격 멈춤 중엔 체력이 안 줆
+            if (FarmSafe) return true;   // 결함_01: 반복 사냥 중엔 무적
             hp -= dmg;
             lastHitT = Time.time;
             shakeT = 0.18f;
@@ -98,6 +99,10 @@ namespace KachiGun
         }
         /// <summary>시험용: 체력이 줄지 않음</summary>
         public static bool Invincible;
+        /// <summary>결함_01 (11-20 사용자 "스테이지를 못 깨서 이전 스테이지로 넘어가면 본진은 무적 · 그 지역에서만 파밍"):
+        ///   스테이지 반복 사냥(본진 붕괴로 물러남 · 보스 실패) 중엔 본진이 안 무너짐 — 전엔 또 무너져 계속 뒤로 밀렸음.
+        ///   [다음 스테이지 도전] · [보스 도전] 을 누르면 다시 체력이 닮</summary>
+        public static bool FarmSafe => GameManager.I != null && GameManager.I.mode == GameManager.Mode.Stage && GameManager.I.BossFarm && !GameManager.I.bossPhase;
 
         void Update()
         {

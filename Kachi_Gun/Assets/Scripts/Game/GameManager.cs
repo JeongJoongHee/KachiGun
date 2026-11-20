@@ -149,7 +149,10 @@ namespace KachiGun
             if (bossPhase)
             {
                 BossTalkTick(dt);
-                if (!(AdvanceMode && advancing)) bossTime -= dt;
+                // 결함_01 (11-20): 보스가 울타리에 막혀 분대가 계속 "다가가는 중"이 되면 시간이 안 갔음
+                //   → 보스가 화면 안에 들어왔으면 걷고 있어도 시간이 감 (화면 밖에서 다가가는 동안만 멈춤)
+                bool approaching = AdvanceMode && advancing && !(boss && boss.Pos.x <= Field.I.ViewHalfW - 0.3f);
+                if (!approaching) bossTime -= dt;
                 if (bossTime <= 0) { BossFail(); return; }
             }
 
@@ -208,12 +211,18 @@ namespace KachiGun
             float front = float.MinValue;
             foreach (var c in cats) front = Mathf.Max(front, c.transform.position.x);
             float edge = Field.I.ViewHalfW - 0.3f;
+            // 결함_01 (11-20): 좀비(보스 포함)는 울타리 앞에서 막혀 더 못 옴 → 울타리 앞까지 온 좀비 · 멈출 자리에 선 보스는 "만남"
+            //   (전엔 땅이 흐르며 좀비가 분대 1칸 안까지 밀려와서 만났는데, 울타리가 막은 뒤로는 사정거리가 짧으면 영영 못 만나 계속 걸었음)
+            float wallX = BaseWall.Visible ? BaseWall.FrontX : float.MaxValue;
+            float bossStop = AdvanceMode ? Mathf.Max(1f, (float)Tables.C("Boss_Stop_Dist", 4.0)) : 1f;
             foreach (var t in Target.All)
             {
                 if (!(t is Zombie z) || !z.Alive) continue;
                 Vector2 zp = z.Pos;
                 if (zp.x > edge) continue;              // 아직 화면 밖
                 if (zp.x - front <= 1f) return true;
+                if (zp.x <= wallX + z.radius + 0.4f) return true;
+                if (z.isBoss && zp.x - front <= bossStop + 0.4f) return true;
                 foreach (var c in cats)
                 {
                     if (c.weapon == null) continue;

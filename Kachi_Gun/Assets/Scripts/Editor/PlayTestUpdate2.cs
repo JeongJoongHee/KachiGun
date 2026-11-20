@@ -452,7 +452,13 @@ namespace KachiGun.EditorTools
             var bb = GameObject.Find("BossBtn") ?? FindBtnByLabel(L.T("다음 스테이지 도전"));
             Check(bb && bb.activeInHierarchy, "[다음 스테이지 도전] 버튼");
             Capture("23b_base_broken");
-            Check(GM.ChallengeBoss() == null && S.stage == 30 && !S.bossFarm && !GM.FarmRetryNext, "[다음 스테이지 도전] → 다시 Stage 7-1");
+            // 결함_01: 물러나 반복 사냥하는 동안엔 본진 무적 — 또 무너져 계속 뒤로 밀리지 않음
+            int bc2 = GM.baseBreakCount; double hpF = bw.hp;
+            for (int i = 0; i < 5; i++) bw.Hit(null, bw.maxHp * 2);
+            yield return Wait(0.2f);
+            Check(BaseWall.FarmSafe && bw.hp == hpF && GM.baseBreakCount == bc2 && S.stage == 29 && S.bossFarm,
+                  $"결함_01 반복 사냥 중엔 본진 무적: 큰 피해 5대 → 체력 {bw.hp:0}/{bw.maxHp:0} · 그대로 Stage {SaveData.StageName(S.stage)}");
+            Check(GM.ChallengeBoss() == null && S.stage == 30 && !S.bossFarm && !GM.FarmRetryNext && !BaseWall.FarmSafe, "[다음 스테이지 도전] → 다시 Stage 7-1 (무적 풀림)");
             // 1-1 에선 그 자리에서 다시
             GM.ClearTargets(); S.stage = 0; GM.Notify();
             GM.BaseBroken();
@@ -529,6 +535,27 @@ namespace KachiGun.EditorTools
             yield return WaitUntil(() => GM.stageWalkT <= 0, 4f);
             yield return WaitUntil(() => Alive() > 0, 8f);
             Check(Alive() > 0, $"{Tables.C("Stage_Walk_Time", 0)}초 걸은 뒤 다음 스테이지 좀비");
+            // 결함_01: 보스가 울타리 앞에 막혀도 분대가 멈추고 보스 시간이 줆 (사정거리 짧은 분대를 Advance_Engage 0.1 로 흉내 — 고치기 전엔 계속 걸으며 시간이 그대로)
+            {
+                var cfgD = (Dictionary<string, double>)typeof(Tables).GetField("config", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic).GetValue(null);
+                double eng0 = cfgD.TryGetValue("Advance_Engage", out var e0) ? e0 : 0.5;
+                cfgD["Advance_Engage"] = 0.1;
+                int bIdx = S.stage; while (!Tables.Stage(bIdx).boss) bIdx++;
+                GameManager.HoldFire = true;
+                GM.ClearTargets(); S.stage = bIdx; S.bossFarm = false; S.kills = GM.Quota; GM.Notify();
+                yield return WaitUntil(() => GM.bossPhase && GM.boss && GM.boss.Pos.x <= Field.I.ViewHalfW - 0.3f, 20f);
+                yield return Wait(2.5f);
+                float btD = GM.bossTime;
+                yield return Wait(1.5f);
+                float gap = GM.boss ? GM.boss.Pos.x - BaseWall.FrontX : -1f;
+                Check(GM.bossPhase && GM.boss && !GM.advancing && GM.bossTime < btD - 1f,
+                      $"결함_01 보스전: 보스 앞(울타리에서 {gap:0.0}칸)에서 멈춤 · 걷지 않음 · 보스 시간 {btD:0.0} → {GM.bossTime:0.0}초");
+                Capture("26c_boss_hold");
+                cfgD["Advance_Engage"] = eng0;
+                GM.BossFail(); GM.ClearTargets(); S.bossFarm = false; S.kills = 0; GM.Notify();
+                GameManager.HoldFire = false;
+                yield return Wait(0.3f);
+            }
             BaseWall.Invincible = false;
             S.bestEver = beI; GM.Notify();
 
