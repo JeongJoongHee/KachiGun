@@ -28,6 +28,7 @@ def main():
     print('AdMob 앱 ID                   :', ok(has(ADMOB_APP_ID)), ADMOB_APP_ID)
     # 11-12 9번부터: Play 게임즈(클라우드 저장) App ID — 매니페스트에 "6…" 로 적혀 빌드 때 글자 "667458878000" 이 됨
     print('Play 게임즈 APP_ID            :', ok(has('com.google.android.gms.games.APP_ID') and has(GAMES_APP_ID)), GAMES_APP_ID)
+    print('세로 화면 선택 선언 (portrait):', ok(has('android.hardware.screen.portrait')), '— Play Console 필수 하드웨어 제한 해제')
     text = man.decode(enc, errors='ignore') if apk else man.decode('latin-1')
     perms = sorted(set(re.findall(r'[a-z.]+\.permission\.[A-Z_]+', text)))
     print('권한 목록                     :', ', '.join(perms) or '없음')
