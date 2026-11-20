@@ -854,8 +854,9 @@ namespace KachiGun.EditorTools
                 GameManager.HoldFire = true;   // 11-20 알림을 읽는 사이 스테이지가 넘어가 "Stage" 알림이 덮지 않게
                 ShopPopup.OpenFor("free_bullets_ad"); yield return Wait(0.2f);
                 var fbtn = GameObject.Find("Item3")?.GetComponentInChildren<Button>();
-                fbtn?.onClick.Invoke(); yield return Wait(0.2f);
-                string tf = HUD.I.ToastText;
+                fbtn?.onClick.Invoke();
+                string tf = HUD.I.ToastText;   // 11-20 누른 바로 그때 읽음 (기다리는 사이 날아가던 총알로 스테이지가 넘어가면 "Stage" 알림이 덮음)
+                yield return Wait(0.2f);
                 Check(tf != null && tf.Contains("꽉") && S.adBulletUsed == 1, $"상점 [무료 총알] 버튼 → 토스트 \"{tf}\"");
                 Capture("21h_shop_free_full");
                 GameManager.HoldFire = false;
@@ -1506,6 +1507,7 @@ namespace KachiGun.EditorTools
                     // 해금: 44 → 45 (보스 던전) — 알림 글 오래 + 보스 버튼 빛
                     int best0 = S.bestEver;
                     GameManager.HoldFire = true;   // 11-15 우르르로 스테이지가 빨리 넘어가 "Stage …" 알림이 해금 알림을 덮지 않게 (이 검사 동안만)
+                    Bullet.ClearAll();             // 11-20 이미 날아가던 총알도 치움 (그 총알로 스테이지가 넘어가 알림이 덮였음)
                     S.bestEver = 44; HUD.I.Refresh();
                     S.bestEver = 45; HUD.I.Refresh();
                     float left = HUD.I.ToastLeft; string tt = HUD.I.ToastText; int fx = HUD.I.UnlockFxCount;
