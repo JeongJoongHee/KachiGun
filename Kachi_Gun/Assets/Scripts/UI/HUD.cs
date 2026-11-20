@@ -71,6 +71,7 @@ namespace KachiGun
             BuildBottom();
             BuildNav();
             BuildDungeonHud();
+            BuildBossBar();
 
             // 토스트 (안내·오류·스테이지/보스 알림 모두 이것 하나로)
             var tb = UIKit.KitImg(root, "panel_brown", new Vector2(800, 100), "Toast");
@@ -431,6 +432,34 @@ namespace KachiGun
             dungeonGroup.gameObject.SetActive(false);
         }
 
+        // ---------- 11-20 2차 수정 "보스 체력은 총알 칸 쪽 아래에 (이펙트 때문에 체력바가 가림)": 필드 아래쪽 · 장착 총알 줄 바로 위 ----------
+        public static bool BossBarOn => Tables.C("Boss_Hp_Ui", 1) >= 0.5;
+        RectTransform bossBar; Image bossFill; Text bossText;
+        public bool BossBarShown => bossBar && bossBar.gameObject.activeSelf;
+        public string BossBarText => bossText ? bossText.text : "";
+        void BuildBossBar()
+        {
+            bossBar = UIKit.Rect(root, "BossBar").Place(0.5f, 0, new Vector2(0, SlotY + SlotH + 14), new Vector2(920, 58), new Vector2(0.5f, 0));
+            var bg = UIKit.KitImg(bossBar, "bar_track", new Vector2(920, 58), "Track"); bg.rectTransform.Fill(); bg.raycastTarget = false;
+            bossFill = UIKit.KitImg(bossBar, "bar_red", new Vector2(912, 50), "Fill"); bossFill.raycastTarget = false;
+            bossFill.rectTransform.anchorMin = new Vector2(0, 0); bossFill.rectTransform.anchorMax = new Vector2(1, 1); bossFill.rectTransform.pivot = new Vector2(0, 0.5f);
+            bossFill.rectTransform.offsetMin = new Vector2(4, 4); bossFill.rectTransform.offsetMax = new Vector2(-4, -4);
+            bossText = UIKit.Fit(UIKit.Label(bossBar, "", 30, Color.white, TextAnchor.MiddleCenter, 3), 16); bossText.rectTransform.Fill(10, 2, 10, 2);
+            bossBar.gameObject.SetActive(false);
+        }
+
+        void RefreshBossBar()
+        {
+            if (!bossBar) return;
+            Zombie b = null;
+            if (BossBarOn) foreach (var t in Target.All) if (t is Zombie z && z.isBoss && z.Alive) { b = z; break; }
+            bossBar.gameObject.SetActive(b != null);
+            if (b == null) return;
+            float k = Mathf.Clamp01((float)(b.hp / System.Math.Max(1e-9, b.maxHp)));
+            bossFill.rectTransform.anchorMax = new Vector2(Mathf.Max(0.01f, k), 1);
+            bossText.text = $"{L.T(b.row.name)}  {Num.F(b.hp)} / {Num.F(b.maxHp)}";
+        }
+
         // ---------- 튜토리얼 화살표 (첫 강화 전까지 공격력 카드를 가리킴) ----------
         void BuildTutorial()
         {
@@ -616,6 +645,7 @@ namespace KachiGun
             if (bossBtn.gameObject.activeSelf != showBoss) bossBtn.gameObject.SetActive(showBoss);
             if (GM.eco && ecoInfo) ecoInfo.text = $"Stage {SaveData.StageName(S.stage)}\n{L.T("골드")} {Num.F(S.gold)}";
 
+            RefreshBossBar();
             foreach (var p in openPopups) p.Tick();
         }
 

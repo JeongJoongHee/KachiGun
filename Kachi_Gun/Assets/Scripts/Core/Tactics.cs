@@ -24,11 +24,13 @@ namespace KachiGun
         // 시너지
         // =====================================================================
         /// <summary>장착 칸 3개의 탄종으로 맞는 시너지 (3칸이 다 차야 · Priority 가장 큰 것). 없으면 null</summary>
-        public static SynergyRow Match(IList<int> slots)
+        public static SynergyRow Match(IList<int> slots, bool ignoreGrade = false)
         {
             if (slots == null || slots.Count < 3) return null;
             var t = new string[3];
             for (int i = 0; i < 3; i++) { if (slots[i] < 0) return null; t[i] = Tables.TypeOf(slots[i]); }
+            // 11-20 2차 수정 "SSS등급 이상의 장비에서만": 세 칸 모두 Synergy_Min_Grade 이상
+            if (!ignoreGrade) for (int i = 0; i < 3; i++) if (Tables.GradeOf(slots[i]) < MinGrade) return null;
             SynergyRow best = null;
             foreach (var r in Tables.Synergies)
             {
@@ -52,6 +54,9 @@ namespace KachiGun
             }
             return false;
         }
+
+        /// <summary>시너지가 켜지는 최소 등급 (6 = SSS)</summary>
+        public static int MinGrade => Math.Max(0, Tables.Ci("Synergy_Min_Grade"));
 
         static SaveData synOf; static long synKey = long.MinValue; static SynergyRow syn;
         /// <summary>지금 켜진 시너지 (8-1 전 = 없음). 장착이 바뀔 때만 다시 셈</summary>
@@ -97,8 +102,19 @@ namespace KachiGun
         // 연구소
         // =====================================================================
         public static int ResLv(string id) { int i = S.researchIds.IndexOf(id); return i >= 0 && i < S.researchLv.Count ? S.researchLv[i] : 0; }
-        public static double Res(string id) { var r = Tables.ResearchOf(id); return r == null ? 0 : Tables.ResearchVal(r, ResLv(id)); }
-        public static double Res2(string id) { var r = Tables.ResearchOf(id); return r == null ? 0 : Tables.ResearchVal2(r, ResLv(id)); }
+        /// <summary>11-20 2차 수정: 연구는 장착 칸(처음 1 · 상점 연구 슬롯으로 5까지)에 낀 것만 효과</summary>
+        public static bool ResOn(string id) { int i = S.researchEq.IndexOf(id); return i >= 0 && i < ResearchSlotsOpen; }
+        public static int ResearchSlotsOpen
+        {
+            get
+            {
+                int n = Math.Max(1, Tables.Ci("Research_Slots_Free"));
+                for (int k = n + 1; k <= SaveData.ResearchSlotCount; k++) { if (S.iapOnce.Contains("research_slot_" + k)) n = k; else break; }
+                return Math.Min(n, SaveData.ResearchSlotCount);
+            }
+        }
+        public static double Res(string id) { var r = Tables.ResearchOf(id); return r == null || !ResOn(id) ? 0 : Tables.ResearchVal(r, ResLv(id)); }
+        public static double Res2(string id) { var r = Tables.ResearchOf(id); return r == null || !ResOn(id) ? 0 : Tables.ResearchVal2(r, ResLv(id)); }
 
         // =====================================================================
         // 유물
@@ -144,6 +160,8 @@ namespace KachiGun
         public static double FrostChance => Res("res_frost") * ProcMul;
         public static double CorpseChance => Res("res_corpse") * ProcMul;
         public static double ExecPct => Res("res_exec");
+        /// <summary>빙결 탄두로 빙결된 적이 받는 피해 + (%, 연구를 장착했을 때만)</summary>
+        public static double FrostDmgPct => ResOn("res_frost") && ResLv("res_frost") > 0 ? Tables.C("Frost_Dmg_Bonus", 10) : 0;
         public static double HornPct => Relic("Horn");
         public static double AtkPct => RelicOwnAtk + Syn("Tactical", 1);
         public static double GoldPct => Syn("Tactical", 2);

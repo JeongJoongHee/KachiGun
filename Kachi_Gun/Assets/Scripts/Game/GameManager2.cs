@@ -85,7 +85,7 @@ namespace KachiGun
             frostCount++;
             double pct = z.isBoss ? Tables.C("Frost_Boss_Slow", 15) : Tables.C("Frost_Slow", 40);
             if (riftAffix != null && riftAffix.id == "affix_haste" && mode == Mode.Rift) pct *= riftAffix.v2;   // 질주 균열 = 빙결 효과 2배
-            z.Slow((float)Math.Min(90, pct) / 100f, (float)Tables.C("Frost_Time", 1.5));
+            z.Freeze((float)Math.Min(90, pct) / 100f, (float)Tables.C("Frost_Time", 1.5));
         }
 
         /// <summary>연쇄 폭발: 죽은 좀비 자리에서 펑 (그 좀비 최대 체력 x Corpse_Hp_Pct)</summary>
@@ -250,9 +250,30 @@ namespace KachiGun
             int i = S.researchIds.IndexOf(id);
             if (i < 0) { S.researchIds.Add(id); S.researchLv.Add(0); i = S.researchIds.Count - 1; }
             S.researchLv[i] = lv + 1;
+            if (lv == 0) EquipResearch(id);   // 처음 연구한 것은 빈 칸이 있으면 바로 장착
             AudioManager.Play(AudioManager.Sfx.Upgrade);
             S.SaveSoon();
             Notify();
+            return null;
+        }
+
+        // ---------- 11-20 2차 수정: 연구 장착 칸 5개 (처음 1칸 · 상점 연구 슬롯 2900~5900원) — 장착한 연구만 효과 ----------
+        public bool ResearchEquipped(string id) => Tactics.ResOn(id);
+        public string EquipResearch(string id)
+        {
+            if (Tactics.ResLv(id) <= 0) return L.T("먼저 연구해서 Lv.1 을 만드세요");
+            if (ResearchEquipped(id)) return null;
+            int open = Tactics.ResearchSlotsOpen;
+            for (int i = 0; i < open; i++)
+                if (string.IsNullOrEmpty(S.researchEq[i])) { S.researchEq[i] = id; AudioManager.Play(AudioManager.Sfx.UiClick); S.SaveSoon(); Notify(); return null; }
+            return L.T("연구 칸이 가득 찼습니다 (해제하거나 상점에서 칸 추가)");
+        }
+        public string UnequipResearch(string id)
+        {
+            int i = S.researchEq.IndexOf(id);
+            if (i < 0) return "";
+            S.researchEq[i] = "";
+            S.SaveSoon(); Notify();
             return null;
         }
 
@@ -270,6 +291,7 @@ namespace KachiGun
             if (!free && S.gems < cost) return L.T("다이아가 부족합니다");
             if (free) S.researchResetDay = SaveData.Today; else S.gems -= cost;
             for (int i = 0; i < S.researchLv.Count; i++) S.researchLv[i] = 0;
+            for (int i = 0; i < S.researchEq.Count; i++) S.researchEq[i] = "";
             S.researchRp += spent;
             AudioManager.Play(AudioManager.Sfx.Merge);
             S.SaveSoon();
@@ -282,8 +304,9 @@ namespace KachiGun
         // =====================================================================
         public bool RiftOpen => Unlocked("rift");
         public bool RelicReady(RelicRow r) { int lv = Tactics.RelicLv(r.index); return lv > 0 && lv < Tables.RelicMaxLv && S.relicPieces[r.index] >= Tables.RelicNeed(lv + 1); }
-        public int RelicAdLeft { get { S.RefreshDaily(); return RiftOpen ? Math.Max(0, Tables.Ci("AdRelic_Daily") - S.relicAdUsed) : 0; } }
-        public bool AnyRelicReady { get { if (!RiftOpen) return false; if (RelicAdLeft > 0 || S.riftShards >= Tables.Ci("Relic_Pull_Cost")) return true; foreach (var r in Tables.Relics) if (RelicReady(r)) return true; return false; } }
+        /// <summary>11-20 2차 수정: 광고 무료 파편 남은 횟수 (하루 AdShards_Daily · 균열이 열린 뒤)</summary>
+        public int ShardAdLeft { get { S.RefreshDaily(); return RiftOpen ? Math.Max(0, Tables.Ci("AdShards_Daily") - S.shardAdUsed) : 0; } }
+        public bool AnyRelicReady { get { if (!RiftOpen) return false; if (ShardAdLeft > 0 || S.riftShards >= Tables.Ci("Relic_Pull_Cost")) return true; foreach (var r in Tables.Relics) if (RelicReady(r)) return true; return false; } }
         public int RelicPityLeft => Math.Max(1, Tables.Ci("Relic_Pity") - S.relicPity);
 
         /// <summary>소환 결과 한 칸: kind 0 = 새 유물 · 1 = 조각 +1 · 2 = 최대 레벨이라 파편 돌려받음</summary>
@@ -301,12 +324,19 @@ namespace KachiGun
             return null;
         }
 
-        /// <summary>광고 무료 소환 (하루 AdRelic_Daily 번) — 상점 무료 탭 · 유물 창</summary>
-        public string AdRelic(Action done = null)
+        /// <summary>11-20 2차 수정 "무료 유물이 아닌 파편 소환으로 · 하루 3회 · 1회당 파편 40개" — 상점 무료 탭 · 유물 창</summary>
+        public string AdShards(Action done = null)
         {
             if (!RiftOpen) return LockMsg("rift");
-            if (RelicAdLeft <= 0) return L.T("오늘은 다 받았습니다 (내일 다시)");
-            AdService.Show("free_relic", () => { S.relicAdUsed++; PullRelics(1); done?.Invoke(); });
+            if (ShardAdLeft <= 0) return L.T("오늘은 다 받았습니다 (내일 다시)");
+            AdService.Show("free_shards", () =>
+            {
+                int n = Tables.Ci("AdShards_Amount");
+                S.shardAdUsed++; S.riftShards += n;
+                AudioManager.Play(AudioManager.Sfx.Coin);
+                HUD.I?.Toast(L.T("균열의 파편") + " +" + n);
+                S.SaveSoon(); Notify(); done?.Invoke();
+            });
             return null;
         }
 

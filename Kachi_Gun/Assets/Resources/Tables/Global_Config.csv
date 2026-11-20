@@ -128,20 +128,20 @@ FriendDgn_Cards_Add,1,장,친구던전,Friend.xlsx,11-18 2차 위 단계마다 �
 AdBullets_FullBlock,1,0/1,광고,Shop.xlsx,"11-18 2차: 1 = 인벤토리가 꽉 차 있으면 광고 전에 ""보상을 받을 수 없습니다"" 알림만 (광고 안 나옴 · 횟수 그대로) · 0 = 알림을 띄우고 광고 진행 · 횟수 줄어듦(1차 기획)"
 Crit_Base_Mul,150,%,2차 전투,Codex.xlsx,11-20 치명타 기본 피해 (연구 치명타 증폭 · 시너지가 더함)
 Proc_Cooldown,0.08,초,2차 전투,Codex.xlsx,11-20 연쇄 번개 · 연쇄 폭발 한 번 터진 뒤 다음까지 (우르르 구간에서 한꺼번에 터지지 않게)
-Chain_Targets,3,마리,2차 전투,Codex.xlsx,11-20 연쇄 번개가 옮겨 가는 좀비 수
-Chain_Mul,0.8,배,2차 전투,Codex.xlsx,11-20 연쇄 번개 피해 = 맞은 총알 피해 x 이 값
+Chain_Targets,10,마리,2차 전투,Codex.xlsx,11-20 연쇄 번개가 옮겨 가는 좀비 수
+Chain_Mul,1,배,2차 전투,Codex.xlsx,11-20 연쇄 번개 피해 = 맞은 총알 피해 x 이 값
 Chain_Radius,3.2,칸,2차 전투,Codex.xlsx,11-20 연쇄 번개가 닿는 거리
 Frost_Time,1.5,초,2차 전투,Codex.xlsx,11-20 빙결 시간
 Frost_Slow,40,%,2차 전투,Codex.xlsx,11-20 빙결 이동 속도 감소 (일반)
 Frost_Boss_Slow,15,%,2차 전투,Codex.xlsx,11-20 빙결 이동 속도 감소 (보스)
-Exec_Hp,15,%,2차 전투,Codex.xlsx,11-20 보스 처형: 보스 체력이 이 % 이하일 때
-Corpse_Hp_Pct,15,%,2차 전투,Codex.xlsx,11-20 연쇄 폭발 피해 = 죽은 좀비 최대 체력 x 이 %
+Exec_Hp,20,%,2차 전투,Codex.xlsx,11-20 보스 처형: 보스 체력이 이 % 이하일 때
+Corpse_Hp_Pct,10,%,2차 전투,Codex.xlsx,11-20 연쇄 폭발 피해 = 죽은 좀비 최대 체력 x 이 %
 Corpse_Radius,1.6,칸,2차 전투,Codex.xlsx,11-20 연쇄 폭발 범위
 Research_Reset_Gems,100,다이아,2차 연구소,Codex.xlsx,"11-20 연구 초기화 (하루 1번 무료, 그 뒤 이 다이아)"
 Rift_Tickets,2,회/일,2차 균열,Rift.xlsx,11-20 차원 균열 하루 무료 입장
-Rift_Ad_Daily,2,회/일,2차 균열,Rift.xlsx,11-20 무료를 다 쓴 뒤 광고 보고 더 들어갈 수 있는 수
+Rift_Ad_Daily,3,회/일,2차 균열,Rift.xlsx,11-20 무료를 다 쓴 뒤 광고 보고 더 들어갈 수 있는 수
 Rift_Time,60,초,2차 균열,Rift.xlsx,11-20 제한 시간
-Rift_Ch_Base,28,챕터,2차 균열,Rift.xlsx,11-20 균열 Lv.N 체력 = 챕터 (이 값 + Rift_Ch_Step x N) 첫 스테이지 — Lv.1 = 챕터 30
+Rift_Ch_Base,43,챕터,2차 균열,Rift.xlsx,11-20 균열 Lv.N 체력 = 챕터 (이 값 + Rift_Ch_Step x N) 첫 스테이지 — 2차 수정 Lv.1 = 챕터 45 (45-1 해금)
 Rift_Ch_Step,2,챕터,2차 균열,Rift.xlsx,11-20 균열 한 단계마다 오르는 챕터
 Rift_W1,20,마리,2차 균열,Rift.xlsx,11-20 웨이브 1 잡졸 수
 Rift_W2,5,마리,2차 균열,Rift.xlsx,11-20 웨이브 2 엘리트 수
@@ -157,16 +157,21 @@ Rift_First_Gems,300,다이아,2차 균열,Rift.xlsx,11-20 첫 돌파 보너스 �
 Rift_First_Shards,900,개,2차 균열,Rift.xlsx,11-20 첫 돌파 보너스 파편 (유물 10회 소환분)
 Relic_Pull_Cost,100,파편,2차 유물,Rift.xlsx,11-20 유물 1회 소환
 Relic_Pull10_Cost,900,파편,2차 유물,Rift.xlsx,11-20 유물 10회 소환
-Relic_Pity,30,회,2차 유물,Rift.xlsx,11-20 이 횟수 안에 전설이 안 나오면 전설 확정 (전설이 나오면 다시 셈)
-Relic_Rate_Rare,60,%,2차 유물,Rift.xlsx,11-20 소환 확률 희귀
-Relic_Rate_Epic,30,%,2차 유물,Rift.xlsx,11-20 소환 확률 영웅
-Relic_Rate_Legend,10,%,2차 유물,Rift.xlsx,11-20 소환 확률 전설
+Relic_Pity,100,회,2차 유물,Rift.xlsx,11-20 이 횟수 안에 전설이 안 나오면 전설 확정 (전설이 나오면 다시 셈) · 2차 수정 30 → 100
+Relic_Rate_Rare,80,%,2차 유물,Rift.xlsx,11-20 소환 확률 희귀
+Relic_Rate_Epic,19,%,2차 유물,Rift.xlsx,11-20 소환 확률 영웅
+Relic_Rate_Legend,1,%,2차 유물,Rift.xlsx,11-20 소환 확률 전설
 Relic_Max_Refund,50,파편,2차 유물,Rift.xlsx,11-20 최대 레벨 유물을 또 뽑으면 돌려주는 파편
 Relic_Own_Atk,2,%/Lv,2차 유물,Rift.xlsx,11-20 보유 효과: 유물 레벨 1마다 공격력 + 이 % (장착 안 해도)
 Relic_Slot3_Lv,5,단계,2차 유물,Rift.xlsx,11-20 유물 3번째 칸 = 균열 이 단계를 깨면
 Relic_Slot4_Lv,15,단계,2차 유물,Rift.xlsx,11-20 유물 4번째 칸 = 균열 이 단계를 깨면
-AdRelic_Daily,1,회/일,광고,Shop.xlsx,11-20 광고 보고 유물 1회 소환 (상점 무료 탭 · 유물 창)
 Crystal_Time,2,초,2차 유물,Rift.xlsx,11-20 얼음 수정: 좀비가 나온 뒤 느려지는 시간
 Dragon_Gap,8,초,2차 유물,Rift.xlsx,11-20 용의 심장: 화염구 간격
 Dragon_Radius,2.2,칸,2차 유물,Rift.xlsx,11-20 용의 심장: 화염구 폭발 범위
 Wave_Min_Gap,1.5,초,2차 전투,Synergy.xlsx,11-20 제압 사격 충격파는 이 초에 한 번까지 (리더 연사가 빠르면 너무 자주 터지지 않게 — 기획서 기대 피해 +15~25% 안)
+AdShards_Daily,3,회/일,광고,Shop.xlsx,11-20 2차 수정: 무료 유물 → 광고 보고 균열의 파편 (상점 무료 탭 · 유물 창) 하루 횟수
+AdShards_Amount,40,개,광고,Shop.xlsx,11-20 2차 수정: 광고 1번에 받는 균열의 파편
+Synergy_Min_Grade,6,등급,2차 전투,Synergy.xlsx,11-20 2차 수정: 장착 3칸이 모두 이 등급 이상이어야 시너지 (6 = SSS · 0 = 등급 상관없음)
+Frost_Dmg_Bonus,10,%,2차 전투,Codex.xlsx,11-20 2차 수정: 빙결 탄두로 빙결된 적이 받는 피해 +
+Research_Slots_Free,1,칸,2차 연구소,Codex.xlsx,11-20 2차 수정: 연구는 장착한 것만 효과 · 처음 열린 칸 (나머지 4칸 = 상점 패키지 research_slot_2~5)
+Sss_Bullet_Limit,3,회,결제,Shop.xlsx,11-20 2차 수정: SSS 등급 랜덤 총알 상품 계정당 최대 구매 수

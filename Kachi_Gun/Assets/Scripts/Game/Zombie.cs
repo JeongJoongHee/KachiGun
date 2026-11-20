@@ -235,6 +235,10 @@ namespace KachiGun
             frostSr.enabled = true;
         }
         public bool Slowed => slowEnd > Time.time;
+        float frozenEnd;
+        /// <summary>빙결 탄두로 빙결됨 (2차 수정: 받는 피해 + Frost_Dmg_Bonus) — 얼음 수정의 느려짐과 구분</summary>
+        public bool Frozen => frozenEnd > Time.time;
+        public void Freeze(float k, float time) { Slow(k, time); frozenEnd = Mathf.Max(frozenEnd, Time.time + time); }
         /// <summary>11-20 질주 균열: 이동 속도 배율</summary>
         public void SpeedMul(float m) => speed *= m;
 

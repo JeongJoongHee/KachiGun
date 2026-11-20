@@ -553,6 +553,7 @@ namespace KachiGun
             if (crit) dmg *= Tactics.CritMul;
             var z = t as Zombie;
             if (z != null && z.isBoss) dmg *= bossMul * BossPhaseMul(z);
+            if (z != null && z.Frozen) dmg *= 1 + Tactics.FrostDmgPct / 100;   // 11-20 2차 수정: 빙결된 적 +10%
             if (src == SrcExplode) dmg *= Tactics.ExplodeDmgMul;
             if (mode == Mode.Rift) dmg *= ArmorMul(src, crit);
             Fx.critHit = crit;

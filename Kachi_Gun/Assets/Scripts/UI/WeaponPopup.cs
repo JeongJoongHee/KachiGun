@@ -96,7 +96,7 @@ namespace KachiGun
             // ---- 인벤토리 5x4 (11-05 밤: 판에 꽉 차게 — 칸 172 · 사이 6 · 판 안쪽 여백 10) ----
             tabs = PopupTabs.Build(panel, PopupTabs.Weapon, 0, this);
             // ---- 11-20 시너지 띠 (누르면 시너지 목록) ----
-            synBtn = UIKit.KitBtn(content, "wood_dark", new Vector2(930, 64), null, 0, () => H.Open<SynergyListPopup>(), "SynergyBar");
+            synBtn = UIKit.KitBtn(content, "wood_dark", new Vector2(930, 64), null, 0, () => { Close(); H.Open<SynergyListPopup>().panel.localScale = Vector3.one; }, "SynergyBar");   // 11-20 2차 수정: [시너지] 탭으로
             ((RectTransform)synBtn.transform).Place(0.5f, 1, new Vector2(0, -450), new Vector2(930, 64), new Vector2(0.5f, 1));
             synText = UIKit.Fit(UIKit.Label(synBtn.transform, "", 30, Color.white, TextAnchor.MiddleCenter, 2), 18);
             synText.rectTransform.Fill(16, 6, 16, 4);
@@ -212,6 +212,8 @@ namespace KachiGun
             if (!synText) return;
             if (!Tactics.SynergyOpen) { synText.text = $"<color=#d0c2b0>{L.T("분대 시너지")} · {GM.LockMsg("synergy")}</color>"; return; }
             var r = Tactics.Active;
+            var near = r == null ? Tactics.Match(S.slots, true) : null;   // 조합은 맞는데 SSS 등급이 모자람
+            if (near != null) { synText.text = $"<color=#d0c2b0>{L.T(near.name)}</color> · " + L.F("세 칸 모두 {0} 등급 이상이면 켜짐", Tables.GradeName(Tactics.MinGrade)); return; }
             synText.text = r == null ? $"{L.T("분대 시너지")}: <color=#d0c2b0>{L.T("없음 — 3칸 탄종 조합을 맞춰 보세요 (눌러서 목록)")}</color>"
                                      : $"<color=#ffd34d>{L.T(r.name)}</color> · {Tactics.SynText(r)}";
         }

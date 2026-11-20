@@ -189,7 +189,7 @@ namespace KachiGun
                 else if (r.id == "buff_gold") { act = () => Msg(GM.Buff(false)); price = L.T("광고"); kind = 0; }
                 else if (r.id == "free_gems_ad") { act = () => { Msg(GM.AdGems()); Refresh(); }; price = L.T("광고"); kind = 0; }
                 else if (r.id == "free_bullets_ad") { act = () => { Msg(GM.AdBullets()); Refresh(); }; price = L.T("광고"); kind = 0; }   // 11-18 무료 총알
-                else if (r.id == "free_relic_ad") { act = () => { Msg(GM.AdRelic(() => RelicPullPopup.Show())); Refresh(); }; price = L.T("광고"); kind = 0; }   // 11-20 무료 유물 소환 (30-1 전엔 잠김 글)
+                else if (r.id == "free_shards_ad") { act = () => { Msg(GM.AdShards(() => Refresh())); Refresh(); }; price = L.T("광고"); kind = 0; }   // 11-20 2차 수정 무료 균열의 파편 (45-1 전엔 잠김 글)
                 else if (r.priceType == "Gems")
                 {
                     price = L.T("다이아") + " " + Num.F(GameManager.Digits(r.priceValue));
@@ -199,15 +199,17 @@ namespace KachiGun
                 else if (r.priceType == "KRW")
                 {
                     // 10-30 실제 결제: 스토어 가격(받았으면) · 폰에서 결제가 꺼져 있으면 숨김 · 영구 상품을 가졌으면 "보유 중"
+                    if (Iap.ResSlotOf(r) > 0 && Iap.ResSlotOf(r) != Iap.NextResSlot) continue;   // 11-20 연구 슬롯은 다음 칸 하나만
                     if (!Iap.CanSell(r) && !Iap.Owned(r)) continue;
                     if (Iap.IsBomb(r) && Iap.BombLimit <= 0) continue;   // 11-17 Gem_Bomb_Limit 0 = 폭탄 안 팖
-                    bool owned = Iap.Permanent(r) && Iap.Owned(r) || Iap.IsBomb(r) && Iap.BombLeft(r) <= 0;   // 11-17 폭탄은 이번 달 횟수를 다 쓰면 회색
-                    price = owned ? L.T(Iap.IsBomb(r) ? "다음 달" : Iap.BulletOf(r) >= 0 ? "구매 완료" : "보유 중") : Iap.PriceText(r);   // 11-13 1회 한정 총알은 "구매 완료"
+                    bool owned = Iap.Permanent(r) && Iap.Owned(r) || Iap.IsBomb(r) && Iap.BombLeft(r) <= 0 || Iap.RandGradeOf(r) >= 0 && Iap.RandLeft(r) <= 0;   // 11-20 SSS 랜덤 총알 3번 다 삼   // 11-17 폭탄은 이번 달 횟수를 다 쓰면 회색
+                    price = owned ? L.T(Iap.IsBomb(r) ? "다음 달" : Iap.BulletOf(r) >= 0 || Iap.RandGradeOf(r) >= 0 ? "구매 완료" : "보유 중") : Iap.PriceText(r);   // 11-13 1회 한정 총알은 "구매 완료"
                     kind = owned ? 3 : 2;
                     act = () => { Iap.Buy(row.id); };
                 }
                 else { price = r.priceType == "Ad" ? L.T("광고") : r.priceValue; kind = r.priceType == "Ad" ? 0 : 2; act = () => Iap.Buy(row.id); }
-                string desc = r.priceType == "KRW" ? Iap.Desc(r) : L.T(r.desc);   // 11-14 첫 구매 2배: "첫 구매 2배! 다이아 500 → 1,000" (구매 확인 창과 같은 글)
+                string desc = r.priceType == "KRW" ? Iap.Desc(r) : L.T(r.desc);
+                if (Iap.RandGradeOf(r) >= 0) desc = L.T(r.desc) + " · " + L.F("{0}번 남음", Iap.RandLeft(r));   // 11-20   // 11-14 첫 구매 2배: "첫 구매 2배! 다이아 500 → 1,000" (구매 확인 창과 같은 글)
                 all.Add((r.id, L.T(r.name), desc, price, kind, act, r.tab));
             }
             // 11-17 탭: 보이는 줄이 있는 탭만 (결제가 꺼진 폰 = 무료 탭만) · 고른 탭이 없으면 맨 앞 탭
@@ -231,7 +233,7 @@ namespace KachiGun
                 ((RectTransform)tb.transform).Place(0.5f, 1, new Vector2(x, sel ? -8 : -22), new Vector2(tw, th), new Vector2(0.5f, 1));
                 var tl = UIKit.LabelOf(tb);
                 if (!sel) { tb.GetComponent<Image>().color = new Color(0.7f, 0.66f, 0.6f); if (tl) tl.color = new Color(1, 1, 1, 0.8f); }
-                if (Tables.Shop.Exists(x => x.tab == t && (x.id == "free_gems_ad" || x.id == "free_bullets_ad" || x.id == "free_relic_ad")))
+                if (Tables.Shop.Exists(x => x.tab == t && (x.id == "free_gems_ad" || x.id == "free_bullets_ad" || x.id == "free_shards_ad")))
                 {
                     var dot = UIKit.KitImg(tb.transform, "badge", new Vector2(34, 34), "Dot");
                     dot.rectTransform.Place(1, 1, new Vector2(8, 8), new Vector2(34, 34), new Vector2(1, 1));
@@ -261,7 +263,7 @@ namespace KachiGun
                 ((RectTransform)b.transform).Place(1, 0.5f, new Vector2(-24, 0), new Vector2(220, 100), new Vector2(1, 0.5f));
                 if (it.id == "free_gems_ad") adGemBtn = b;
                 if (it.id == "free_bullets_ad") adBulletBtn = b;
-                if (it.id == "free_relic_ad") adRelicBtn = b;
+                if (it.id == "free_shards_ad") adRelicBtn = b;
                 var srow = Tables.Shop.Find(x => x.id == it.id);
                 if (it.kind == 2 && Iap.FirstBonus(srow)) FirstBadge(rb.transform, b.transform);
                 if (Iap.IsBomb(srow)) Badge(rb.transform, b.transform, L.F("월 {0}회", Iap.BombLimit), Iap.BombMulText(srow) + L.T("배"), "Bomb", it.kind == 3);   // 11-17
@@ -310,7 +312,7 @@ namespace KachiGun
         /// <summary>광고 무료 다이아: 남은 횟수 "광고 2/3"</summary>
         public override void Refresh()
         {
-            foreach (var kv in tabDots) if (kv.Value) kv.Value.SetActive(GM.Unlocked("shop") && (GM.AdGemsLeft > 0 || GM.AdBulletsLeft > 0 || GM.RelicAdLeft > 0));   // 11-17 무료 탭 빨간 점 · 11-18 무료 총알도 · 11-20 유물
+            foreach (var kv in tabDots) if (kv.Value) kv.Value.SetActive(GM.Unlocked("shop") && (GM.AdGemsLeft > 0 || GM.AdBulletsLeft > 0 || GM.ShardAdLeft > 0));   // 11-17 무료 탭 빨간 점 · 11-18 무료 총알도 · 11-20 유물
             if (adBulletBtn)
             {
                 int bl = GM.AdBulletsLeft;
@@ -319,8 +321,8 @@ namespace KachiGun
             }
             if (adRelicBtn)
             {
-                int rl = GM.RelicAdLeft;
-                UIKit.LabelOf(adRelicBtn).text = GM.RiftOpen ? $"{L.T("광고")} {rl}/{Tables.Ci("AdRelic_Daily")}" : "30-1";
+                int rl = GM.ShardAdLeft;
+                UIKit.LabelOf(adRelicBtn).text = GM.RiftOpen ? $"{L.T("광고")} {rl}/{Tables.Ci("AdShards_Daily")}" : SaveData.StageName(Tables.Unlock("rift")?.stageIdx ?? 0);   // 열리기 전엔 "45-1"
                 UIKit.SetOn(adRelicBtn, rl > 0);
             }
             if (!adGemBtn) return;

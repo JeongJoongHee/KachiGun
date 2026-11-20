@@ -10,7 +10,7 @@ from PIL import Image
 sys.path.insert(0, os.path.dirname(__file__))
 from doodle_art import render, P, L, C, E, F, INK, ART, PREV
 
-DARK = '#1c110a'; SW = 4.6; WOB = 0.5
+DARK = '#1c110a'; SW = 5.4; WOB = 0.4   # 11-20 2차 수정 "유물 그림 퀄업 · 깔끔하고 잘 보이게": 선 굵게 · 흔들림 줄임 · 하이라이트
 GOLD, GOLD2 = '#ffd56b', '#f2ad55'
 BLUE, BLUE2 = '#9fd6ff', '#5fb0f0'
 RED, RED2 = '#ff8f7a', '#e2574c'
@@ -35,19 +35,17 @@ RELIC = {
                      + P('M33 24 L67 24 Q66 42 52 50 Q66 58 67 76 L33 76 Q34 58 48 50 Q34 42 33 24 Z', '#e8f6ff', SW)
                      + F('M38 32 L62 32 Q58 42 50 47 Q42 42 38 32 Z', GOLD) + F('M37 74 Q40 62 50 58 Q60 62 63 74 Z', GOLD)
                      + L('M50 48 L50 60', 2.4, GOLD2),
-    'rel_pouch': P('M50 30 Q22 34 22 62 Q22 86 50 86 Q78 86 78 62 Q78 34 50 30 Z', BROWN, SW)
-                 + P('M38 30 Q50 14 62 30 Q50 34 38 30 Z', BROWN2, SW) + L('M36 32 Q50 38 64 32', SW)
-                 + C(50, 62, 12, GOLD, SW * .8) + L('M50 55 L50 69', 3, GOLD2),
-    'rel_fang': P('M30 22 Q50 14 70 22 Q74 40 64 58 Q56 74 50 88 Q44 74 36 58 Q26 40 30 22 Z', WHITE, SW)
-                + F('M56 26 Q62 40 56 60 Q60 42 54 28 Z', '#e9e1d6') + L('M30 24 Q50 32 70 24', 3),
+    'rel_pouch': P('M50 30 Q20 36 22 64 Q24 88 50 88 Q76 88 78 64 Q80 36 50 30 Z', BROWN, SW) + F('M30 50 Q32 40 42 36 Q34 46 34 60 Z', '#e0b285') + P('M36 30 Q40 16 50 22 Q60 16 64 30 Q50 36 36 30 Z', BROWN2, SW) + L('M34 33 Q50 40 66 33', SW) + C(50, 62, 13, GOLD, SW * .8) + F('M44 56 Q47 52 51 52 Q46 56 46 62 Z', '#fff2b8') + L('M50 54 L50 70', 3.4, GOLD2),
+    'rel_fang': L('M14 14 Q50 34 86 14', SW * 1.2, BROWN2) + P('M28 22 Q50 14 72 22 Q76 44 66 62 Q58 78 46 90 Q48 70 40 58 Q26 42 28 22 Z', WHITE, SW)
+                + F('M60 28 Q66 44 58 62 Q52 74 48 82 Q56 62 56 46 Q57 34 54 26 Z', '#e4dccf') + F('M34 26 Q38 22 44 22 Q38 30 38 42 Q33 34 34 26 Z', '#ffffff')
+                + C(50, 22, 5, GOLD, SW * .7),
     'rel_boots': P('M34 18 L56 18 L58 58 Q82 60 84 76 L84 82 L28 82 L28 62 Q30 40 34 18 Z', BLUE, SW)
                  + F('M28 72 L84 72 L84 82 L28 82 Z', BLUE2) + L('M28 72 L84 72', 3)
                  + P('M56 30 Q72 18 86 22 Q78 30 70 32 Q80 34 84 40 Q70 42 58 40 Z', WHITE, SW * .8),
     'rel_keg': P('M26 30 Q24 58 26 84 L74 84 Q76 58 74 30 Z', BROWN, SW) + L('M25 44 L75 44 M25 70 L75 70', SW * .9, DARK)
                + C(42, 56, 3.2, DARK, 0) + C(58, 56, 3.2, DARK, 0) + L('M45 63 Q50 67 55 63', 2.6)
                + L('M50 30 Q54 18 64 14', 3.4, DARK) + star(68, 12, 9, GOLD),
-    'rel_horn': P('M24 86 Q22 44 50 26 Q70 14 82 16 Q70 26 64 40 Q54 60 46 86 Z', CREAM, SW)
-                + F('M30 70 Q40 66 50 70 L48 76 Q38 72 30 76 Z', RED) + F('M38 48 Q48 44 58 48 L55 54 Q46 50 38 54 Z', RED),
+    'rel_horn': P('M26 88 Q20 50 44 30 Q64 14 86 12 Q74 24 66 40 Q56 62 48 88 Z', CREAM, SW) + F('M28 72 Q40 66 52 70 L50 78 Q38 74 28 80 Z', RED) + F('M36 48 Q48 42 60 46 L57 53 Q46 49 36 55 Z', RED) + F('M66 22 Q74 18 80 16 Q72 24 68 30 Z', '#ffffff') + P('M22 84 L52 84 L52 92 L22 92 Z', BROWN2, SW * .8),
     'rel_crystal': P('M50 10 L72 32 L66 80 L50 92 L34 80 L28 32 Z', BLUE, SW) + L('M50 10 L50 92 M28 32 L50 46 L72 32', 2.6)
                    + F('M36 34 L48 44 L46 70 L38 62 Z', WHITE),
     'rel_clover': C(36, 36, 15, GREEN, SW) + C(64, 36, 15, GREEN, SW) + C(36, 62, 15, GREEN, SW) + C(64, 62, 15, GREEN, SW)
@@ -59,8 +57,7 @@ RELIC = {
     'rel_crown': P('M16 74 L20 30 L36 50 L50 22 L64 50 L80 30 L84 74 Z', GOLD, SW) + P('M16 74 L84 74 L84 86 L16 86 Z', GOLD2, SW)
                  + C(50, 60, 6, RED, SW * .7) + C(31, 64, 4.5, BLUE, SW * .6) + C(69, 64, 4.5, GREEN, SW * .6)
                  + C(20, 28, 4, GOLD, SW * .6) + C(50, 20, 4, GOLD, SW * .6) + C(80, 28, 4, GOLD, SW * .6),
-    'rel_mag': P('M34 14 L66 14 L70 86 L30 86 Z', GRAY, SW) + P('M38 8 L62 8 L62 16 L38 16 Z', GOLD, SW * .8)
-               + L('M35 52 Q42 42 50 52 Q58 62 65 52 Q58 42 50 52 Q42 62 35 52', 4.2, PURP2),
+    'rel_mag': P('M30 30 L66 30 L72 88 L36 88 Z', '#8f9aab', SW) + F('M36 36 L60 36 L64 82 L40 82 Z', GRAY) + P('M34 14 L50 14 L50 30 L34 30 Z', GOLD, SW * .8) + P('M50 10 L64 10 L64 30 L50 30 Z', GOLD, SW * .8) + F('M36 16 L42 16 L42 28 L36 28 Z', '#fff2b8') + L('M41 58 Q46 50 52 58 Q58 66 63 58 Q58 50 52 58 Q46 66 41 58', 4.6, PURP2),
 }
 RESEARCH = {
     'res_crit_rate': C(50, 50, 36, WHITE, SW) + C(50, 50, 25, RED, SW * .8) + C(50, 50, 13, WHITE, SW * .8) + C(50, 50, 5, RED, 0)

@@ -1,12 +1,12 @@
 # 카치건 (좀비 키우기) — 세로 방치형 분대 슈팅, Unity 6000.0.84f1 · 2D URP
 
-## ▶ 재개 메모 (2026-11-20 — **2차 업데이트 적용**(시너지 · 도감 · 연구소 · 차원 균열 · 유물) · 사용자 확인 대기 · 빌드 전 · push 는 사용자 몫)
-- **11-20 2차 업데이트** (`업데이트/2차 업데이트/2차_업데이트_기획서.md`) → 결과 문서 `2차_업데이트_적용.html` (체크·의견 키 kachigun-update2-1120, `python tools/todo_checks.py 2차_업데이트_적용.html`)
-- 결정 4개는 기획서 기본안: 해금 8-1 · 15-1 · 30-1 / 한 번에 / 판타지 12종 31~86 / 유료 상품 없음 — 첫 의견에서 바뀔 수 있음
-- 표 = `tools/update2_1120.py`(Synergy · Codex · Rift.xlsx 새로 + Config 44줄 · Unlock · Zombie · Speech · Shop) → `tools/strings_collect.py` · 그림 = `tools/update2_icons.py`(PowerShell)
-- 코드 = Core/Tactics.cs · Game/GameManager2.cs · UI/Update2Popups.cs · 시험 Editor/PlayTestUpdate2.cs · **세이브 판 5**
-- 밸런스(재기만) `tools/update2_balance.py`: 150챕터 광고 다 봄 401 → 171일 · 안 봄 1,142 → 583일 (끝 화력 약 x23) — 사용자 목표 답(u2-balance) 대기
-- 다음: 의견 반영 → 밸런스 → 19번(1.0.19) AAB
+## ▶ 재개 메모 (2026-11-20 저녁 — **2차 업데이트 + 2차 수정 반영**(수정.docx · 기획서 의견) · 사용자 확인 대기 · 빌드 전 · push 는 사용자 몫)
+- 기획: `업데이트/2차 업데이트/2차_업데이트_기획서.md` + 사용자 수정 `수정.docx` + 기획서 HTML 의견 칸 → 결과 문서 `2차_업데이트_적용.html` (키 **kachigun-update2-1120b** — 기획서 HTML 이 1120 을 써서 바꿈, `python tools/todo_checks.py 2차_업데이트_적용.html`)
+- 지금 규칙: 해금 15-1 · 25-1 · 45-1 / 시너지 = SSS 이상 3칸 · 값 낮춤 · [총알|시너지|유물] 탭 / 연구 = 장착 칸 5(처음 1 · 상점 연구 슬롯 2,900~5,900원) · 연구 전부 ≈ 300일 / 유물 80·19·1% · 천장 100 / 무료 파편 40 x 3 / 균열 광고 3 · Lv.1 = 45챕터 / 판타지 45~100 / 보스 체력 = 화면 아래 막대 / SSS 랜덤 총알 1,900원 x3
+- 표 = `tools/update2_1120.py` → `tools/strings_collect.py` · 그림 = `tools/update2_icons.py`(PowerShell) · 밸런스 `tools/update2_balance.py`(--tune-res)
+- 코드 = Core/Tactics.cs · Game/GameManager2.cs · UI/Update2Popups.cs · 시험 Editor/PlayTestUpdate2.cs (전체 380줄 errors=0) · **세이브 판 5**(안 나감 · 지문만 갱신)
+- 밸런스(재기만): 150챕터 광고 다 봄 401 → 243일 · 안 봄 1,142 → 790일 — 결정 r-balance(추천 400일 유지) 대기
+- 대기: 패키지 제안 5개 체크 · Play Console 새 상품 5개(research_slot_2~5 영구 · sss_random_bullet 소모성) · 다음 = 의견 반영 → 밸런스 → 19번(1.0.19) AAB
 
 ## 지난 재개 메모 (2026-11-18 — **18번(1.0.18) 올림**(사용자 "18번까지 올렸어") · 1차 업데이트 = 컬렉션 · 던전 · 카피친구 · 무료 총알 · push 는 사용자 몫)
 - **11-18 1차 업데이트** (`업데이트/1차 업데이트/261118.pptx` + `완료 문서/1차_업데이트_적용.html` 의견 1~3차 — 다 끝나 11-18 완료 문서로, 키 kachigun-update1-1118c): 아래 [컬렉션](코스튬 → 카피친구 → 보급품 탭) · [던전](친구 던전: 보스 3마리 차례로 60초 · 던전 N = 챕터 2N 첫 스테이지 · 하루 무료 2 + 광고 3 · 실패 시 입장 안 돌아옴 · 이전 단계 고르기 · 2-1 오픈) · 카피친구 15마리(Friend.xlsx · Card_Mul · 카드 5단계마다 +1) · 상점 무료 총알(광고 1번 = D 1개 · 꽉 차면 광고 전 알림 AdBullets_FullBlock) · 세이브 판 4

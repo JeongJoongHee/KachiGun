@@ -318,6 +318,27 @@ EN.update({
 })
 
 
+# ---------- 11-20 2차 수정 ----------
+EN.update({
+    '{0} 획득!': '{0} acquired!', '구매 한도를 다 채웠습니다': 'Purchase limit reached', '앞 연구 슬롯을 먼저 구매하세요': 'Buy the previous research slot first',
+    '먼저 연구해서 Lv.1 을 만드세요': 'Research it to Lv.1 first', '연구 칸이 가득 찼습니다 (해제하거나 상점에서 칸 추가)': 'Research slots are full (unequip one or buy a slot in the Shop)',
+    '{0}번 남음': '{0} left', '시너지': 'Synergy', '지금: {0} — 세 칸 모두 {1} 등급 이상이면 켜짐': 'Now: {0} — activates when all 3 are {1} grade or higher',
+    '장착 3칸 탄종 조합 · {0} 등급 이상 3칸 · 여러 개가 맞으면 위쪽 하나만': 'Based on your 3 equipped types · all {0}+ grade · only the top match applies',
+    '공격력 +{0}%': 'ATK +{0}%', '장착 안 해도 · 유물 레벨마다': 'even unequipped · per relic level', '광고 파편': 'Ad Shards',
+    '발견 {0} · 받은 단계 {1} · 연구 포인트 {2}': 'Found {0} · Tiers {1} · Research Points {2}', '아래 연구의 [장착]을 눌러 넣으세요': 'Tap [Equip] on a research below',
+    '연구 포인트 {0} · 장착 {1}/{2} · 도감 단계를 받으면 모입니다': 'Research Points {0} · Equipped {1}/{2} · earned from Codex tiers', '장착해야 효과': 'equip to activate',
+    '세 칸 모두 {0} 등급 이상이면 켜짐': 'activates when all 3 are {0}+ grade', '무료 균열의 파편': 'Free Rift Shards',
+    '광고 1편 · 균열의 파편 40개 · 하루 3번 (차원 균열이 열리면)': '1 ad · 40 Rift Shards · 3 per day (after the Rift opens)',
+    '연구 슬롯 2번째': 'Research Slot 2', '연구 슬롯 3번째': 'Research Slot 3', '연구 슬롯 4번째': 'Research Slot 4', '연구 슬롯 5번째': 'Research Slot 5',
+    '전술 연구소 장착 칸 +1 (영구)': '+1 Tactics Lab slot (permanent)', 'SSS 등급 랜덤 총알': 'Random SSS Ammo', 'SSS 등급 총알 1개 (종류 랜덤) · 최대 3번': '1 SSS-grade ammo (random type) · up to 3 times',
+    'Stage 25-1 에서 열립니다': 'Unlocks at Stage 25-1', 'Stage 45-1 에서 열립니다': 'Unlocks at Stage 45-1', '산탄 +{0}발': '+{0} pellets',
+    '보스 피해 +{0}%': 'Boss DMG +{0}%', '폭발 범위 +{0}%': 'Blast radius +{0}%', '보스 체력 20% 이하일 때 피해 +{0}%': '+{0}% DMG when the boss is below 20% HP',
+    '명중할 때 {0}% 확률로 주변 10마리에 번개 (공격력 100%)': '{0}% chance on hit to zap 10 nearby (100% ATK)',
+    '명중할 때 {0}% 확률로 빙결 (1.5초 느려짐 · 빙결된 적은 피해 +10%)': '{0}% chance on hit to freeze (slowed 1.5s · frozen enemies take +10% DMG)',
+    '처치할 때 {0}% 확률로 주변에 폭발 (그 좀비 최대 체력의 10%)': '{0}% chance on kill to explode (10% of its max HP)',
+})
+
+
 def code_strings():
     """(글자, 파일) — 주석·Debug 줄 제외, $"" 안 한글은 경고"""
     out, warn = [], []

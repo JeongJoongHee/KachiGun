@@ -38,8 +38,19 @@ namespace KachiGun
 
         public static bool IsCash(ShopRow r) => r != null && r.priceType == "KRW" && !string.IsNullOrEmpty(r.id);
         /// <summary>한 번 사면 계속 (광고 제거 · 자동강화) · 1회 한정 총알</summary>
-        public static bool Permanent(ShopRow r) => r != null && (r.reward == "NoAllAds" || r.reward == "AutoUpgrade" || BulletOf(r) >= 0);
-        public static bool Owned(ShopRow r) => r != null && (r.reward == "NoAllAds" ? S.noAds : r.reward == "AutoUpgrade" ? S.autoUpgrade : BulletOf(r) >= 0 && S.iapOnce.Contains(r.id));
+        public static bool Permanent(ShopRow r) => r != null && (r.reward == "NoAllAds" || r.reward == "AutoUpgrade" || BulletOf(r) >= 0 || ResSlotOf(r) > 0);
+        public static bool Owned(ShopRow r) => r != null && (r.reward == "NoAllAds" ? S.noAds : r.reward == "AutoUpgrade" ? S.autoUpgrade : (BulletOf(r) >= 0 || ResSlotOf(r) > 0) && S.iapOnce.Contains(r.id));
+
+        // ---------- 11-20 2차 수정: 연구 슬롯(영구 · 2→5번째 차례로) · SSS 랜덤 총알(계정당 Sss_Bullet_Limit 번) ----------
+        /// <summary>연구 슬롯 상품이면 몇 번째 칸인지 (Reward "ResSlot:2") · 아니면 0</summary>
+        public static int ResSlotOf(ShopRow r) => r != null && r.reward != null && r.reward.StartsWith("ResSlot:") && int.TryParse(r.reward.Substring(8), out int k) ? k : 0;
+        /// <summary>다음에 살 수 있는 연구 슬롯 번호 (다 샀으면 0)</summary>
+        public static int NextResSlot { get { int k = Tactics.ResearchSlotsOpen + 1; return k <= SaveData.ResearchSlotCount ? k : 0; } }
+        /// <summary>랜덤 총알 상품의 등급 (Reward "BulletRand:6") · 아니면 -1</summary>
+        public static int RandGradeOf(ShopRow r) => r != null && r.reward != null && r.reward.StartsWith("BulletRand:") && int.TryParse(r.reward.Substring(11), out int g) ? g : -1;
+        static string BuyKey(ShopRow r) => "buy:" + r.id;
+        /// <summary>랜덤 총알 상품을 더 살 수 있는 횟수</summary>
+        public static int RandLeft(ShopRow r) { int n = 0; foreach (var x in S.iapOnce) if (x == BuyKey(r)) n++; return Math.Max(0, Tables.Ci("Sss_Bullet_Limit") - n); }
         /// <summary>1회 한정 총알 상품의 총알 코드 (Reward 칸 "Bullet:55") · 아니면 -1</summary>
         public static int BulletOf(ShopRow r) =>
             r != null && r.reward != null && r.reward.StartsWith("Bullet:") && int.TryParse(r.reward.Substring(7), out int c) && Tables.Weapon(c) != null ? c : -1;
@@ -109,6 +120,18 @@ namespace KachiGun
             if (r.reward == "NoAllAds") S.noAds = true;
             else if (r.reward == "AutoUpgrade") { S.autoUpgrade = true; S.autoOn = true; }
             int bullet = BulletOf(r), put = -1;
+            if (ResSlotOf(r) > 0) S.iapOnce.Add(r.id);   // 11-20 연구 슬롯 (Tactics.ResearchSlotsOpen 이 셈)
+            int rg = RandGradeOf(r);
+            if (rg >= 0)
+            {
+                // 11-20 SSS 랜덤 총알: 종류는 뽑기·합성과 같은 비중 · 산 횟수 기록 (계정 단위 한도)
+                S.iapOnce.Add(BuyKey(r));
+                bullet = Tables.Code(rg, Tables.RandomType(rg));
+                S.weaponUnlocked = true;
+                put = S.PutBullet(bullet);
+                if (put == 0) Squad.I?.Rebuild();
+            }
+            else
             if (bullet >= 0)
             {
                 // 11-13 1회 한정 총알: 되살릴 때(다시 설치)도 총알은 줌 — 산 물건 자체라서 (보너스 다이아와 다름)
@@ -134,7 +157,7 @@ namespace KachiGun
             {
                 AudioManager.Play(AudioManager.Sfx.Coin);
                 if (bonus > 0) HUD.I?.Bump(true);
-                string msg = L.F("{0} 구매 완료!", L.T(r.name));
+                string msg = rg >= 0 ? L.F("{0} 획득!", Tables.WeaponName(bullet)) : L.F("{0} 구매 완료!", L.T(r.name));
                 string sub = put == 0 ? "빈 칸에 바로 장착했습니다" : put == 1 ? "총알 인벤토리에 넣었습니다" : put == 2 ? "인벤토리가 가득 차 있어 빈 칸이 생기면 들어갑니다" : null;
                 if (sub == null && first) msg += "\n<size=30>" + L.F("첫 구매 {0}배! 다이아 +{1}", FirstMul.ToString("0.#"), ShopPopup.GemN(bonus)) + "</size>";   // 11-14
                 if (sub != null) msg += "\n<size=30>" + L.T(sub) + "</size>";   // 알림 판(800x100)에 두 줄이 들어가게 둘째 줄은 작게
@@ -151,6 +174,8 @@ namespace KachiGun
             if (r == null) { HUD.I?.Toast(L.T("결제는 준비 중입니다")); return; }
             if (Permanent(r) && Owned(r)) { HUD.I?.Toast(L.T(BulletOf(r) >= 0 ? "이미 구매한 상품입니다 (1회 한정)" : "이미 가지고 있습니다")); return; }
             if (IsBomb(r) && BombLeft(r) <= 0) { HUD.I?.Toast(L.T("이번 달 구매 끝 · 매월 1일에 다시 열려요")); return; }   // 11-17
+            if (RandGradeOf(r) >= 0 && RandLeft(r) <= 0) { HUD.I?.Toast(L.T("구매 한도를 다 채웠습니다")); return; }   // 11-20
+            if (ResSlotOf(r) > 0 && ResSlotOf(r) != NextResSlot) { HUD.I?.Toast(L.T("앞 연구 슬롯을 먼저 구매하세요")); return; }
 #if UNITY_ANDROID && !UNITY_EDITOR
             switch (Purchase(r))
             {

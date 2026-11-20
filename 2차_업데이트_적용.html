@@ -27,106 +27,131 @@ th,td{border:1px solid var(--line);padding:5px 8px;text-align:center} th{backgro
 .shots img{width:100%;border-radius:6px;display:block} .shots figcaption{font-size:13px;color:var(--mut);text-align:center}
 #bar{position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:2;border-bottom:1px solid var(--line)}
 </style></head><body><main>
-<h1>2차 업데이트 적용 결과 (업데이트/2차 업데이트/2차_업데이트_기획서)</h1>
-<div class="mut">2026-11-20 · 안 3(분대 탄종 시너지 · 좀비 도감 · 전술 연구소) + 안 5(30챕터 차원 균열 · 유물 12종)를 한 번에 넣음 · 체크 = "이대로 좋음", ✎ 의견 = 바꿀 점 → "체크했어" 라고 알려 주시면 읽어서 반영합니다</div>
+<h1>2차 업데이트 적용 결과 — 2차 수정 반영 (수정.docx + 기획서 의견)</h1>
+<div class="mut">2026-11-20 · 처음 적용(커밋 5157459) 위에 <b>수정.docx 30줄</b> + <b>기획서 HTML 의견 칸</b>을 반영 · 체크 = "이대로 좋음", ✎ 의견 = 바꿀 점 → "체크했어" 라고 알려 주세요</div>
 <div id="bar"><span id="stat" class="mut"></span></div>
 
-<div class="box warn"><b>먼저 확인해 주세요 — 기획서 11장 "결정 4개"는 기획서 기본안으로 진행했습니다</b>
-<ol style="margin:4px 0 0 18px;padding:0">
-<li><b>해금</b> = 시너지 <b>8-1</b> · 도감·연구소 <b>15-1</b> · 차원 균열·유물 <b>30-1</b> (챕터 30). 앞당기려면 <code>Unlock.xlsx</code> 의 <code>Unlock_Stage_Idx</code> 숫자만 바꾸면 됩니다 (예: 7-1 = 30).</li>
-<li><b>출시 단위</b> = 안 3 + 안 5 를 <b>한 번에</b> (2차 업데이트 하나).</li>
-<li><b>판타지 좀비 12종</b> = 일반 스테이지에서도 <b>31~86챕터(5챕터 간격)</b>로 앞당김 (전 60~148). 차원 균열에선 30-1 부터 12종 + 판타지 보스 3종이 다 나옴.</li>
-<li><b>유료 상품</b> = 이번엔 <b>없음</b> (무료 · 광고만). 균열 스타터 패키지는 나중에 Play Console 상품과 같이.</li>
-</ol></div>
+<div class="box warn"><b>먼저 확인 — 두 곳에 적힌 의견을 합쳤습니다</b> (겹치면 오늘 쓴 수정.docx 를 따름)<br>
+① <code>업데이트/2차 업데이트/수정.docx</code> · ② 기획서 HTML(<code>2차_업데이트_기획서.html</code>)의 체크·의견 칸 — 이 결과 문서와 <b>저장 키가 같아서</b> 섞여 읽혔습니다. 이 문서는 키를 새로 바꿔(<code>kachigun-update2-1120b</code>) 이제 따로 저장됩니다.<br>
+겹친 것 1개: 전설 천장 — 기획서 의견 "50회" ↔ 수정.docx "100회" → <b>100회</b>.</div>
 
-<div class="box warn"><b>밸런스 — 재기만 했고 조정은 안 했습니다</b> (규칙: 시스템 먼저, 밸런스는 마지막)<br>
-기획서 숫자 그대로면 <b>150챕터가 광고 다 봄 401일 → 171일 · 광고 안 봄 1,142일 → 583일</b>로 빨라집니다 (아래 4장 표). 기획서는 "총 화력 3~4배"를 예상했지만, 끝 무렵 화력은 약 <b>23배</b>로 잡혔습니다 — 유물 보유 효과(레벨 합 x 2%), 용의 심장 · 무한의 탄창, 도감 다이아 28,320개가 큰 몫입니다. 조정은 의견을 받은 뒤 표 값으로 하겠습니다.</div>
-
-<h2>1. 무엇이 바뀌었나</h2>
+<h2>1. 반영한 것 (요청 → 게임)</h2>
 <ul class="todo">
-<li data-id="u2-syn"><label><input type="checkbox"><span class="t">1. 분대 탄종 시너지 (8-1) — 장착 3칸 탄종 조합 10종</span></label>
-<div class="meta">[총알] 창 장착 카드 바로 아래 <b>시너지 띠</b>: 켜진 시너지 이름 + 효과 (예: "약점 포착 · 치명타 확률 +12% · 보스전 시간 +3초") · 띠를 누르면 <b>시너지 목록</b> 10종(조건 · 효과 · 지금 켜진 줄은 노랗게)<br>
-같은 탄종 3개 6종(정밀 사격 · 근접 제압 · 탄막 폭주 · 관통 일섬 · 프리즘 과부하 · 융단 폭격) + 혼합 4종(화력 지원 · 약점 포착 · 제압 사격 · 전술 분대) · 여러 개가 맞으면 Priority 큰 <b>하나만</b> · 3칸이 다 차야 켜짐<br>
-표: <code>Table/Synergy.xlsx</code> (Rule_Type · Types · Value1·2 — 숫자만 바꾸면 됨)</div></li>
+<li data-id="r-unlock"><label><input type="checkbox"><span class="t">1. 해금 = 시너지 15-1 · 도감·연구소 25-1 · 차원 균열·유물 45-1</span></label>
+<div class="meta">전엔 8-1 · 15-1 · 30-1 · 45-1 에 닿는 순간 "차원 균열이 열렸습니다! (2부 개방)" + 말풍선 · 표 <code>Unlock.xlsx</code></div></li>
 
-<li data-id="u2-combat"><label><input type="checkbox"><span class="t">2. 새 전투 기믹 — 치명타 · 보스 처형 · 연쇄 번개 · 빙결 · 연쇄 폭발</span></label>
-<div class="meta">치명타 = 노란 큰 숫자 + "!" (합치지 않고 따로 뜸) · 보스 처형 = 보스 체력 15% 아래에서 피해 증가 + 보스 위에 "처형!" 한 번 · 연쇄 번개 = 하늘색 지그재그 줄로 주변 3마리 · 빙결 = 좀비 위에 파란 빛 + 느려짐 · 연쇄 폭발 = 처치 자리에서 펑<br>
-성능 안전장치: 번개 · 연쇄 폭발은 <code>Proc_Cooldown</code> 0.08초에 한 번까지 (우르르 구간에서 한꺼번에 안 터짐) · 광산(고정 피해 1)에서는 모두 꺼짐</div></li>
+<li data-id="r-syn"><label><input type="checkbox"><span class="t">2. 분대 시너지 — 값 낮춤 · SSS 등급 이상 3칸에서만 · [총알] 창에 [시너지] 탭</span></label>
+<div class="meta"><div class="tw"><table>
+<tr><th>시너지</th><th>조건</th><th>전</th><th>지금 (수정.docx)</th></tr>
+<tr><td class="l">정밀 사격</td><td>단발 x3</td><td>치명 +15% · 치명 피해 +35%</td><td>치명 +1% · 치명 피해 +10%</td></tr>
+<tr><td class="l">근접 제압</td><td>산탄 x3</td><td>산탄 +2 · 넉백 x1.5</td><td>산탄 +3 (넉백 그대로)</td></tr>
+<tr><td class="l">탄막 폭주</td><td>속사 x3</td><td>공속 +25%</td><td>공속 +10%</td></tr>
+<tr><td class="l">관통 일섬</td><td>관통 x3</td><td>관통 +3 · 꿰뚫을 때마다 +8%</td><td>관통 +2 · +3%</td></tr>
+<tr><td class="l">프리즘 과부하</td><td>레이저 x3</td><td>보스 +25% · 굵게</td><td>보스 +10% (레이저 그대로)</td></tr>
+<tr><td class="l">융단 폭격</td><td>미사일 x3</td><td>범위 +25% · 5발마다 대형</td><td>범위 +10% (대형 미사일 없음)</td></tr>
+<tr><td class="l">화력 지원</td><td>미사일+레이저+아무</td><td>보스 +20% · 폭발 +15%</td><td>보스 +5% · 폭발 +5%</td></tr>
+<tr><td class="l">약점 포착</td><td>단발+관통+레이저</td><td>치명 +12% · 보스전 +3초</td><td>치명 +1% · 보스전 +3초</td></tr>
+<tr><td class="l">제압 사격</td><td>산탄+속사+관통</td><td>10발마다 충격파 150%</td><td>100발마다 충격파 200%</td></tr>
+<tr><td class="l">전술 분대</td><td>서로 다른 3종</td><td>공격 +15% · 골드 +15%</td><td>공격 +10% · 골드 +10%</td></tr>
+</table></div>
+<b>SSS 이상</b>: 장착 3칸이 <b>모두</b> SSS 이상이어야 켜짐 (Config <code>Synergy_Min_Grade</code> 6). 조합은 맞는데 등급이 모자라면 띠에 "세 칸 모두 SSS 등급 이상이면 켜짐".<br>
+<b>조합 정보 탭</b>(기획서 의견): [총알] 창 위 탭이 <b>[총알 | 시너지 | 유물]</b> — [시너지] 탭 = 10종 조건 · 효과 · 지금 켜진 줄 · 장착 카드 아래 띠를 눌러도 이 탭으로.<br>
+<b>해석</b>: "최대 능력치"는 시너지에 레벨이 없어 <b>그 값 그대로</b>로 했습니다. 카피바라 왕관(유물)은 여전히 이 값을 1.4~2배로 키웁니다 — 왕관도 빼려면 의견에.</div></li>
 
-<li data-id="u2-codex"><label><input type="checkbox"><span class="t">3. 좀비 도감 (15-1) — 59종 x 5단계, 다이아 + 연구 포인트(RP)</span></label>
-<div class="meta">[컬렉션] 탭이 4개로: 코스튬 · 카피친구 · 보급품 · <b>도감</b> · 도감 탭 위 토글 <b>[좀비 도감] [전술 연구소]</b> + 오른쪽 [모두 받기]<br>
-칸 = 좀비 그림(못 만난 좀비 = 검은 실루엣 + "???") · 처치 수/다음 목표 · 별 5개(받은 단계) · 받을 게 있으면 노란 칸 → 누르면 받음 · [컬렉션] 버튼 · [도감] 탭 빨간 점<br>
-처치 수는 <b>15-1 전부터 어디서 잡아도</b> 셈 (열리면 쌓인 만큼 바로 받음) · 일반 10/50/200/1,000/5,000 · 보스 1/3/10/25/50 · 표 <code>Codex.xlsx Zombie_Codex</code></div></li>
+<li data-id="r-res"><label><input type="checkbox"><span class="t">3. 전술 연구소 — 최대값 낮춤 · 장착 칸 5개(처음 1칸) · 다 끝내는 데 약 300일</span></label>
+<div class="meta"><div class="tw"><table>
+<tr><th>연구</th><th>전 (최대)</th><th>지금 최대 (Lv.10)</th></tr>
+<tr><td class="l">치명타 훈련</td><td>30%</td><td><b>10%</b> (Lv마다 1%)</td></tr>
+<tr><td class="l">치명타 증폭</td><td>300%</td><td><b>200%</b> (기본 150 + 50)</td></tr>
+<tr><td class="l">보스 처형</td><td>15% 이하 +60%</td><td><b>20% 이하 +10%</b></td></tr>
+<tr><td class="l">연쇄 번개</td><td>13% · 3마리 · 80%</td><td><b>5% · 10마리 · 100%</b></td></tr>
+<tr><td class="l">빙결 탄두</td><td>14% · 느려짐</td><td><b>1%</b> · 빙결된 적은 받는 피해 <b>+10%</b></td></tr>
+<tr><td class="l">연쇄 폭발</td><td>26% · 최대 체력 15%</td><td><b>5% · 10%</b></td></tr>
+<tr><td class="l">보물 추적</td><td>출현 +150% · 골드 +50%</td><td><b>출현 +20% · 골드 +10%</b></td></tr>
+<tr><td class="l">보급 최적화</td><td>+4시간 · +20%p</td><td><b>+4시간 · +10%p</b></td></tr>
+</table></div>
+<b>장착 칸 5개</b>: 연구는 <b>장착한 것만 효과</b> · 처음 1칸 · 나머지 4칸 = 상점 [패키지] <b>연구 슬롯 2,900 → 3,900 → 4,900 → 5,900원</b>(영구 · 차례로 — 상점엔 다음 칸 하나만 보임) · 연구소 위 칸 줄에서 잠긴 칸(가격 표시)을 누르면 그 상품으로 · 처음 연구한 것은 빈 칸에 자동 장착 · 줄마다 [장착]/[해제] · 장착 안 한 연구엔 "(장착해야 효과)" · 초기화하면 장착도 비움<br>
+<b>300일</b>: 연구 전부 576 RP (도감 RP 590 의 97%) + 도감 처치 목표 약 5배 (일반 50 · 250 · 1,000 · 5,000 · 25,000 / 보스 5 · 15 · 50 · 120 · 240) → 광고 다 봄 <b>연구 전부 300~306일</b> (광고 안 봄 636~644일). RP 가 너무 빨리 모여서(약 200일에 거의 다) 비용만 올려서는 300일이 안 되어 처치 목표를 같이 늘렸습니다.<br>
+치명타 재조정(수정.docx "공속이 빨라 치명타 확률이 낮아도 잘 터짐"): 연구 10% + 송곳니 유물 최대 15% + 시너지 1% 가 최대.</div></li>
 
-<li data-id="u2-research"><label><input type="checkbox"><span class="t">4. 전술 연구소 (15-1) — 8종 (화력 3 · 특수 3 · 지원 2)</span></label>
-<div class="meta">줄마다 아이콘 · [분과] 이름 Lv · 지금 효과 → 다음 효과 · [연구 RP n] 버튼 · 아래 [연구 초기화] (하루 1번 무료, 그 뒤 다이아 100 · 쓴 RP 모두 돌려받음)<br>
-치명타 훈련 2→30% · 치명타 증폭 +10→+150%(기본 150%) · 보스 처형 +15→+60% · 연쇄 번개 4→13% · 빙결 탄두 5→14% · 연쇄 폭발 8→26% · 보물 추적(돈가방 출현 · 돈가방 골드) · 보급 최적화(방치 최대 8→12시간 · 효율 50→70%)<br>
-연구 전부 = 420 RP · 도감 전부 = 590 RP (다 모으면 남음) · 비용은 <code>Cost_Base → Cost_Max</code> 를 레벨에 따라 고르게</div></li>
+<li data-id="r-codexui"><label><input type="checkbox"><span class="t">4. 도감 · 연구소 화면 — 숫자 크게 · 받을 칸 금색 테두리</span></label>
+<div class="meta">도감·연구소 위에 진한 상자: "발견 <b>2/59</b> · 받은 단계 <b>4/295</b> · 연구 포인트 <b>(큰 하늘색 숫자)</b>" · 연구소 = "연구 포인트 <b>30</b> · 장착 2/2" · 받을 수 있는 도감 칸 = 노란 바탕 + <b>깜빡이는 금색 테두리</b></div></li>
 
-<li data-id="u2-rift"><label><input type="checkbox"><span class="t">5. 차원 균열 (30-1) — [던전] 안 2번째 탭, 웨이브 3개 · 60초 · 일일 변이</span></label>
-<div class="meta">[던전] 창 위 탭 <b>[친구 던전] [차원 균열]</b> · 균열 입장 창: 단계 ◀ ▶ (깬 단계 다시) · <b>오늘의 변이</b>(이름 · 규칙 · 유리한 세팅) · 균열 보스 그림 · "스테이지 30-1 수준" · 이기면 파편 · 첫 돌파 보너스 · 오늘 입장 2/2 · 광고 2/2<br>
-웨이브 1 = 판타지 잡졸 20 (걸어옴) → 웨이브 2 = 엘리트 5 (1.25배 크기 · 체력 4배) → 웨이브 3 = 균열 보스 (미노타우르스 → 와이번 → 용 차례로) · 위에 "웨이브 2/3 · 남은 좀비 n"<br>
-변이 5종: 군단(2배 마릿수 · 체력 0.55) · 중갑(일반 피해 0.8 · 관통/레이저/치명타 1.35) · 질주(속도 1.35 · 빙결 2배) · 거신(보스 2마리 · 파편 1.15배) · 황금(돈가방 35% · 이기면 골드 600마리분) — 기기 날짜로 매일 하나<br>
-보상: 균열의 파편 60 + 단계마다 10 ([광고 보고 x2]) · Lv.5 · 10 · 15 … 처음 깨면 다이아 300 + 파편 900 · 실패하면 입장 안 돌아옴</div></li>
+<li data-id="r-relic"><label><input type="checkbox"><span class="t">5. 유물 — 확률 80 / 19 / 1% · 천장 100회 · 그림·테두리 퀄업 · 보유 효과 상자</span></label>
+<div class="meta">소환 확률 희귀 <b>80%</b> · 영웅 <b>19%</b> · 전설 <b>1%</b> · <b>100회</b> 안에 전설 확정<br>
+그림: 선을 더 굵고 또렷하게 · 이상하던 송곳니(이빨 목걸이로) · 탄창 · 주머니 · 뿔을 다시 그림 · 칸 = 등급 색 연한 바탕 + 굵은 등급 테두리 두 겹(희귀 파랑 · 영웅 보라 · 전설 금색)<br>
+<b>보유 효과</b>: 균열의 파편 줄 바로 아래 노란 상자 "보유 효과 <b>공격력 +44%</b> (장착 안 해도 · 유물 레벨마다 +2%)"</div></li>
 
-<li data-id="u2-relic"><label><input type="checkbox"><span class="t">6. 유물 12종 (30-1) — [총알] 안 2번째 탭, 장착 2~4칸 + 보유 효과</span></label>
-<div class="meta">[총알] 창 위 탭 <b>[총알] [유물]</b> · 유물 창: 파편 수 · "전설 확정까지 n회" · 장착 칸 4개(처음 2 · 균열 Lv.5 깨면 3 · Lv.15 깨면 4, 잠긴 칸은 자물쇠) · 12종 칸(등급 테두리 희귀 파랑 · 영웅 보라 · 전설 금색 · 레벨 · 조각 막대) · 아래 [광고 소환 1/1] [1회 소환 100] [10회 소환 900]<br>
-칸을 누르면 정보 창: 지금 레벨 효과 → 다음 레벨 · [장착/해제] · [레벨 업] · 처음 얻은 유물은 빈 칸에 <b>자동 장착</b><br>
-소환 확률 희귀 60 · 영웅 30 · 전설 10% · 30회 안에 전설 확정 · 최대 Lv.10 (조각 1·2·3·5·8·12·16·22·30) · 최대 레벨을 또 뽑으면 파편 50 · 보유 효과 = 모든 유물 레벨 합 x 공격력 2%<br>
-상점 [무료] 탭에 <b>무료 유물 소환</b>(광고 하루 1번 — 유물 창 [광고 소환]과 같은 횟수) · [총알] 버튼 빨간 점 = 무료 소환 · 소환 가능 · 레벨 업 가능</div></li>
+<li data-id="r-shard"><label><input type="checkbox"><span class="t">6. 무료 유물 소환 → 광고 무료 파편 (하루 3번 · 1번에 40개)</span></label>
+<div class="meta">상점 [무료] 탭 "무료 균열의 파편" + 유물 창 [광고 파편 +40 3/3] (같은 횟수) · 45-1 전엔 버튼에 "45-1"</div></li>
 
-<li data-id="u2-open"><label><input type="checkbox"><span class="t">7. 30-1 "2부 개방" 연출 · 판타지 좀비 앞당김</span></label>
-<div class="meta">30-1 에 처음 닿는 순간: 알림 <b>"차원 균열이 열렸습니다! (2부 개방)"</b> + [던전] · [총알] 버튼 빛 + 카피바라 말풍선 "차원문이 열렸다! 2부 시작이야!" (Speech.xlsx Trigger <code>RiftOpen</code> 2줄)<br>
-<b>해석</b>: 기획서 6.1 은 "30-5 보스 최초 처치 시"인데 해금 표는 30-1 이라, <b>30-1 에 닿는 순간(= 29-5 보스 처치)</b>으로 맞췄습니다. 30-5 처치 때로 바꾸려면 의견에.</div></li>
+<li data-id="r-rift"><label><input type="checkbox"><span class="t">7. 차원 균열 — 광고 입장 3번 · Lv.1 = 45챕터 · 판타지 좀비 45~100챕터</span></label>
+<div class="meta">하루 무료 2 + <b>광고 3</b> · 균열 Lv.N = 챕터 <b>43 + 2N</b> 첫 스테이지 (Lv.1 = 45-1 · Lv.2 = 47-1) — 의견의 "28 + 2N … (Lv.1 = 45챕터)"는 두 값이 안 맞아 <b>Lv.1 = 45</b> 쪽으로 맞췄습니다 · 판타지 12종 일반 스테이지 등장 = <b>45 · 50 · … · 100챕터</b></div></li>
+
+<li data-id="r-boss"><label><input type="checkbox"><span class="t">8. 보스 체력 = 화면 아래 막대 (미사일 효과가 머리 위 막대를 가려서)</span></label>
+<div class="meta">스테이지 보스 · 보스 던전 · 친구 던전 · 균열 보스 모두 <b>장착 총알 줄 바로 위</b>에 넓은 빨간 막대 "이름 · 남은 체력 / 최대" — 머리 위 막대는 없앰 (Config <code>Boss_Hp_Ui</code> 0 = 예전처럼 머리 위)<br>
+<b>해석</b>: "미사일창 하단"을 화면 아래쪽 총알 칸 줄 근처로 이해했습니다. 다른 자리면 의견에.</div></li>
+
+<li data-id="r-sss"><label><input type="checkbox"><span class="t">9. 상점 [패키지] — SSS 등급 랜덤 총알 1,900원 (최대 3번)</span></label>
+<div class="meta">SSS 등급 총알 1개, 종류는 뽑기·합성과 같은 비중으로 랜덤 · 계정당 3번 (Config <code>Sss_Bullet_Limit</code>) · 줄에 "n번 남음", 다 사면 "구매 완료" · 장착 빈 칸 → 인벤토리 → 둘 다 차면 기다렸다 들어감<br>
+<b>해석</b>: "SSS등급 랜덤 미사일"을 <b>SSS 등급 · 종류 랜덤 총알</b>로 했습니다 (시너지가 SSS 이상이라 같이 쓰기 좋게). <b>미사일 고정</b>이면 의견에 — 표 Reward 칸만 <code>Bullet:65</code> 로 바꾸면 됩니다.</div></li>
 </ul>
 
-<h2>2. 기획서에 없던 것 · 제가 정한 해석</h2>
-<div class="box"><ul style="margin:0 0 0 18px;padding:0">
-<li><b>제압 사격 "10회 사격마다 충격파"</b> → 리더가 10발 쏠 때마다 · 단, <b>1.5초에 한 번까지</b> (<code>Wave_Min_Gap</code>). 리더 연사가 0.06초면 1초에 1~2번 터져 기획서의 "+15~25%"를 크게 넘어서.</li>
-<li><b>보물 추적 "골드 +50%"</b> → <b>돈가방 좀비가 주는 골드</b> +5~50% (출현 비중 +15~150% 와 같은 대상).</li>
-<li><b>보스 처형 전용 토스트</b> → 화면 아래 토스트 대신 보스 머리 위에 빨간 "처형!" 글자(한 번).</li>
-<li><b>연구 비용 "Lv당 2 → 6"</b> → Lv.1 = 2 · 최대 Lv = 6, 그 사이는 고르게 (표 칸 <code>Cost_Base · Cost_Max</code>).</li>
-<li><b>균열 Lv.N 난이도</b> = 챕터 28 + 2N 첫 스테이지 체력 (Lv.1 = 30-1) · 엘리트 체력 4배 · 보스 = 친구 던전 보스와 같은 식 — 모두 Config <code>Rift_*</code> [임시].</li>
-<li><b>용의 심장 화염구</b> → 8초마다 리더 총구에서 큰 불덩이(새 그림)가 가까운 좀비로 날아가 범위 피해.</li>
-<li><b>무한의 탄창</b> → 각 카피바라가 N발째 쏠 때 같은 총알 1발 더 (레이저는 줄 하나 더).</li>
-<li><b>중갑 균열 "치명타 피해 +35%"</b> → 치명타로 들어간 피해는 일반 x0.8 대신 x1.35.</li>
-</ul></div>
+<div class="box warn"><b>Play Console 에 새로 만들 상품 5개</b> (폰에서 팔려면 · 만든 뒤 약 2시간 뒤 폰에 내려옴)<br>
+<code>research_slot_2</code> 2,900원 · <code>research_slot_3</code> 3,900원 · <code>research_slot_4</code> 4,900원 · <code>research_slot_5</code> 5,900원 — <b>1회 구매(영구)</b> / <code>sss_random_bullet</code> 1,900원 — <b>소모성</b> (3번 한도는 앱이 셈)<br>
+상품이 없으면 폰에서는 그 줄이 안 보입니다 (지금까지와 같은 규칙) · 에디터는 가짜 결제로 바로 받음.</div>
+
+<h2>2. 패키지 상품 제안 (기획서 의견 "관련 패키지 필요 · 구성안 제안") — 아직 안 만듦</h2>
+<div class="box"><div class="tw"><table>
+<tr><th>상품</th><th>가격</th><th>구성</th><th>언제 · 한도</th><th>왜</th></tr>
+<tr><td class="l"><b>균열 스타터</b> (추천 1순위)</td><td>9,900원</td><td class="l">균열의 파편 2,000 (소환 20회분) + 전설 유물 확정 1 + 다이아 1,000</td><td class="l">45-1 도달 뒤 7일 · 1회</td><td class="l">2부 개방 순간이 가장 사고 싶은 때 · 전설 1%라 확정이 큰 매력</td></tr>
+<tr><td class="l"><b>연구 슬롯 묶음</b></td><td>14,900원</td><td class="l">연구 슬롯 2~5 한 번에 (따로 사면 17,600원) + RP 30</td><td class="l">25-1 뒤 · 1회 (슬롯을 하나라도 샀으면 숨김)</td><td class="l">한 번에 다 사는 사람에게 할인</td></tr>
+<tr><td class="l"><b>월간 파편 상자</b></td><td>11,900원</td><td class="l">즉시 파편 1,500 + 30일 동안 매일 파편 150 (총 6,000)</td><td class="l">45-1 뒤 · 매월</td><td class="l">매일 접속 이유 · 꾸준한 매출 (다이아 폭탄과 같은 월 단위)</td></tr>
+<tr><td class="l"><b>SSS 시너지 세트</b></td><td>14,900원</td><td class="l">같은 종류 SSS 총알 3개 (고르기) — 바로 시너지 체험</td><td class="l">15-1 뒤 · 1회</td><td class="l">시너지가 SSS 이상이라 도달이 늦음 → 처음 체험용</td></tr>
+<tr><td class="l"><b>균열 입장 패스</b></td><td>5,900원</td><td class="l">30일 동안 균열 입장 하루 +2 · 파편 +20%</td><td class="l">45-1 뒤 · 매월</td><td class="l">광고 3번 대신 시간 아끼기 · 광고 제거 상품과 겹치지 않음</td></tr>
+</table></div>
+<span class="mut">값은 [임시] — 지금 다이아 상품(2,900원 = 550 다이아) · 다이아 폭탄 비율에 맞춘 대략 · 체크한 것만 만들겠습니다 (Play Console 상품도 같이 필요)</span></div>
+<ul class="todo">
+<li data-id="p-starter"><label><input type="checkbox"><span class="t">균열 스타터 (9,900원) 만들기</span></label></li>
+<li data-id="p-slots"><label><input type="checkbox"><span class="t">연구 슬롯 묶음 (14,900원) 만들기</span></label></li>
+<li data-id="p-monthly"><label><input type="checkbox"><span class="t">월간 파편 상자 (11,900원) 만들기</span></label></li>
+<li data-id="p-sssset"><label><input type="checkbox"><span class="t">SSS 시너지 세트 (14,900원) 만들기</span></label></li>
+<li data-id="p-pass"><label><input type="checkbox"><span class="t">균열 입장 패스 (5,900원) 만들기</span></label></li>
+</ul>
 
 <h2>3. 화면</h2>
 <div class="shots" id="shots"></div>
 
-<h2>4. 밸런스 영향 (재기만 함 · <code>tools/update2_balance.py</code>)</h2>
+<h2>4. 밸런스 (재기만 함 · <code>tools/update2_balance.py</code>)</h2>
 <div class="box"><div class="tw"><table>
-<tr><th></th><th>30챕터</th><th>60챕터</th><th>100챕터</th><th>150챕터</th></tr>
-<tr><td class="l">광고 다 봄 · 지금(1.0.18)</td><td>58일</td><td>157일</td><td>298일</td><td>401일</td></tr>
-<tr><td class="l"><b>광고 다 봄 · 2차 있음</b></td><td>22일</td><td>56일</td><td>119일</td><td><b>171일</b></td></tr>
-<tr><td class="l">광고 안 봄 · 지금</td><td>204일</td><td>493일</td><td>866일</td><td>1,142일</td></tr>
-<tr><td class="l"><b>광고 안 봄 · 2차 있음</b></td><td>84일</td><td>223일</td><td>414일</td><td><b>583일</b></td></tr>
+<tr><th></th><th>30챕터</th><th>60챕터</th><th>100챕터</th><th>150챕터</th><th>연구 전부</th></tr>
+<tr><td class="l">광고 다 봄 · 지금(1.0.18)</td><td>58일</td><td>157일</td><td>298일</td><td>401일</td><td>-</td></tr>
+<tr><td class="l"><b>광고 다 봄 · 2차 (연구 칸 1)</b></td><td>44일</td><td>105일</td><td>179일</td><td><b>243일</b></td><td><b>306일</b></td></tr>
+<tr><td class="l">광고 다 봄 · 2차 (연구 칸 5)</td><td>44일</td><td>104일</td><td>178일</td><td>240일</td><td>300일</td></tr>
+<tr><td class="l">광고 안 봄 · 지금</td><td>204일</td><td>492일</td><td>866일</td><td>1,142일</td><td>-</td></tr>
+<tr><td class="l"><b>광고 안 봄 · 2차 (연구 칸 1)</b></td><td>166일</td><td>355일</td><td>591일</td><td><b>790일</b></td><td>644일</td></tr>
 </table></div>
-<span class="mut">[대략] 하루 4시간 · 도감 처치는 그날 처치를 나온 종류에 고르게 나눔 · 연구는 치명타 → 번개 → 처형 → 연쇄 폭발 순 · 균열은 이길 수 있는 가장 높은 단계 · 유물은 기댓값 조각 · 끝 무렵 화력 약 x23 (유물 Lv 합 116 · 균열 Lv.55).<br>
-30챕터 전부터 빨라지는 까닭: 8-1 시너지 +15% · 15-1 부터 치명타 연구 · 도감 다이아(좀비 한 종류에 최대 480, 다 합쳐 28,320)가 초반에 크게 들어옴.<br>
-조정 손잡이(나중에): <code>Relic_Own_Atk</code>(2%/Lv) · 도감 <code>Reward_Gems</code>/<code>Kill_Target</code> · 연구 <code>Val_Per_Lv</code> · 유물 <code>Val_Lv10</code> · 균열 <code>Rift_*</code></span></div>
+<span class="mut">처음 적용 때(150챕터 171일 · 화력 x23)보다 많이 내려왔지만 아직 <b>150챕터 401 → 243일</b>로 빨라집니다. 큰 몫 = 유물 보유 효과(레벨 합 x 2% — 끝 무렵 Lv 합 약 100 → +200%) · 용의 심장 · 무한의 탄창 · 도감 다이아(최대 28,320).<br>
+[대략] 하루 4시간 · 연구는 이득 큰 순서로 장착 · 균열은 이길 수 있는 가장 높은 단계 · 유물은 기댓값</span></div>
 <ul class="todo">
-<li data-id="u2-balance"><label><input type="checkbox"><span class="t">결정: 밸런스 목표 — 2차 뒤에도 "광고 다 봄 150챕터 ≈ 400일"을 지킬까요?</span></label>
-<div class="meta"><b>추천</b>: 지킴 (1차 때 맞춘 기준) — 2차 효과는 체감되게 두고 유물 보유 효과 · 도감 다이아 · 스테이지 체력 곡선 쪽을 줄여 400일 근처로. 다른 목표(예: 300일)면 의견에 숫자를.</div></li>
-<li data-id="u2-build"><label><input type="checkbox"><span class="t">다음: Unity 에서 직접 해 보기 → 19번(1.0.19) AAB</span></label>
-<div class="meta">세이브 판 4 → <b>5</b> (옛 앱은 판 5 세이브를 클라우드에서 받지도 올리지도 않고 "업데이트" 안내만 — 11-12 보호 장치 그대로) · 빌드는 밸런스를 정한 뒤 추천</div></li>
+<li data-id="r-balance"><label><input type="checkbox"><span class="t">결정: 2차 뒤 "광고 다 봄 150챕터"를 몇 일로 할까요?</span></label>
+<div class="meta"><b>추천</b>: 지금처럼 <b>약 400일</b> 유지 — 손잡이: 유물 보유 효과 2% → 0.5~0.8% · 도감 다이아 절반 · 용의 심장/탄창 값. 다른 날수면 의견에 숫자를.</div></li>
+<li data-id="r-build"><label><input type="checkbox"><span class="t">다음: Unity 에서 직접 해 보기 → 밸런스 정하기 → 19번(1.0.19) AAB</span></label>
+<div class="meta">세이브 판 5 (아직 안 나가서 번호 그대로 · 칸 지문만 갱신) · 새 상품 5개는 빌드 전 Play Console 에</div></li>
 </ul>
 
-<h2>5. 바뀐 파일</h2>
-<div class="box mut">표: 새 <code>Table/Synergy.xlsx</code> · <code>Codex.xlsx</code> · <code>Rift.xlsx</code> · Config(44줄) · Unlock(synergy · codex · rift) · Zombie(판타지 12종 MinChapter) · Speech(RiftOpen 2줄) · Shop(free_relic_ad) · String(영어 153줄) — 다시 만들기 <code>python tools/update2_1120.py</code> → <code>python tools/strings_collect.py</code><br>
-그림: <code>tools/update2_icons.py</code> → Art/Relic(유물 12 · 파편) · Art/Research(8) · Art/Gen/fireball<br>
-코드: 새 <code>Core/Tactics.cs</code>(합친 전투 값) · <code>Game/GameManager2.cs</code>(도감 · 연구 · 유물 · 균열 · 번개/빙결/폭발) · <code>UI/Update2Popups.cs</code>(탭 · 시너지 목록 · 유물 · 도감 · 연구소 · 균열) · GameManager · Stats · SaveData(<b>판 5</b>) · Tables · Zombie · Bullet · Capy · Fx · HUD · WeaponPopup · FriendPopups · Popup · MenuPopups<br>
-시험: <code>Editor/PlayTestUpdate2.cs</code> (PlayTest 10-2c) · 밸런스: <code>tools/update2_balance.py</code><br>
-주의: <code>tools/zombie_add_1115.py</code> 를 다시 돌리면 판타지 좀비가 60~148 로 돌아감 → 그 뒤 update2_1120.py 도 다시.</div>
+<h2>5. 바뀐 파일 (2차 수정)</h2>
+<div class="box mut">표: <code>tools/update2_1120.py</code> 고쳐 다시 만듦 — Synergy(값) · Codex(처치 목표 · 연구 값 · 비용 RES_COST_MUL 1.27) · Config(+ Synergy_Min_Grade · Frost_Dmg_Bonus · Research_Slots_Free · Sss_Bullet_Limit · AdShards_* / − AdRelic_Daily · 확률 80/19/1 · 천장 100 · Rift_Ad_Daily 3 · Rift_Ch_Base 43 · 처형 20% · 번개 10마리 100% · 폭발 10%) · Unlock(70 · 120 · 220) · Zombie(45~100) · Shop(free_shards_ad · research_slot_2~5 · sss_random_bullet) · String(+36)<br>
+코드: Tactics(SSS 조건 · 연구 장착) · GameManager2(무료 파편 · 연구 장착) · Iap(연구 슬롯 · SSS 랜덤 총알 · 한도) · MenuPopups(상점 줄) · Update2Popups([시너지] 탭 · 유물 상자/틀 · 도감/연구 강조 · 연구 칸) · WeaponPopup · HUD(보스 체력 막대) · Target · Zombie(빙결 피해) · SaveData(researchEq · shardAdUsed)<br>
+그림: <code>tools/update2_icons.py</code> (선 굵게 · 4종 다시) · 밸런스: <code>tools/update2_balance.py --tune-res</code> · 시험: PlayTestUpdate2 다시 씀 — 전체 380줄 errors=0</div>
 
 <script>
 (function(){
-  var SHOTS=[["2차_업데이트_적용_그림/22a_weapon_synergy.jpg", "[총알] 창 — 위 탭 [총알|유물] · 장착 카드 아래 시너지 띠"], ["2차_업데이트_적용_그림/22b_synergy_list.jpg", "시너지 목록 10종 (켜진 줄 노랗게)"], ["2차_업데이트_적용_그림/22c_crit_numbers.jpg", "치명타 = 노란 큰 숫자 + \"!\""], ["2차_업데이트_적용_그림/22d_chain_frost.jpg", "연쇄 번개(하늘색 줄) · 빙결(파란 빛)"], ["2차_업데이트_적용_그림/22e_codex.jpg", "컬렉션 [도감] — 좀비 도감 (못 만난 좀비 = 실루엣)"], ["2차_업데이트_적용_그림/22f_research.jpg", "전술 연구소 8종 · 연구 초기화"], ["2차_업데이트_적용_그림/22g_rift_enter.jpg", "[던전] → [차원 균열] 탭 — 오늘의 변이 · 보스 · 보상"], ["2차_업데이트_적용_그림/22h2_rift_swarm.jpg", "군단 균열 웨이브 1 — 판타지 잡졸 40마리"], ["2차_업데이트_적용_그림/22h_rift_wave1.jpg", "오늘(거신 균열) — 웨이브 없이 보스 2마리 중 첫째"], ["2차_업데이트_적용_그림/22i_rift_boss.jpg", "균열 보스 2/2 (보랏빛 균열 바닥)"], ["2차_업데이트_적용_그림/22j_rift_result.jpg", "결과 — 균열의 파편 (광고 x2)"], ["2차_업데이트_적용_그림/22k_relic_pull.jpg", "유물 10회 소환 결과 (NEW · 조각 +1)"], ["2차_업데이트_적용_그림/22l_relic.jpg", "[총알] → [유물] 탭 — 장착 칸 · 12종 · 소환 버튼"], ["2차_업데이트_적용_그림/22m_relic_info.jpg", "유물 정보 — 지금 → 다음 레벨 · 장착 · 레벨 업"], ["2차_업데이트_적용_그림/22n_shop_free_relic.jpg", "상점 [무료] 탭 — 무료 유물 소환"]];
+  var SHOTS=[["2차_업데이트_적용_그림/22a_weapon_synergy.jpg", "[총알] 창 — 위 탭 [총알|시너지|유물] · 장착 카드 아래 시너지 띠"], ["2차_업데이트_적용_그림/22b_synergy_list.jpg", "[시너지] 탭 — 조합 10종 · SSS 이상 3칸"], ["2차_업데이트_적용_그림/22c_crit_numbers.jpg", "치명타 = 노란 큰 숫자 + \"!\""], ["2차_업데이트_적용_그림/22d_chain_frost.jpg", "연쇄 번개(하늘색 줄) · 빙결(파란 빛)"], ["2차_업데이트_적용_그림/22e_codex.jpg", "[도감] — 숫자 상자 · 받을 칸 금색 테두리"], ["2차_업데이트_적용_그림/22f_research.jpg", "전술 연구소 — 장착 칸 5개(2칸 열림) · 줄마다 [장착]"], ["2차_업데이트_적용_그림/22o_shop_package.jpg", "상점 [패키지] — 다음 연구 슬롯 · SSS 랜덤 총알"], ["2차_업데이트_적용_그림/22g_rift_enter.jpg", "[던전] → [차원 균열] — 오늘의 변이 · 광고 입장 3"], ["2차_업데이트_적용_그림/22h2_rift_swarm.jpg", "군단 균열 웨이브 1 — 판타지 잡졸 40마리"], ["2차_업데이트_적용_그림/22i_rift_boss.jpg", "균열 보스 — 보스 체력은 화면 아래 막대"], ["2차_업데이트_적용_그림/22j_rift_result.jpg", "결과 — 균열의 파편 (광고 x2)"], ["2차_업데이트_적용_그림/22l_relic.jpg", "[유물] 탭 — 보유 효과 상자 · 등급 틀 · 광고 파편 +40"], ["2차_업데이트_적용_그림/22m_relic_info.jpg", "유물 정보 — 지금 → 다음 레벨"], ["2차_업데이트_적용_그림/22k_relic_pull.jpg", "유물 10회 소환 결과"], ["2차_업데이트_적용_그림/22n_shop_free_shards.jpg", "상점 [무료] — 무료 균열의 파편 (하루 3번)"]];
   var g=document.getElementById('shots');
   SHOTS.forEach(function(s){ var f=document.createElement('figure'); f.innerHTML='<a href="'+s[0]+'" target="_blank"><img src="'+s[0]+'" loading="lazy"></a><figcaption>'+s[1]+'</figcaption>'; g.appendChild(f); });
   // 저장 형식: {"c":{항목id:true}, "n":{항목id:"의견"}} — python tools/todo_checks.py 2차_업데이트_적용.html 로 읽음
-  var KEY='kachigun-update2-1120', st={c:{},n:{}};
+  var KEY='kachigun-update2-1120b', st={c:{},n:{}};
   try{ var v=JSON.parse(localStorage.getItem(KEY)||'{}'); st.c=v.c||{}; st.n=v.n||{}; }catch(e){}
   var items=document.querySelectorAll('ul.todo > li[data-id]');
   function save(){ try{ localStorage.setItem(KEY,JSON.stringify(st)); }catch(e){} stat(); }

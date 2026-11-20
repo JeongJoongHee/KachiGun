@@ -68,13 +68,14 @@ namespace KachiGun
         public string researchResetDay = "";     // 마지막으로 무료 초기화한 날 (yyyyMMdd)
         public int riftBest, riftSel;            // 차원 균열 깬 가장 높은 단계 · 고른 단계(0 = 다음)
         public int riftTickets, riftAdUsed;      // 오늘 남은 무료 입장 · 광고로 들어간 수
-        public int relicAdUsed;                  // 오늘 광고로 한 유물 소환 수
+        public int shardAdUsed;                  // 오늘 광고로 받은 균열의 파편 횟수 (2차 수정: 무료 유물 소환 → 파편)
+        public List<string> researchEq = new();  // 11-20 2차 수정: 연구 장착 칸 5개 (연구 Id, "" = 빈칸) — 장착한 연구만 효과
         public string riftDay = "";              // 위 셋을 마지막으로 채운 날
         public int riftShards, relicPity;        // 균열의 파편 · 전설 확정까지 센 소환 수
         public List<int> relicLv = new();        // 유물 레벨 [Relic_Master 줄 순서] (0 = 없음)
         public List<int> relicPieces = new();    // 모아 둔 조각
         public List<int> relicSlots = new();     // 장착 4칸 (유물 줄 번호, -1 = 빈칸)
-        public const int RelicSlotCount = 4;
+        public const int RelicSlotCount = 4, ResearchSlotCount = 5;
 
         // 방치 보상 (11-04): 저장할 때마다 시각을 남김 → 다시 켜거나 백그라운드에서 돌아오면 비운 시간만큼 골드
         public long lastSeen;                    // 마지막 저장 시각 (유닉스 초, 0 = 아직 없음)
@@ -99,7 +100,7 @@ namespace KachiGun
         // 11-12 세이브 판 번호: 세이브 칸을 더하거나 뜻을 바꾸면 Version 을 +1 (PlayTest 가 칸 목록 지문 FieldSig 로 잊지 않게 잡아 줌).
         //   옛 판 앱은 모르는 칸을 읽을 때 버리므로, 클라우드에서 더 높은 판의 세이브를 만나면 받지도 올리지도 않고 업데이트 안내만 (CloudSync.TooNew)
         public const int Version = 5;            // 2 = 11-12 쿠폰 칸(coupons) · 3 = 11-13 1회 한정 상품(iapOnce) · 기다리는 총알(pendingBullets) · 4 = 11-18 카피친구 · 5 = 11-20 도감 · 연구소 · 균열 · 유물
-        public const uint FieldSig = 2972832483;   // 11-20 판 5 도감 · 연구소 · 균열 · 유물 칸 (11-18 판 4 = 3628762232)   // 11-18 판 4 카피친구 · 친구 던전 · 무료 총알 칸 (11-13 판 3 = 861651913)    // 11-13 iapOnce · pendingBullets · starterSeenAt 칸 (판 3 은 12번이 처음이라 판 번호 그대로 · 11-12 coupons 2593409011)
+        public const uint FieldSig = 1829998599;   // 11-20 판 5 도감 · 연구소 · 균열 · 유물 칸 (2차 수정: 연구 장착 researchEq · 무료 파편 shardAdUsed — 판 5 는 아직 안 나가서 번호 그대로) (11-18 판 4 = 3628762232)   // 11-18 판 4 카피친구 · 친구 던전 · 무료 총알 칸 (11-13 판 3 = 861651913)    // 11-13 iapOnce · pendingBullets · starterSeenAt 칸 (판 3 은 12번이 처음이라 판 번호 그대로 · 11-12 coupons 2593409011)
         public int ver;   // 4 = 11-18 카피친구 · 친구 던전 (friendLv · friendCards · friendBest …)                          // 이 세이브를 마지막으로 쓴 앱의 세이브 판 (0 = 판 번호가 없던 1.0.8 까지)
 
         // 11-12 방치 보상 창을 띄워 놓고 못 받은 시간(초) — 창이 뜬 채로 앱이 꺼져도 다음에 켤 때 이어서 줌 (받으면 0)
@@ -241,7 +242,12 @@ namespace KachiGun
             for (int i = 0; i < nr; i++) { var rr = Tables.ResearchOf(researchIds[i]); researchLv[i] = Mathf.Clamp(researchLv[i], 0, rr != null ? rr.maxLv : 99); }
             researchRp = Math.Max(0, researchRp);
             riftBest = Math.Max(0, riftBest); riftSel = Mathf.Clamp(riftSel, 0, riftBest + 1);
-            riftTickets = Math.Max(0, riftTickets); riftAdUsed = Math.Max(0, riftAdUsed); relicAdUsed = Math.Max(0, relicAdUsed);
+            riftTickets = Math.Max(0, riftTickets); riftAdUsed = Math.Max(0, riftAdUsed); shardAdUsed = Math.Max(0, shardAdUsed);
+            researchEq ??= new();
+            while (researchEq.Count < ResearchSlotCount) researchEq.Add("");
+            if (researchEq.Count > ResearchSlotCount) researchEq.RemoveRange(ResearchSlotCount, researchEq.Count - ResearchSlotCount);
+            for (int i = 0; i < researchEq.Count; i++)
+                if (researchEq[i] == null || researchEq[i].Length > 0 && (Tables.ResearchOf(researchEq[i]) == null || researchEq.IndexOf(researchEq[i]) < i)) researchEq[i] = "";
             riftShards = Math.Max(0, riftShards); relicPity = Math.Max(0, relicPity);
             int nl = Math.Max(Tables.Relics.Count, relicLv.Count);
             while (relicLv.Count < nl) relicLv.Add(0);
@@ -356,7 +362,7 @@ namespace KachiGun
             {
                 // 11-20 2차 업데이트: 차원 균열 입장 · 광고 유물 소환 (업데이트한 날에도 바로 채워지게 따로)
                 riftDay = today;
-                riftAdUsed = 0; relicAdUsed = 0;
+                riftAdUsed = 0; shardAdUsed = 0;
                 riftTickets = Math.Max(riftTickets, Tables.Ci("Rift_Tickets"));
             }
             if (!IsLaterDay(today, ticketDay)) return;

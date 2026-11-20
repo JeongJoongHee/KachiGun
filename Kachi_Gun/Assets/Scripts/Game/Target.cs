@@ -37,6 +37,7 @@ namespace KachiGun
 
         protected void ShowBar(bool boss)
         {
+            if (boss && HUD.BossBarOn) return;   // 11-20 2차 수정: 보스 체력은 화면 아래 막대 (HUD.BossBar)
             if (!bar) bar = HpBar.Make(transform, height + 0.15f, boss ? 1.6f : 0.8f, boss);
             bar.Set((float)(hp / maxHp));
         }

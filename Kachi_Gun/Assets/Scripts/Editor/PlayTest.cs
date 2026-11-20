@@ -360,7 +360,9 @@ namespace KachiGun.EditorTools
                     }
                     cfg["Missile_Fx_Scale"] = mfs;
                     float c0 = GM.boss.Center.y;
-                    Check(hb != null && System.Math.Abs(mfs - 0.55) < 1e-6 && tops[1] < barY && tops[0] - c0 > 0 && (tops[1] - c0) < (tops[0] - c0) * 0.62f,
+                    // 11-20 2차 수정: 보스 체력은 화면 아래 막대(HUD.BossBar) → 머리 위 막대가 없음 (가릴 막대가 없으면 막대 조건은 통과)
+                    bool barOk = HUD.BossBarOn ? hb == null && HUD.I.BossBarShown : hb != null && tops[1] < barY;
+                    Check(barOk && System.Math.Abs(mfs - 0.55) < 1e-6 && tops[0] - c0 > 0 && (tops[1] - c0) < (tops[0] - c0) * 0.62f,
                         $"11-14 미사일 폭발 그림 {mfs}배: 위 끝 (보스 가운데 기준) {tops[0] - c0:0.00} → {tops[1] - c0:0.00} · 체력 바 {barY - c0:0.00} (바 아래에서 끝남)");
                 }
                 Speech.I.Clear();
@@ -849,12 +851,14 @@ namespace KachiGun.EditorTools
                 for (int i = 0; i < S.inv.Count; i++) if (S.inv[i] < 0) S.inv[i] = Tables.Code(1, "single");
                 var full = GM.AdBullets();
                 Check(full != null && full.Contains("꽉") && S.adBulletUsed == 1 && S.inv.IndexOf(-1) < 0, $"인벤토리 꽉 참 → 광고 전에 \"{full}\" · 광고 안 나옴 · 횟수 그대로 ({S.adBulletUsed})");
+                GameManager.HoldFire = true;   // 11-20 알림을 읽는 사이 스테이지가 넘어가 "Stage" 알림이 덮지 않게
                 ShopPopup.OpenFor("free_bullets_ad"); yield return Wait(0.2f);
                 var fbtn = GameObject.Find("Item3")?.GetComponentInChildren<Button>();
                 fbtn?.onClick.Invoke(); yield return Wait(0.2f);
                 string tf = HUD.I.ToastText;
                 Check(tf != null && tf.Contains("꽉") && S.adBulletUsed == 1, $"상점 [무료 총알] 버튼 → 토스트 \"{tf}\"");
                 Capture("21h_shop_free_full");
+                GameManager.HoldFire = false;
                 CloseAll();
                 S.inv[3] = -1; S.inv[4] = -1;
                 GM.AdBullets(); GM.AdBullets();
@@ -915,8 +919,8 @@ namespace KachiGun.EditorTools
                 var cash = Tables.Shop.FindAll(x => x.priceType == "KRW");
                 string[] gone = { "remove_forced_ads", "perma_buff", "mine_ticket", "hotdeal_laser", "gold_instant_30m" };
                 var ads = Tables.Shop.Find(x => x.id == "remove_all_ads");
-                Check(cash.Count == 9 && !Tables.Shop.Exists(x => System.Array.IndexOf(gone, x.id) >= 0)
-                      && ads != null && ShopPopup.KrwText(ads.priceValue) == L.F("{0}원", "9,900"), $"상점 결제 상품 9개 원화 ({cash.Count}개 · 11-17 폭탄 3단 더함)");
+                Check(cash.Count == 14 && !Tables.Shop.Exists(x => System.Array.IndexOf(gone, x.id) >= 0)
+                      && ads != null && ShopPopup.KrwText(ads.priceValue) == L.F("{0}원", "9,900"), $"상점 결제 상품 14개 원화 ({cash.Count}개 · 11-17 폭탄 3단 · 11-20 연구 슬롯 4 · SSS 랜덤 총알)");
             }
             // 10-5) 10-20: 광고 무료 다이아 (하루 AdGems_Daily 번)
             {
@@ -983,7 +987,7 @@ namespace KachiGun.EditorTools
                 tab2?.GetComponent<Button>().onClick.Invoke(); yield return Wait(0.2f);
                 var packNames = rowNames(sp);
                 Capture("17h_shop_tab_pack");
-                Check(sp.CurTab == 2 && packNames.Count == 3 && packNames.Contains(L.T("SS급 미사일탄")) && packNames.Contains(L.T("모든 광고 제거")) && packNames.Contains(L.T("자동강화 패키지")),
+                Check(sp.CurTab == 2 && packNames.Count == 5 && packNames.Contains(L.T("연구 슬롯 2번째")) && packNames.Contains(L.T("SSS 등급 랜덤 총알")) && packNames.Contains(L.T("SS급 미사일탄")) && packNames.Contains(L.T("모든 광고 제거")) && packNames.Contains(L.T("자동강화 패키지")),
                     $"[패키지] 탭 누름 → {packNames.Count}줄 ({string.Join(" · ", packNames)})");
                 int used0 = S.adGemUsed;
                 S.adGemUsed = 0;
@@ -997,7 +1001,7 @@ namespace KachiGun.EditorTools
                 S.adGemUsed = (int)Tables.C("AdGems_Daily", 3); int ub0 = S.adBulletUsed; S.adBulletUsed = Tables.Ci("AdBullets_Daily"); sp.Refresh();   // 11-18 무료 총알도 다 봐야 점이 꺼짐
                 bool dotOff = dot && !dot.gameObject.activeSelf;
                 S.adGemUsed = used0; S.adBulletUsed = ub0; sp.Refresh();
-                Check(sp.CurTab == 3 && freeNames.Count == 5 && freeNames.Contains(L.T("무료 다이아")) && freeNames.Contains(L.T("무료 총알")) && freeNames.Contains(L.T("무료 유물 소환")) && dotOn && dotOff,   // 11-20 + 무료 유물 소환
+                Check(sp.CurTab == 3 && freeNames.Count == 5 && freeNames.Contains(L.T("무료 다이아")) && freeNames.Contains(L.T("무료 총알")) && freeNames.Contains(L.T("무료 균열의 파편")) && dotOn && dotOff,   // 11-20 + 무료 유물 소환
                     $"[무료] 탭 → {freeNames.Count}줄 · 광고 다이아가 남으면 빨간 점({dotOn}) · 다 보면 꺼짐({dotOff})");
                 CloseAll();
                 ShopPopup.OpenGems(); yield return Wait(0.2f);
@@ -1243,7 +1247,7 @@ namespace KachiGun.EditorTools
                         { int mc = Tables.Zombie(nid).minChapter; lo = Mathf.Min(lo, mc); hi = Mathf.Max(hi, mc); where += nid + mc + " "; }
                         var wy = RigData.Get("z_wyvern"); var dr = RigData.Get("z_dragon");
                         Log("11-15 새 좀비 처음 나오는 챕터: " + where);
-                        Check(lo >= 31 && hi <= 86 && Tables.Zombie("yeti").name == "거대 설인" && Tables.Zombie("yetiz").name == "설인 좀비"
+                        Check(lo >= 45 && hi <= 100 && Tables.Zombie("yeti").name == "거대 설인" && Tables.Zombie("yetiz").name == "설인 좀비"
                               && wy != null && wy.A("W") > 0 && dr != null && dr.kind == "crawl" && dr.A("W") == 0 && Tables.Zombie("mimic").Hop && Tables.Zombie("eyeball").name == "눈알 좀비" && RigData.Get("z_spider").kind == "robe" && RigData.Get("z_dog").kind == "crawl",
                             $"11-15 새 좀비 12종 챕터 {lo}~{hi} · 보스 설인 = 거대 설인 · 와이번 날개 · 용 = 두 발 티라노(날개 없음) · 눈알 좀비 · 미믹 깡총 · 개 네발 · 거미 떠다님");
                     }

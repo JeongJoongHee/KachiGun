@@ -4,83 +4,65 @@
   "ch60": 157,
   "ch100": 298,
   "ch150": 401,
+  "res_done": null,
   "rift": 0,
-  "rp": 0,
-  "res": {
-   "res_crit_rate": 0,
-   "res_crit_dmg": 0,
-   "res_exec": 0,
-   "res_chain": 0,
-   "res_frost": 0,
-   "res_corpse": 0,
-   "res_treasure": 0,
-   "res_offline": 0
-  },
   "mul": 1.0,
   "bmul": 1.0,
   "relics": 0
  },
- "광고 다 봄 · 2차 있음": {
-  "ch30": 22,
-  "ch60": 56,
-  "ch100": 119,
-  "ch150": 171,
-  "rift": 55,
-  "rp": 305.0,
-  "res": {
-   "res_crit_rate": 15,
-   "res_crit_dmg": 15,
-   "res_exec": 10,
-   "res_chain": 10,
-   "res_frost": 0,
-   "res_corpse": 10,
-   "res_treasure": 0,
-   "res_offline": 0
-  },
-  "mul": 22.967603222222223,
-  "bmul": 22.76078646063282,
-  "relics": 116
+ "광고 다 봄 · 2차 (연구 칸 1)": {
+  "ch30": 44,
+  "ch60": 105,
+  "ch100": 179,
+  "ch150": 243,
+  "res_done": 306,
+  "rift": 49,
+  "mul": 10.812,
+  "bmul": 9.807,
+  "relics": 104
+ },
+ "광고 다 봄 · 2차 (연구 칸 5)": {
+  "ch30": 44,
+  "ch60": 104,
+  "ch100": 178,
+  "ch150": 240,
+  "res_done": 300,
+  "rift": 49,
+  "mul": 11.446,
+  "bmul": 10.018,
+  "relics": 104
  },
  "광고 안 봄 · 2차 없음 (1.0.18)": {
   "ch30": 204,
-  "ch60": 493,
+  "ch60": 492,
   "ch100": 866,
   "ch150": 1142,
+  "res_done": null,
   "rift": 0,
-  "rp": 0,
-  "res": {
-   "res_crit_rate": 0,
-   "res_crit_dmg": 0,
-   "res_exec": 0,
-   "res_chain": 0,
-   "res_frost": 0,
-   "res_corpse": 0,
-   "res_treasure": 0,
-   "res_offline": 0
-  },
   "mul": 1.0,
   "bmul": 1.0,
   "relics": 0
  },
- "광고 안 봄 · 2차 있음": {
-  "ch30": 84,
-  "ch60": 223,
-  "ch100": 414,
-  "ch150": 583,
-  "rift": 55,
-  "rp": 305.0,
-  "res": {
-   "res_crit_rate": 15,
-   "res_crit_dmg": 15,
-   "res_exec": 10,
-   "res_chain": 10,
-   "res_frost": 0,
-   "res_corpse": 10,
-   "res_treasure": 0,
-   "res_offline": 0
-  },
-  "mul": 22.967603222222223,
-  "bmul": 22.76078646063282,
-  "relics": 116
+ "광고 안 봄 · 2차 (연구 칸 1)": {
+  "ch30": 166,
+  "ch60": 355,
+  "ch100": 591,
+  "ch150": 790,
+  "res_done": 644,
+  "rift": 48,
+  "mul": 9.323,
+  "bmul": 8.456,
+  "relics": 96
+ },
+ "광고 안 봄 · 2차 (연구 칸 5)": {
+  "ch30": 165,
+  "ch60": 351,
+  "ch100": 584,
+  "ch150": 783,
+  "res_done": 636,
+  "rift": 48,
+  "mul": 9.869,
+  "bmul": 8.638,
+  "relics": 96
  }
 }
