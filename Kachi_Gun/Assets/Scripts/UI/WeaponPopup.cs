@@ -299,11 +299,11 @@ namespace KachiGun
     /// 인벤토리 총알 = 정보 + [장착] · [분해](확인 창)</summary>
     public class WeaponInfoPopup : Popup
     {
-        protected override Vector2 Size => new(880, 660);   // 11-05 밤 강화 줄이 빠져 낮춤
+        protected override Vector2 Size => new(880, 800);   // 11-05 밤 강화 줄이 빠져 낮춤 · 11-20 능력치 상자
         protected override string Title => "총알 정보";
         protected override bool PillTitle => true;
         Image tileBg, tileIcon;
-        Text tileGrade, body;
+        Text tileGrade, body, statBox, hint;
         Button left, right;
         public bool isSlot;
         public int index;
@@ -316,9 +316,11 @@ namespace KachiGun
             tileIcon.rectTransform.Place(0.5f, 0.5f, new Vector2(0, -4), new Vector2(122, 106), new Vector2(0.5f, 0.5f));
             tileGrade = UIKit.Label(tileBg.transform, "", 48, Color.white, TextAnchor.UpperLeft, 3);
             tileGrade.rectTransform.Fill(12, 0, 0, 6);
-            body = UIKit.Label(content, "", 34, UIKit.Ink, TextAnchor.UpperCenter, 0);
-            body.rectTransform.Fill(10, 150, 10, 206);
-            body.horizontalOverflow = HorizontalWrapMode.Wrap;
+            body = UIKit.Fit(UIKit.Label(content, "", 34, UIKit.Ink, TextAnchor.MiddleCenter, 0), 18);
+            body.rectTransform.Place(0.5f, 1, new Vector2(0, -214), new Vector2(780, 56), new Vector2(0.5f, 0.5f));
+            statBox = U2.InfoBox(content, L.T("능력치"), -250, 760, 170, "StatBox");   // 11-20 의견 "능력치 창은 항목별 상자로"
+            hint = UIKit.Fit(UIKit.Label(content, "", 28, new Color(0.54f, 0.42f, 0.31f), TextAnchor.MiddleCenter, 0), 16);
+            hint.rectTransform.Place(0.5f, 1, new Vector2(0, -446), new Vector2(780, 40), new Vector2(0.5f, 0.5f));
             left = UIKit.ColorBtn(content, new Color(0.45f, 0.7f, 0.3f), new Vector2(330, 116), "", 42, OnLeft);
             ((RectTransform)left.transform).Place(0.5f, 0, new Vector2(-185, 10), new Vector2(330, 116), new Vector2(0.5f, 0));
             right = UIKit.KitBtn(content, "plank", new Vector2(330, 116), " ", 40, OnRight, "Right");
@@ -358,7 +360,7 @@ namespace KachiGun
             {
                 string[] names = { "리더", "동료 1", "동료 2" };
                 title.text = L.T(names[Mathf.Clamp(index, 0, 2)]);
-                body.text = $"{line1}\n{line2}";
+                body.text = line1; statBox.text = line2; hint.text = "";
                 UIKit.LabelOf(left).text = L.T("해제");
                 left.gameObject.SetActive(true);
                 right.gameObject.SetActive(false);
@@ -368,7 +370,7 @@ namespace KachiGun
             {
                 // 11-07: [장착] 없음 — 장착은 카드로 끌어다 놓기만
                 title.text = L.T("총알 정보");
-                body.text = $"{line1}\n{line2}\n<size=28><color=#8A6A50>{L.T("장착: 총알을 위 카드로 끌어다 놓으세요")}</color></size>";
+                body.text = line1; statBox.text = line2; hint.text = L.T("장착: 총알을 위 카드로 끌어다 놓으세요");
                 left.gameObject.SetActive(false);
                 UIKit.LabelOf(right).text = L.T("분해") + $" +{Tables.Grade(g).salvage:0}";
                 right.gameObject.SetActive(true);

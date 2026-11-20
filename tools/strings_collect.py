@@ -23,7 +23,7 @@ TABLE_COLS = [
     ('Skin_Table', ['Name']), ('Weapon_Master', ['Name']), ('Zombie_Master', ['Name']),
     ('Supply_Collection', ['Name', 'Grade']), ('Mission_Master', ['Mission_Name']),
     ('Shop_Products', ['Name', 'Description', 'Tab_Name']), ('Chapter_Summary', ['Biome_Name']),
-    ('Unlock_Roadmap', ['Lock_Toast_Message', 'Unlock_Banner_Message']), ('Mine_Ore_Spec', ['Name_KR']),
+    ('Unlock_Roadmap', ['Lock_Toast_Message', 'Unlock_Banner_Message', 'Intro_Text', 'Content_Name']), ('Mine_Ore_Spec', ['Name_KR']),
     ('Speech_Lines', ['Text']),
     ('Friend_List', ['Name']),
     ('Bullet_Synergy', ['Name', 'Desc']), ('Research_Tree', ['Name', 'Desc', 'Branch', 'Short']), ('Relic_Master', ['Name', 'Desc']), ('Rift_Affix', ['Name', 'Desc', 'Good_For']),
@@ -398,6 +398,27 @@ EN.update({
     '돈가방 +{0}% · 골드 +{1}%': 'Money bags +{0}% · Gold +{1}%', '방치 +{0}시간 · +{1}%p': 'Idle +{0}h · +{1}%p',
     '도감': 'Codex',
 })
+
+# 11-20 본진_밸런스_적용.html 의견 (해금 안내 · 소탕 결과 · 상자)
+EN.update({
+    '새 기능!': 'New!', '알겠어!': 'Got it!', '받은 것': 'Rewards', '능력치': 'Stats', '보유 효과': 'Owned bonus', '카피친구': 'CapyFriends', '카드 {0}/{1}': 'Cards {0}/{1}',
+    '도전 던전이 열렸어! 60초 안에 좀비를 몽땅 잡으면 다이아를 줄게~': 'Challenge unlocked! Defeat every zombie in 60s for gems~',
+    '총알을 뽑아 보자! 같은 등급 두 개를 겹치면 더 센 총알이 돼. 장착 카드에 끌어다 놔~': "Let's draw bullets! Stack two of the same grade for a stronger one. Drag it onto a card~",
+    '코스튬이 열렸어! 모으기만 해도 능력치가 쑥쑥 오른다구~': 'Costumes unlocked! Just collecting them boosts your stats~',
+    '상점이 열렸어! 광고를 보면 무료 다이아도 받을 수 있어~': 'The shop is open! Watch an ad for free gems too~',
+    '미션이 생겼어! 좀비 잡고 강화하면 다이아를 줄게!': 'Missions! Defeat zombies and upgrade to earn gems!',
+    '광고 한 편이면 공격력이랑 골드가 2배! 바쁠 때 켜 둬~': 'One ad doubles ATK and gold! Turn it on when you are busy~',
+    '절전모드! 화면을 어둡게 하고 배터리를 아끼면서 계속 싸워 줄게~': 'Power saving! I will keep fighting with a dim screen to save battery~',
+    '비밀던전이 열렸어! 모든 공격이 1 피해야. 반짝이는 광석을 깨서 다이아를 캐자!': 'Secret dungeon! Every hit deals 1 damage. Break the shiny ores for gems!',
+    '보급품을 모으면 분대가 영원히 강해져! 다이아로 하나씩 모아 봐~': 'Supplies make the squad stronger forever! Collect them with gems~',
+    '보스 던전이 열렸어! 하루 티켓으로 센 보스를 잡고 다이아를 왕창 받자!': 'Boss dungeon! Use daily tickets to beat strong bosses for lots of gems!',
+    '친구 던전이 열렸어! 보스 3마리를 잡으면 카피친구 카드를 줘. 친구들이 도와줄 거야~': 'Friend dungeon! Beat 3 bosses for CapyFriend cards. Friends will help you~',
+    '분대 시너지! SSS 등급 총알 3칸의 탄종 조합으로 특별한 힘이 생겨~': 'Squad synergy! Combine the types of 3 SSS+ bullets for a special power~',
+    '좀비 도감이랑 전술 연구소가 열렸어! 좀비를 잡을수록 연구 포인트가 쌓여~': 'Zombie Codex and Tactics Lab! Defeating zombies earns research points~',
+    '유물이 열렸어! 균열의 파편으로 소환해서 장착하면 신기한 힘이 생겨~': 'Relics unlocked! Summon them with rift shards and equip for amazing powers~',
+    '차원 균열이 열렸어! 매일 바뀌는 변이를 이겨 내고 파편을 모으자!': 'Dimension Rift! Beat the daily mutation and collect shards!',
+})
+EN.update({'도전 던전': 'Challenge Dungeon', '무기 (총알 뽑기/합성)': 'Ammo (draw / merge)', '반복 미션': 'Missions', '공격/골드 x2 버프': 'ATK / Gold x2 Buff', '보급품 (수집품)': 'Supplies', '보스 던전': 'Boss Dungeon', '친구 던전 (카피친구)': 'Friend Dungeon (CapyFriends)', '분대 탄종 시너지': 'Squad Synergy', '좀비 도감 · 전술 연구소': 'Zombie Codex · Tactics Lab', '차원 균열 (2부)': 'Dimension Rift (Part 2)'})   # 11-20 해금 안내 창 제목 (Content_Name)
 
 
 def code_strings():

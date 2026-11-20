@@ -123,11 +123,15 @@ namespace KachiGun
             var ln = UIKit.KitImg(b.transform, "outline", new Vector2(w, h), "Line"); ln.rectTransform.Fill(); ln.color = new Color(0.78f, 0.6f, 0.4f); ln.raycastTarget = false;
             var ht = UIKit.Label(b.transform, head, 24, new Color(0.62f, 0.4f, 0.2f), TextAnchor.UpperLeft, 0);
             ht.name = "Head";
-            ht.rectTransform.Place(0, 1, new Vector2(18, -8), new Vector2(w - 36, 30), new Vector2(0, 1));
+            ht.rectTransform.Place(0, 1, new Vector2(26, -12), new Vector2(w - 52, 30), new Vector2(0, 1));
+            // 11-20 의견 "상자 안 글자는 상하좌우 여백을 주며 잘 정렬": 제목 아래 가는 선 · 본문은 왼쪽 28 · 오른쪽 28 · 위(제목 아래) 14 · 아래 16 여백, 가운데 줄 맞춤
+            var sep = UIKit.Plain(b.transform, new Color(0.78f, 0.6f, 0.4f, 0.45f), "Sep");
+            sep.rectTransform.Place(0.5f, 1, new Vector2(0, -46), new Vector2(w - 52, 2), new Vector2(0.5f, 0.5f)); sep.raycastTarget = false;
             var t = UIKit.Label(b.transform, "", 30, UIKit.Ink, TextAnchor.MiddleLeft, 0);
             t.name = "Body";
             t.horizontalOverflow = HorizontalWrapMode.Wrap; t.resizeTextForBestFit = true; t.resizeTextMinSize = 16; t.resizeTextMaxSize = 30;
-            t.rectTransform.Fill(18, 8, 18, 38);
+            t.lineSpacing = 1.12f;
+            t.rectTransform.Fill(28, 16, 28, 60);
             return t;
         }
         public static void SetHead(Text body, string head) { var h = body.transform.parent.Find("Head")?.GetComponent<Text>(); if (h) h.text = head; }

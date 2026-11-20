@@ -962,8 +962,9 @@ namespace KachiGun
                 wasOpen[u.id] = open;
                 if (!had || was || !open) continue;
                 UnlockNow(u.id);
+                UnlockIntroPopup.Show(u.id);   // 11-20 카피바라 얼굴 + 말풍선 설명 (화면 멈춤)
                 if (u.id == "rift") Speech.Say("RiftOpen");   // 11-20 "차원문이 열렸다!" 말풍선
-                if (!string.IsNullOrEmpty(u.bannerMsg) && u.bannerMsg != "-") msg = L.T(u.bannerMsg);
+                if (!string.IsNullOrEmpty(u.bannerMsg) && u.bannerMsg != "-" && (UnlockIntroPopup.AutoSkip || string.IsNullOrEmpty(u.introText))) msg = L.T(u.bannerMsg);   // 안내 창이 뜨면 알림 글은 생략 (겹침)
             }
             if (msg != null) ShowToast(msg, UIKit.Gold, Mathf.Max(1.8f, (float)Tables.C("Unlock_Toast_Time", 3.5)));
         }

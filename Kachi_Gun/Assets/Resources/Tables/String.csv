@@ -125,7 +125,9 @@ Stage {0} 에서 강화 후 다시 도전,Upgrade at Stage {0} and try again,Gam
 지금은 할 수 없습니다,You can't do that right now,Game/GameManagerSweep.cs
 한 번 깬 뒤에 소탕할 수 있습니다,Clear it once to unlock Sweep,Game/GameManagerSweep.cs
 카피친구 카드 {0}장,{0} Capy Friend cards,Game/GameManagerSweep.cs
+받은 것,Rewards,Game/GameManagerSweep.cs
 소탕 완료!,Sweep complete!,Game/GameManagerSweep.cs
+확인,OK,Game/GameManagerSweep.cs
 클라우드 저장,Cloud Save,UI/CloudPopups.cs
 지금 저장,Save Now,UI/CloudPopups.cs
 불러오기,Load,UI/CloudPopups.cs
@@ -159,8 +161,8 @@ Stage {0} 에서 강화 후 다시 도전,Upgrade at Stage {0} and try again,Gam
 공격속도,Attack Speed,UI/FriendPopups.cs
 금전,Gold,UI/FriendPopups.cs
 보스 피해,Boss DMG,UI/FriendPopups.cs
-{0} 최대 레벨 · {1} +{2}%,{0} max level · {1} +{2}%,UI/FriendPopups.cs
-다음 레벨까지 카드 {0}/{1} · {2} +{3}% → +{4}%,Cards to next level {0}/{1} · {2} +{3}% → +{4}%,UI/FriendPopups.cs
+카드 {0}/{1},Cards {0}/{1},UI/FriendPopups.cs
+보유 효과,Owned bonus,UI/FriendPopups.cs
 보유 효과 합계 ({0}/{1}),Total owned bonus ({0}/{1}),UI/FriendPopups.cs
 공격력 +{0}% · 공격속도 +{1}% · 금전 +{2}% · 보스 +{3}%,ATK +{0}% · SPD +{1}% · Gold +{2}% · Boss +{3}%,UI/FriendPopups.cs
 던전 Lv.{0},Dungeon Lv.{0},UI/FriendPopups.cs
@@ -213,7 +215,6 @@ Stage {0} 에서 강화 후 다시 도전,Upgrade at Stage {0} and try again,Gam
 다이아 폭탄,Gem Bomb,UI/HUD.cs
 최대 {0}배!,Up to {0}x!,UI/HUD.cs
 그림 준비 중,Art coming soon,UI/MenuPopups.cs
-보유 효과,Owned bonus,UI/MenuPopups.cs
 공격력 +{0}% · 공격속도 +{1}% · 금전 +{2}%,ATK +{0}% · SPD +{1}% · Gold +{2}%,UI/MenuPopups.cs
 다이아 {0} 으로 살까요?,Buy for {0} gems?,UI/MenuPopups.cs
 코스튬 구매,Buy Costume,UI/MenuPopups.cs
@@ -264,7 +265,6 @@ Stage {0} 에서 강화 후 다시 도전,Upgrade at Stage {0} and try again,Gam
 사용,Use,UI/MenuPopups.cs
 쿠폰 보상: {0},Coupon reward: {0},UI/MenuPopups.cs
 아직 업데이트 내용이 없습니다,No update notes yet,UI/NotesPopup.cs
-확인,OK,UI/Popup.cs
 시작,Start,UI/Popup.cs
 {0}초 안에 좀비 {1}마리를 모두 처치!,Defeat all {1} zombies within {0}s!,UI/Popup.cs
 화면을 눌러 분대를 직접 움직이면 빨라요,Tap the screen to move your squad — it's faster,UI/Popup.cs
@@ -292,6 +292,8 @@ Stage {0} 에서 강화 후 다시 도전,Upgrade at Stage {0} and try again,Gam
 사용한 입장은 돌아오지 않습니다,Used entries are not refunded,UI/Popup.cs
 돌아가기,Back,UI/Popup.cs
 첫 돌파 보너스: 다이아 {0} · 파편 {1},First clear bonus: {0} gems · {1} shards,UI/Popup.cs
+새 기능!,New!,UI/UnlockIntroPopup.cs
+알겠어!,Got it!,UI/UnlockIntroPopup.cs
 시너지,Synergy,UI/Update2Popups.cs
 유물,Relics,UI/Update2Popups.cs
 친구 던전,Friend Dungeon,UI/Update2Popups.cs
@@ -379,6 +381,7 @@ D 등급 총알 획득!,Got D grade ammo!,UI/WeaponPopup.cs
 합성!,Merged!,UI/WeaponPopup.cs
 장착 중인 총알은 해제한 뒤 합성할 수 있습니다,Unequip ammo before merging it,UI/WeaponPopup.cs
 총알 정보,Ammo Info,UI/WeaponPopup.cs
+능력치,Stats,UI/WeaponPopup.cs
 {0}발,{0} pellets,UI/WeaponPopup.cs
 {0}마리 관통,pierces {0},UI/WeaponPopup.cs
 범위 {0},radius {0},UI/WeaponPopup.cs
@@ -604,26 +607,53 @@ SSS 등급 총알 1개 (종류 랜덤) · 최대 3번,1 SSS-grade ammo (random t
 얼어붙은 설원,Frozen Snowfield,Chapter_Summary.Biome_Name
 지하 연구소,Underground Lab,Chapter_Summary.Biome_Name
 오염 구역,Contaminated Zone,Chapter_Summary.Biome_Name
+도전 던전이 열렸어! 60초 안에 좀비를 몽땅 잡으면 다이아를 줄게~,Challenge unlocked! Defeat every zombie in 60s for gems~,Unlock_Roadmap.Intro_Text
+도전 던전,Challenge Dungeon,Unlock_Roadmap.Content_Name
 총알은 다이아 100 또는 도전 클리어 에서 열립니다,Ammo unlocks with 100 gems or a challenge clear,Unlock_Roadmap.Lock_Toast_Message
 총알 메뉴가 열렸습니다!,Ammo unlocked!,Unlock_Roadmap.Unlock_Banner_Message
+총알을 뽑아 보자! 같은 등급 두 개를 겹치면 더 센 총알이 돼. 장착 카드에 끌어다 놔~,Let's draw bullets! Stack two of the same grade for a stronger one. Drag it onto a card~,Unlock_Roadmap.Intro_Text
+무기 (총알 뽑기/합성),Ammo (draw / merge),Unlock_Roadmap.Content_Name
 Stage 1-2 에서 열립니다,Unlocks at Stage 1-2,Unlock_Roadmap.Lock_Toast_Message
 컬렉션이 열렸습니다!,Collection unlocked!,Unlock_Roadmap.Unlock_Banner_Message
+코스튬이 열렸어! 모으기만 해도 능력치가 쑥쑥 오른다구~,Costumes unlocked! Just collecting them boosts your stats~,Unlock_Roadmap.Intro_Text
+스킨,Skins,Unlock_Roadmap.Content_Name
+상점이 열렸어! 광고를 보면 무료 다이아도 받을 수 있어~,The shop is open! Watch an ad for free gems too~,Unlock_Roadmap.Intro_Text
+미션이 생겼어! 좀비 잡고 강화하면 다이아를 줄게!,Missions! Defeat zombies and upgrade to earn gems!,Unlock_Roadmap.Intro_Text
+반복 미션,Missions,Unlock_Roadmap.Content_Name
+광고 한 편이면 공격력이랑 골드가 2배! 바쁠 때 켜 둬~,One ad doubles ATK and gold! Turn it on when you are busy~,Unlock_Roadmap.Intro_Text
+공격/골드 x2 버프,ATK / Gold x2 Buff,Unlock_Roadmap.Content_Name
+절전모드! 화면을 어둡게 하고 배터리를 아끼면서 계속 싸워 줄게~,Power saving! I will keep fighting with a dim screen to save battery~,Unlock_Roadmap.Intro_Text
 Stage 4-1 에서 열립니다,Unlocks at Stage 4-1,Unlock_Roadmap.Lock_Toast_Message
 비밀던전이 열렸습니다!,Secret Dungeon unlocked!,Unlock_Roadmap.Unlock_Banner_Message
+비밀던전이 열렸어! 모든 공격이 1 피해야. 반짝이는 광석을 깨서 다이아를 캐자!,Secret dungeon! Every hit deals 1 damage. Break the shiny ores for gems!,Unlock_Roadmap.Intro_Text
+다이아 광산,Gem Mine,Unlock_Roadmap.Content_Name
 Stage 6-1 에서 열립니다,Unlocks at Stage 6-1,Unlock_Roadmap.Lock_Toast_Message
 보급품이 열렸습니다!,Supplies unlocked!,Unlock_Roadmap.Unlock_Banner_Message
+보급품을 모으면 분대가 영원히 강해져! 다이아로 하나씩 모아 봐~,Supplies make the squad stronger forever! Collect them with gems~,Unlock_Roadmap.Intro_Text
+보급품 (수집품),Supplies,Unlock_Roadmap.Content_Name
 Stage 10-1 에서 열립니다,Unlocks at Stage 10-1,Unlock_Roadmap.Lock_Toast_Message
 보스 던전이 열렸습니다!,Boss Dungeon unlocked!,Unlock_Roadmap.Unlock_Banner_Message
+보스 던전이 열렸어! 하루 티켓으로 센 보스를 잡고 다이아를 왕창 받자!,Boss dungeon! Use daily tickets to beat strong bosses for lots of gems!,Unlock_Roadmap.Intro_Text
+보스 던전,Boss Dungeon,Unlock_Roadmap.Content_Name
 Stage 2-1 에서 열립니다,Unlocks at Stage 2-1,Unlock_Roadmap.Lock_Toast_Message
 친구 던전이 열렸습니다!,Friend Dungeon unlocked!,Unlock_Roadmap.Unlock_Banner_Message
+친구 던전이 열렸어! 보스 3마리를 잡으면 카피친구 카드를 줘. 친구들이 도와줄 거야~,Friend dungeon! Beat 3 bosses for CapyFriend cards. Friends will help you~,Unlock_Roadmap.Intro_Text
+친구 던전 (카피친구),Friend Dungeon (CapyFriends),Unlock_Roadmap.Content_Name
 Stage 15-1 에서 열립니다,Unlocks at Stage 15-1,Unlock_Roadmap.Lock_Toast_Message
 분대 시너지가 열렸습니다!,Squad Synergy unlocked!,Unlock_Roadmap.Unlock_Banner_Message
+분대 시너지! SSS 등급 총알 3칸의 탄종 조합으로 특별한 힘이 생겨~,Squad synergy! Combine the types of 3 SSS+ bullets for a special power~,Unlock_Roadmap.Intro_Text
+분대 탄종 시너지,Squad Synergy,Unlock_Roadmap.Content_Name
 Stage 25-1 에서 열립니다,Unlocks at Stage 25-1,Unlock_Roadmap.Lock_Toast_Message
 좀비 도감 · 전술 연구소가 열렸습니다!,Zombie Codex · Tactics Lab unlocked!,Unlock_Roadmap.Unlock_Banner_Message
+좀비 도감이랑 전술 연구소가 열렸어! 좀비를 잡을수록 연구 포인트가 쌓여~,Zombie Codex and Tactics Lab! Defeating zombies earns research points~,Unlock_Roadmap.Intro_Text
+좀비 도감 · 전술 연구소,Zombie Codex · Tactics Lab,Unlock_Roadmap.Content_Name
 Stage 45-1 에서 열립니다,Unlocks at Stage 45-1,Unlock_Roadmap.Lock_Toast_Message
 차원 균열이 열렸습니다! (2부 개방),The Dimension Rift has opened! (Part 2),Unlock_Roadmap.Unlock_Banner_Message
+차원 균열이 열렸어! 매일 바뀌는 변이를 이겨 내고 파편을 모으자!,Dimension Rift! Beat the daily mutation and collect shards!,Unlock_Roadmap.Intro_Text
+차원 균열 (2부),Dimension Rift (Part 2),Unlock_Roadmap.Content_Name
 Stage 35-1 에서 열립니다,Unlocks at Stage 35-1,Unlock_Roadmap.Lock_Toast_Message
 유물이 열렸습니다! (총알 [유물] 탭),Relics unlocked! (Ammo > Relics tab),Unlock_Roadmap.Unlock_Banner_Message
+유물이 열렸어! 균열의 파편으로 소환해서 장착하면 신기한 힘이 생겨~,Relics unlocked! Summon them with rift shards and equip for amazing powers~,Unlock_Roadmap.Intro_Text
 큰 푸른 보석,Big Blue Gem,Mine_Ore_Spec.Name_KR
 작은 푸른 보석,Small Blue Gem,Mine_Ore_Spec.Name_KR
 회색 바위,Gray Rock,Mine_Ore_Spec.Name_KR
@@ -842,6 +872,8 @@ Stage 35-1 에서 열립니다,Unlocks at Stage 35-1,Unlock_Roadmap.Lock_Toast_M
 SS 등급 이상 단발 · 산탄 · 속사 · 관통 · 레이저 총알 공격력 상향,SS+ single · shotgun · rapid · piercing · laser bullets deal more damage,Patch_Notes.Text
 상점: 연구 슬롯 · SSS 등급 랜덤 총알 · 무료 균열의 파편,Shop: research slots · random SSS bullet · free rift shards,Patch_Notes.Text
 보스 체력은 화면 아래 막대로 · 업데이트 내용은 설정에서 다시 볼 수 있어요,Boss HP bar moved to the bottom · Update notes are in Settings,Patch_Notes.Text
+{0} 최대 레벨 · {1} +{2}%,{0} max level · {1} +{2}%,(지금은 안 씀) UI/FriendPopups.cs
+다음 레벨까지 카드 {0}/{1} · {2} +{3}% → +{4}%,Cards to next level {0}/{1} · {2} +{3}% → +{4}%,(지금은 안 씀) UI/FriendPopups.cs
 보유 효과: 레벨마다 공격력 +{0}%,Owned bonus: ATK +{0}% per level,(지금은 안 씀) UI/Update2Popups.cs
 좀비 도감,Zombie Codex,(지금은 안 씀) UI/Update2Popups.cs
 전술 연구소,Tactics Lab,(지금은 안 씀) UI/Update2Popups.cs
@@ -918,7 +950,6 @@ Stage 30-1 에서 열립니다,Unlocks at Stage 30-1,(지금은 안 씀) Unlock_
 무기 메뉴가 열렸습니다!,Weapons unlocked!,(지금은 안 씀) Unlock_Roadmap.Unlock_Banner_Message
 스킨이 열렸습니다!,Skins unlocked!,(지금은 안 씀) Unlock_Roadmap.Unlock_Banner_Message
 무기,Weapons,(지금은 안 씀) UI/HUD.cs
-스킨,Skins,(지금은 안 씀) UI/HUD.cs
 스킨 구매,Buy Skin,(지금은 안 씀) UI/MenuPopups.cs
 같은 탄알 두 개를 끌어다 겹치면 합성!\n장착 칸을 누르면 슬롯 강화 · 남는 총알은 분해 → 다이아,Drag two identical ammo together to merge!\nTap an equipped slot to enhance · Salvage spares → gems,(지금은 안 씀) UI/WeaponPopup.cs
 총알을 누르면 정보가 나옵니다.\n장착 칸으로 끌어다 놓으면 장착!,Tap ammo to see its info.\nDrag it onto an equip slot to equip!,(지금은 안 씀) UI/WeaponPopup.cs
@@ -927,7 +958,6 @@ Stage 30-1 에서 열립니다,Unlocks at Stage 30-1,(지금은 안 씀) Unlock_
 광산 플레이하기,Play the mine,(지금은 안 씀) Mission_Master.Mission_Name
 돈 획득량 x2 (5분),Gold x2 (5 min),(지금은 안 씀) Shop_Products.Name
 다이아 광산이 열렸습니다!,Gem Mine unlocked!,(지금은 안 씀) Unlock_Roadmap.Unlock_Banner_Message
-다이아 광산,Gem Mine,(지금은 안 씀) Game/GameManager.cs
 돈 획득량,Gold Gain,(지금은 안 씀) UI/HUD.cs
 광산,Mine,(지금은 안 씀) UI/HUD.cs
 공격력 +{0}% · 공격속도 +{1}% · 돈 +{2}%,ATK +{0}% · SPD +{1}% · Gold +{2}%,(지금은 안 씀) UI/MenuPopups.cs

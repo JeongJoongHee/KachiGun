@@ -100,7 +100,7 @@ namespace KachiGun
         public enum Kind { Ask, Challenge, Mine, Boss }
         protected override Vector2 Size => new(860, 700);
         protected override string Title => "확인";
-        Text body;
+        Text body, box;
         Button ok, sweep;
         Action onOk, onSweep;
         public Button SweepBtn => sweep;
@@ -110,6 +110,8 @@ namespace KachiGun
             body = UIKit.Label(content, "", 38, UIKit.Ink, TextAnchor.MiddleCenter, 0);
             body.rectTransform.Fill(0, 140, 0, 20);
             body.horizontalOverflow = HorizontalWrapMode.Wrap;
+            box = U2.InfoBox(content, L.T("보유 효과"), -290, 760, 128, "EffectBox");   // 11-20 의견 "능력치는 상자 안에" (AskBox 때만)
+            box.transform.parent.gameObject.SetActive(false);
             ok = UIKit.KitBtn(content, "btn_green", new Vector2(330, 110), L.T("시작"), 44, () => { var a = onOk; Close(); a?.Invoke(); });
             ((RectTransform)ok.transform).Place(0.5f, 0, new Vector2(0, 10), new Vector2(330, 110), new Vector2(0.5f, 0));
             // 11-20 수정_01 소탕 (비밀던전 · 보스) — 모든 광고 제거 패키지가 있으면 바로 보상, 없으면 상점의 그 패키지로
@@ -144,7 +146,24 @@ namespace KachiGun
             p.onOk = yes;
             UIKit.LabelOf(p.ok).text = L.T(okText);
             p.ShowSweep(null, null);
+            p.SetBox(null, null);
         }
+
+        /// <summary>11-20 의견 "능력치 팝업은 항목별 상자로": 위 글 + 아래 [boxHead] 상자 (코스튬 · 보급품 · 카피친구)</summary>
+        public static void AskBox(string text, string boxHead, string boxBody, Action yes, string titleText = "확인", string okText = "확인")
+        {
+            Ask(text, yes, titleText, okText);
+            HUD.I.Get<ConfirmPopup>().SetBox(boxHead, boxBody);
+        }
+
+        void SetBox(string head, string text)
+        {
+            bool on = head != null;
+            box.transform.parent.gameObject.SetActive(on);
+            body.rectTransform.Fill(0, on ? 300 : 140, 0, on ? 10 : 20);
+            if (on) { U2.SetHead(box, head); box.text = text; }
+        }
+        public string BoxText => box && box.transform.parent.gameObject.activeSelf ? box.text : "";
 
         public static void Dungeon(Kind k)
         {
@@ -175,6 +194,7 @@ namespace KachiGun
                     break;
             }
             var p = HUD.I.Open<ConfirmPopup>();
+            p.SetBox(null, null);
             p.title.text = L.T(k == Kind.Challenge ? "도전" : k == Kind.Mine ? "비밀던전" : "보스");
             p.body.text = text;
             p.onOk = go;

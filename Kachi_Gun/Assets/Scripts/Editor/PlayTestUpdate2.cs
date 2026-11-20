@@ -329,9 +329,9 @@ namespace KachiGun.EditorTools
             double crit0 = Tactics.CritChance, cm0r = Tactics.CritMul, atkR0 = Stats.AtkMul; float bt1 = GM.BossTimeMax;
             S.relicLv[fang] = 1; S.relicLv[glass] = 10; S.relicLv[phan] = 10;
             Check(GM.EquipRelic(fang) == null && GM.EquipRelic(glass) == null && GM.EquipRelic(phan) == null, "유물 3개 장착");
-            Check(System.Math.Abs(Tactics.CritChance - crit0 - 3) < 1e-6 && System.Math.Abs(Tactics.CritMul - cm0r - 0.2) < 1e-6 && System.Math.Abs(GM.BossTimeMax - bt1 - 8) < 1e-3 && Tactics.PhantomPct == 300
-                  && System.Math.Abs(Stats.AtkMul / atkR0 - (1 + 21 * 2 / 100.0)) < 1e-6,
-                  $"송곳니 치명 피해 +20% · 치명 +3% · 모래시계 Lv.10 보스전 +8초 · 무한의 카피바라 Lv.10 = 리더 300% · 보유 효과 Lv 합 21 → 공격력 x{Stats.AtkMul / atkR0:0.00}");
+            Check(System.Math.Abs(Tactics.CritChance - crit0 - 3) < 1e-6 && System.Math.Abs(Tactics.CritMul - cm0r - 0.2) < 1e-6 && System.Math.Abs(GM.BossTimeMax - bt1 - 8) < 1e-3 && Tactics.PhantomPct == 600
+                  && System.Math.Abs(Stats.AtkMul / atkR0 - (1 + 21 * Tables.C("Relic_Own_Atk", 2) / 100.0)) < 1e-6,
+                  $"송곳니 치명 피해 +20% · 치명 +3% · 모래시계 Lv.10 보스전 +8초 · 무한의 카피바라 Lv.10 = 리더 600% · 보유 효과 Lv 합 21 → 공격력 x{Stats.AtkMul / atkR0:0.00}");
             S.riftBest = 0; GM.Notify();
             Check(Tactics.RelicSlotsOpen == 2 && Tactics.PhantomPct == 0, "균열 Lv.5 전엔 3번째 칸이 닫혀 효과 없음");
             S.riftBest = 5; GM.Notify();
@@ -340,7 +340,7 @@ namespace KachiGun.EditorTools
             int ph0 = GM.phantomCount;
             fPh.SetValue(GM, (float)Tables.C("Phantom_Gap", 15) - 0.05f);
             yield return WaitUntil(() => GM.phantom != null, 3f);
-            Check(GM.phantomCount > ph0 && GM.phantom && GM.phantom.weapon != null && System.Math.Abs(GM.phantom.dmgMul - 3) < 1e-6, $"무한의 카피바라: 환영 카피 나옴 (리더 총 · 피해 x{(GM.phantom ? GM.phantom.dmgMul : 0):0.#})");
+            Check(GM.phantomCount > ph0 && GM.phantom && GM.phantom.weapon != null && System.Math.Abs(GM.phantom.dmgMul - 6) < 1e-6, $"무한의 카피바라: 환영 카피 나옴 (리더 총 · 피해 x{(GM.phantom ? GM.phantom.dmgMul : 0):0.#})");
             yield return Wait(0.6f);
             Capture("22p_phantom");
             yield return WaitUntil(() => GM.phantom == null, (float)Tables.C("Phantom_Time", 5) + 1f);
@@ -394,7 +394,7 @@ namespace KachiGun.EditorTools
             for (int i = 0; i < S.inv.Count; i++) S.inv[i] = invBak[i];
             Squad.I.Rebuild(); GM.ApplyTint(); GM.Notify();
             BaseWall.Invincible = false; BaseWall.I?.Refill();
-            AudioManager.RefreshBgm(); yield return Wait(0.8f);   // 스테이지 번호를 되돌려 바뀐 배경음을 지금 바꿔 둠 (뒤 음량 시험이 겹쳐 바꾸는 중에 걸리지 않게)
+            AudioManager.RefreshBgm(); yield return Wait(2.0f);   // 스테이지 번호를 되돌려 바뀐 배경음을 지금 바꿔 둠 (뒤 음량 시험이 겹쳐 바꾸는 중에 걸리지 않게)
         }
 
         /// <summary>11-20 본진 시스템.docx: 울타리 · 좀비가 때림 · 무너지면 앞 스테이지 반복 사냥 · 방패 · 얼음 수정 · 던전 본진 붕괴 + 업데이트 내용 · 친구 던전 실패</summary>
@@ -450,17 +450,12 @@ namespace KachiGun.EditorTools
             GM.BaseBroken();
             Check(S.stage == 0 && !S.bossFarm, "1-1 에서 무너지면 그대로 다시 시작");
             S.stage = 30; GM.ClearTargets(); GM.Notify();
-            // 던전(차원 균열)에서 무너지면 그 판 실패 "본진 붕괴!"
+            // 11-20 의견 "보스전 · 친구 던전 · 차원 균열엔 본진 없어야"
             S.bestEver = 220; S.riftTickets = 1; S.riftSel = 0;
             GM.StartRift(); yield return Wait(0.3f);
-            GM.BaseBroken(); yield return Wait(0.4f);
-            var rr = H.Get<ResultPopup>();
-            bool fail = rr && rr.gameObject.activeSelf;
-            string rtt = ""; if (fail) foreach (var t in rr.GetComponentsInChildren<Text>()) rtt += t.text + " ";
-            Check(fail && rtt.Contains(L.T("본진 붕괴!")), "균열에서 본진이 무너지면 그 판 실패 (본진 붕괴!)");
-            if (fail) rr.Close();
-            yield return Wait(0.3f);
-            if (GM.mode != GameManager.Mode.Stage) GM.ExitDungeon();
+            Check(GM.mode == GameManager.Mode.Rift && !BaseWall.Visible && !bw.Shown, "차원 균열엔 울타리(본진) 없음");
+            GM.ExitDungeon(); yield return Wait(0.2f);
+            Check(BaseWall.Visible && bw.Shown, "스테이지로 돌아오면 울타리 다시");
             S.bestEver = 30; GM.Notify();
 
             // ---------- 친구 던전: 지면 바로 앞 단계를 골라 둠 ----------
@@ -485,6 +480,22 @@ namespace KachiGun.EditorTools
             CloseAll(); yield return Wait(0.2f);
             Check(!H.GearDotOn, "설정 톱니 빨간 점 꺼짐");
 
+            // ---------- 11-20 의견: 새 기능이 열리면 화면이 멈추고 카피바라 얼굴 + 말풍선 설명 → [알겠어!] ----------
+            int beI = S.bestEver;
+            S.bestEver = 169; GM.Notify(); yield return Wait(0.3f);   // 그 앞 기능들이 열리는 건 안내 없이 (AutoSkip 켠 채)
+            UnlockIntroPopup.AutoSkip = false;
+            S.bestEver = 170; GM.Notify(); yield return Wait(0.4f);
+            var ip = H.Get<UnlockIntroPopup>();
+            Check(ip && ip.gameObject.activeSelf && ip.Shown == "relic" && Time.timeScale == 0f && ip.TalkText == L.T(Tables.Unlock("relic").introText),
+                  $"35-1 유물 열림 → 안내 창 (화면 멈춤 timeScale {Time.timeScale}) \"{ip?.TalkText}\"");
+            Capture("25a_unlock_intro");
+            GameObject.Find("IntroOk").GetComponent<Button>().onClick.Invoke(); yield return Wait(0.3f);
+            Check(!ip.gameObject.activeSelf && Time.timeScale == 1f, "[알겠어!] → 닫힘 · 게임 다시 움직임");
+            int nIntro = 0; foreach (var u in Tables.Unlocks) if (!string.IsNullOrEmpty(u.introText)) nIntro++;
+            Check(nIntro == Tables.Unlocks.Count, $"해금 {Tables.Unlocks.Count}개 모두 안내 글 ({nIntro})");
+            UnlockIntroPopup.AutoSkip = true;
+            S.bestEver = beI; GM.Notify(); yield return Wait(0.2f);
+
             // ---------- 수정_01: 유물 = 35-1 (균열 45-1 과 따로) ----------
             int beB = S.bestEver;
             S.bestEver = 169; GM.Notify();
@@ -508,9 +519,15 @@ namespace KachiGun.EditorTools
             CloseAll(); yield return Wait(0.2f);
             double mw = GM.MineSweepReward; int sw0 = GM.sweepCount;
             Check(GM.SweepMine() == null && S.mineTickets == 0 && System.Math.Abs(S.gems - gS - mw) < 1e-6 && mw > 0, $"비밀던전 소탕: 티켓 1 → 0 · 다이아 +{mw}");
+            yield return Wait(0.3f);
+            var swp = H.Get<ConfirmPopup>();
+            Check(swp && swp.gameObject.activeSelf && swp.title.text == L.T("소탕 완료!") && GM.lastSweepText.Contains(Num.Gem(mw)), "소탕 결과 팝업 (받은 다이아)");
+            Capture("24c_sweep_result");
+            CloseAll(); yield return Wait(0.2f);
             double bw2 = GM.BossSweepReward, g2 = S.gems;
             Check(GM.SweepBoss() == null && S.bossTickets == 0 && System.Math.Abs(S.gems - g2 - bw2) < 1e-6 && System.Math.Abs(bw2 - Tables.BossRaid(2).reward * Tables.Buff("dungeon_ad_x2").mul) < 1e-6,
                   $"보스 소탕: 마지막에 깬 Lv.3 보상 x광고 배율 = 다이아 +{bw2}");
+            CloseAll(); yield return Wait(0.2f);
             int cards0 = 0; foreach (var c in S.friendCards) cards0 += c; foreach (var l in S.friendLv) cards0 += l;
             H.Open<FriendDungeonPopup>(); yield return Wait(0.3f);
             var fsw = GameObject.Find("FriendSweep");
@@ -518,7 +535,10 @@ namespace KachiGun.EditorTools
             Capture("24b_sweep_friend");
             fsw.GetComponent<Button>().onClick.Invoke(); yield return Wait(0.2f);
             int cards1 = 0; foreach (var c in S.friendCards) cards1 += c; foreach (var l in S.friendLv) cards1 += l;
-            Check(S.friendTickets == 0 && cards1 - cards0 == Tables.FriendDgnCards(5) && GM.sweepCount == sw0 + 3, $"친구 던전 소탕: 입장 1 → 0 · 카드 +{cards1 - cards0} (Lv.5)");
+            Check(S.friendTickets == 0 && cards1 - cards0 == Tables.FriendDgnCards(5) && GM.sweepCount == sw0 + 3 && GM.lastSweepText.Contains(L.F("카피친구 카드 {0}장", cards1 - cards0)),
+                  $"친구 던전 소탕: 입장 1 → 0 · 카드 +{cards1 - cards0} (Lv.5) · 결과 팝업에 카드 이름");
+            yield return Wait(0.3f);
+            Capture("24d_sweep_friend_result");
             CloseAll(); yield return Wait(0.2f);
             S.noAds = noAds0; S.mineTickets = mt0; S.bossTickets = bt0; S.bossLv = blv0; S.statMines = sm0; S.friendBest = fb1; S.friendTickets = ft0; S.friendAdUsed = fau0;
             S.friendLv.Clear(); S.friendLv.AddRange(flv0); S.friendCards.Clear(); S.friendCards.AddRange(fc0); S.gems = gS; S.bestEver = beB; GM.Notify();

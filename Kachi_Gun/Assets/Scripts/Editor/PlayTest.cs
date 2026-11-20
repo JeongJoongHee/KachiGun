@@ -170,6 +170,7 @@ namespace KachiGun.EditorTools
         IEnumerator Start()
         {
             yield return null;
+            UnlockIntroPopup.AutoSkip = true;   // 11-20 해금 안내 창(화면 멈춤)은 시험 중엔 끔 — PlayTestUpdate2.BaseTour 에서 따로 확인
             SetupCapture();
             yield return Wait(0.5f);
             if (!PlayTest.Main) { var ap0 = HUD.I.Get<AttendPopup>(); if (ap0 && ap0.gameObject.activeSelf) ap0.Close(); }   // 촬영 모드엔 출석 창이 안 끼게
@@ -2193,7 +2194,7 @@ namespace KachiGun.EditorTools
                 var body = cp ? (Text)typeof(ConfirmPopup).GetField("body", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(cp) : null;
                 string want = skin != null ? L.F("공격력 +{0}% · 공격속도 +{1}% · 금전 +{2}%", skin.atk, skin.spd, skin.gold) : "?";
                 bool fits = body != null && body.preferredHeight <= body.rectTransform.rect.height + 1;
-                Check(body != null && skin != null && body.text.Contains(L.T(skin.name)) && body.text.Contains(want) && body.text.Contains(L.T("다이아가 부족합니다")) && fits,
+                Check(body != null && skin != null && body.text.Contains(L.T(skin.name)) && cp.BoxText.Contains(want) && body.text.Contains(L.T("다이아가 부족합니다")) && fits,
                       $"11-15 다이아 부족 창에도 코스튬 능력치 ({want}) · 글 높이 {body?.preferredHeight:0}/{body?.rectTransform.rect.height:0}");
             }
             Capture("19e_gem_short");

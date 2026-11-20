@@ -49,7 +49,7 @@ namespace KachiGun
             double g = MineSweepReward;
             S.mineTickets--; S.statMines++;
             S.gems += g;
-            SweepDone(L.T("다이아") + " +" + Num.Gem(g));
+            SweepDone(L.T("비밀던전"), L.T("다이아") + " +" + Num.Gem(g));
             return null;
         }
 
@@ -65,7 +65,7 @@ namespace KachiGun
             S.bossTickets--; S.statBossKills++;
             CodexAdd(Tables.Zombie(string.IsNullOrEmpty(row.bossId) ? "ogre" : row.bossId));
             S.gems += g;
-            SweepDone(L.F("보스 던전 Lv.{0}", S.bossLv) + " · " + L.T("다이아") + " +" + Num.Gem(g));
+            SweepDone(L.F("보스 던전 Lv.{0}", S.bossLv), L.T("다이아") + " +" + Num.Gem(g));
             return null;
         }
 
@@ -80,17 +80,24 @@ namespace KachiGun
             int lv = S.friendBest;
             var cards = RollFriendCards(lv);
             GiveFriendCards(cards, lv);
-            SweepDone(L.F("친구 던전 Lv.{0}", lv) + " · " + L.F("카피친구 카드 {0}장", cards.Count));
+            var cnt = new System.Collections.Generic.Dictionary<int, int>(); var order = new System.Collections.Generic.List<int>();
+            foreach (var c in cards) { if (!cnt.ContainsKey(c)) { cnt[c] = 0; order.Add(c); } cnt[c]++; }
+            var lines = new System.Collections.Generic.List<string>();
+            foreach (var c in order) { var fr = Friend(c); lines.Add((fr != null ? L.T(fr.name) : "?") + " x" + cnt[c]); }
+            SweepDone(L.F("친구 던전 Lv.{0}", lv), L.F("카피친구 카드 {0}장", cards.Count) + "\n<size=30>" + string.Join(" · ", lines) + "</size>");
             return null;
         }
 
         public int sweepCount;   // 시험용
-        void SweepDone(string what)
+        public string lastSweepText;
+        /// <summary>11-20 의견 "소탕으로 얻은 것은 팝업으로": [확인] 한 개 창</summary>
+        void SweepDone(string where, string what)
         {
             sweepCount++;
             AudioManager.Play(AudioManager.Sfx.Coin);
             HUD.I?.Bump(true);
-            HUD.I?.Toast(L.T("소탕 완료!") + " " + what);
+            lastSweepText = $"<size=44>{where}</size>\n\n" + L.T("받은 것") + $"\n<size=40><color=#B07A10>{what}</color></size>";
+            if (HUD.I) ConfirmPopup.Ask(lastSweepText, null, "소탕 완료!", "확인");
             S.SaveSoon();
             Notify();
         }

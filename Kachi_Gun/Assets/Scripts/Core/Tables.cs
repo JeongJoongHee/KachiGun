@@ -47,7 +47,8 @@ namespace KachiGun
     public class MineTierRow { public int tier, chapter; public double mul; }
     public class BuffRow { public string id, name; public double mul, duration, maxStack, cooldown; }
     public class ShopRow { public int index, tab; public string id, category, name, desc, priceType, priceValue, reward, tabName; public double bonusGems; }   // 11-17 tab · tabName = 상점 탭 (Tab · Tab_Name 칸)
-    public class UnlockRow { public string id, name, type, lockMsg, bannerMsg; public int stageIdx; public double value; }
+    public class UnlockRow { public string id, name, type, lockMsg, bannerMsg, introText;   // introText = 11-20 열릴 때 카피바라 안내 (UnlockIntroPopup)
+        public int stageIdx; public double value; }
     public class SupplyRow { public int id, unlockChapter; public string grade, name, icon; public double cost, atk, spd, gold, boss; }   // icon = Supply 표 Icon 칸 (Art/Supply/ 의 그림 이름, 10-24)
     public class EnchantRow { public int lv; public double gems, gold, atk, spd, boss, rate; }
     /// <summary>11-18 카피친구 (Friend.xlsx Friend_List): stat = Atk · Spd · Gold · Boss, 효과 = bonus x 레벨(%), unlockLv = 이 친구 던전 단계부터 나옴</summary>
@@ -255,7 +256,7 @@ namespace KachiGun
                 Unlocks.Add(new UnlockRow
                 {
                     id = r.S("Content_Id"), name = r.S("Content_Name"), type = r.S("Unlock_Condition_Type"), stageIdx = r.I("Unlock_Stage_Idx"),
-                    value = r.D("Unlock_Value"), lockMsg = r.S("Lock_Toast_Message"), bannerMsg = r.S("Unlock_Banner_Message")
+                    value = r.D("Unlock_Value"), lockMsg = r.S("Lock_Toast_Message"), bannerMsg = r.S("Unlock_Banner_Message"), introText = r.S("Intro_Text")
                 });
             foreach (var r in Read("Supply_Collection"))
                 Supplies.Add(new SupplyRow

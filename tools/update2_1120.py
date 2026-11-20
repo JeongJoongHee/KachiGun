@@ -72,14 +72,14 @@ RELICS = [   # 11-20 밸런스(검증 의견): 12종 새 효과 — 가벼운 �
     ('rel_pouch', 'Rare', '도적의 주머니', '골드 획득량 +{0}% (스테이지 · 방치 · 미션)', 1, 'Pouch', 10, 40, 0, 0, 0, 0),
     ('rel_fang', 'Rare', '날카로운 송곳니', '치명타 피해 +{0}% · 치명타 확률 +{1}%', 1, 'Fang', 20, 80, 3, 8, 0, 0),
     ('rel_shield', 'Rare', '단단한 방패', '본진 체력 +{0}%', 1, 'Shield', 20, 80, 0, 0, 0, 0),
-    ('rel_keg', 'Epic', '화약통 인형', '일반 몬스터 피해 +{0}%', 1, 'Keg', 10, 40, 0, 0, 0, 0),
-    ('rel_horn', 'Epic', '광전사의 뿔', '보스 몬스터 피해 +{0}%', 1, 'Horn', 10, 40, 0, 0, 0, 0),
+    ('rel_keg', 'Epic', '화약통 인형', '일반 몬스터 피해 +{0}%', 1, 'Keg', 10, 100, 0, 0, 0, 0),   # 11-20 본진_밸런스 의견: 최대 100%
+    ('rel_horn', 'Epic', '광전사의 뿔', '보스 몬스터 피해 +{0}%', 1, 'Horn', 10, 100, 0, 0, 0, 0),
     ('rel_crystal', 'Epic', '얼음 수정', '본진을 때린 좀비를 {0}% 확률로 3초 동안 공격 속도 -{1}%', 1, 'Crystal', 20, 60, 50, 50, 0, 0),
     ('rel_clover', 'Epic', '행운의 클로버', '합성할 때 {0}% 확률로 D 등급 총알 하나 더', 1, 'Clover', 5, 20, 0, 0, 0, 0),
     ('rel_dragon', 'Legend', '용의 심장', '10초마다 하늘에서 화염구 (분대 초당 피해 x{0}% 범위 피해)', 1, 'Dragon', 250, 500, 0, 0, 0, 0),
     ('rel_clock', 'Legend', '차원 시계', '용의 심장 화염구를 {0}% 확률로 한 번 더', 1, 'Clock', 20, 60, 0, 0, 0, 0),
-    ('rel_crown', 'Legend', '카피바라 왕관', '공격력 · 공격속도 +{0}% · 치명타 확률 +{1}% · 치명타 피해 +{2}%', 1, 'Crown', 5, 15, 3, 8, 10, 40),
-    ('rel_phantom', 'Legend', '무한의 카피바라', '15초마다 환영 카피가 5초 동안 지원 사격 (리더 피해의 {0}%)', 1, 'Phantom', 100, 300, 0, 0, 0, 0),
+    ('rel_crown', 'Legend', '카피바라 왕관', '공격력 · 공격속도 +{0}% · 치명타 확률 +{1}% · 치명타 피해 +{2}%', 1, 'Crown', 15, 50, 3, 10, 60, 200),   # 의견: 공속 50% · 치명 10% · 치명 피해 200%
+    ('rel_phantom', 'Legend', '무한의 카피바라', '15초마다 환영 카피가 5초 동안 지원 사격 (리더 피해의 {0}%)', 1, 'Phantom', 200, 600, 0, 0, 0, 0),   # 의견: 600%
 ]
 RELIC_NEED = [1, 2, 3, 5, 8, 12, 16, 22, 30]   # Lv2 ~ Lv10 (Lv1 = 처음 얻음)
 
@@ -120,7 +120,7 @@ CONFIG = [   # (키, 값, 단위, 분류, 표, 설명)
     ('Relic_Rate_Epic', 19, '%', '2차 유물', 'Rift.xlsx', '11-20 소환 확률 영웅'),
     ('Relic_Rate_Legend', 2, '%', '2차 유물', 'Rift.xlsx', '11-20 소환 확률 전설 (밸런스 의견 1 → 2)'),
     ('Relic_Max_Refund', 50, '파편', '2차 유물', 'Rift.xlsx', '11-20 최대 레벨 유물을 또 뽑으면 돌려주는 파편'),
-    ('Relic_Own_Atk', 2, '%/Lv', '2차 유물', 'Rift.xlsx', '11-20 보유 효과: 유물 레벨 1마다 공격력 + 이 % (장착 안 해도)'),
+    ('Relic_Own_Atk', 12.7, '%/Lv', '2차 유물', 'Rift.xlsx', '11-20 보유 효과: 유물 레벨 1마다 공격력 + 이 % (장착 안 해도) · 본진_밸런스 의견 "보급품의 70%" — 12종 만렙 120Lv x 12.7 = +1,524% ≈ 보급품 공격 합 2,182% x 0.7'),
     ('Relic_Slot3_Lv', 5, '단계', '2차 유물', 'Rift.xlsx', '11-20 유물 3번째 칸 = 균열 이 단계를 깨면'),
     ('Relic_Slot4_Lv', 15, '단계', '2차 유물', 'Rift.xlsx', '11-20 유물 4번째 칸 = 균열 이 단계를 깨면'),
     ('AdShards_Daily', 3, '회/일', '광고', 'Shop.xlsx', '11-20 2차 수정: 무료 유물 → 광고 보고 균열의 파편 (상점 무료 탭 · 유물 창) 하루 횟수'),
@@ -144,8 +144,8 @@ CONFIG = [   # (키, 값, 단위, 분류, 표, 설명)
     ('Base_Hp', 100, '체력', '본진', 'Config.xlsx', '11-20 본진 체력 (단단한 방패 유물 + %)'),
     ('Base_Hit_Dmg', 1, '체력', '본진', 'Config.xlsx', '11-20 좀비 한 대 = 이 값 x 그 좀비 체력 배율(HpMul, 최소 0.5) · 보스는 안 때림'),
     ('Base_Hit_Gap', 1.0, '초', '본진', 'Config.xlsx', '11-20 좀비가 울타리를 때리는 간격 (조금씩 흔들림)'),
-    ('Base_Gap', 2.1, '칸', '본진', 'Config.xlsx', '11-20 울타리 자리 = 맨 앞 카피바라 + 이 칸 (수정_01 "카피바라 1마리가 들어갈 만큼" 1.0 → 2.1)'),
-    ('Base_Wheel', 0.62, '칸', '본진', 'Config.xlsx', '11-20 수정_01 울타리 양쪽(위 · 아래) 바퀴 지름 (0 = 바퀴 없음) — 분대가 걸어가면 굴러감'),
+    ('Base_Gap', 4.2, '칸', '본진', 'Config.xlsx', '11-20 울타리 자리 = 맨 앞 카피바라 + 이 칸 (수정_01 1.0 → 2.1 · 본진_밸런스 의견 "2배 앞으로" → 4.2)'),
+    ('Base_Wheel', 1.3, '칸', '본진', 'Config.xlsx', '11-20 울타리 위 · 아래 끝 바퀴 지름 (0 = 바퀴 없음) — 의견 "울타리 양쪽을 다 감싸게 크게" 0.62 → 1.3 · 걸어가면 굴러감'),
     ('Base_Reach', 1.2, '칸', '본진', 'Config.xlsx', '11-20 울타리에서 이 칸 안에 멈춘 좀비만 때림'),
     ('Base_Regen_Delay', 3, '초', '본진', 'Config.xlsx', '11-20 이 초 동안 안 맞으면 체력이 차오름'),
     ('Base_Regen_Pct', 2, '%/초', '본진', 'Config.xlsx', '11-20 차오르는 빠르기 (최대 체력의 %)'),
@@ -236,6 +236,39 @@ def config():
     wb.save(p); print('Config', len(CONFIG), '줄')
 
 
+INTRO = {   # 11-20 의견 "새 컨텐츠가 열리면 카피바라 얼굴 + 말풍선으로 귀엽게 설명" — Unlock_Roadmap Intro_Text 칸 (없으면 안 띄움)
+    'challenge': '도전 던전이 열렸어! 60초 안에 좀비를 몽땅 잡으면 다이아를 줄게~',
+    'weapon': '총알을 뽑아 보자! 같은 등급 두 개를 겹치면 더 센 총알이 돼. 장착 카드에 끌어다 놔~',
+    'skin': '코스튬이 열렸어! 모으기만 해도 능력치가 쑥쑥 오른다구~',
+    'shop': '상점이 열렸어! 광고를 보면 무료 다이아도 받을 수 있어~',
+    'mission': '미션이 생겼어! 좀비 잡고 강화하면 다이아를 줄게!',
+    'buff': '광고 한 편이면 공격력이랑 골드가 2배! 바쁠 때 켜 둬~',
+    'eco': '절전모드! 화면을 어둡게 하고 배터리를 아끼면서 계속 싸워 줄게~',
+    'mine': '비밀던전이 열렸어! 모든 공격이 1 피해야. 반짝이는 광석을 깨서 다이아를 캐자!',
+    'supply': '보급품을 모으면 분대가 영원히 강해져! 다이아로 하나씩 모아 봐~',
+    'boss_raid': '보스 던전이 열렸어! 하루 티켓으로 센 보스를 잡고 다이아를 왕창 받자!',
+    'friend': '친구 던전이 열렸어! 보스 3마리를 잡으면 카피친구 카드를 줘. 친구들이 도와줄 거야~',
+    'synergy': '분대 시너지! SSS 등급 총알 3칸의 탄종 조합으로 특별한 힘이 생겨~',
+    'codex': '좀비 도감이랑 전술 연구소가 열렸어! 좀비를 잡을수록 연구 포인트가 쌓여~',
+    'relic': '유물이 열렸어! 균열의 파편으로 소환해서 장착하면 신기한 힘이 생겨~',
+    'rift': '차원 균열이 열렸어! 매일 바뀌는 변이를 이겨 내고 파편을 모으자!',
+}
+
+
+def unlock_intro():
+    p = os.path.join(T, 'Unlock.xlsx')
+    wb = openpyxl.load_workbook(p); ws = wb.active
+    hd = [c.value for c in ws[1]]
+    if 'Intro_Text' not in hd:
+        ws.cell(1, len(hd) + 1).value = 'Intro_Text'; ws.cell(1, len(hd) + 1).font = Font(bold=True); ws.cell(1, len(hd) + 1).fill = FILL
+        hd.append('Intro_Text')
+    ci = hd.index('Intro_Text') + 1
+    for r in range(2, ws.max_row + 1):
+        k = ws.cell(r, 1).value
+        if k in INTRO: ws.cell(r, ci).value = INTRO[k]
+    wb.save(p); print('Unlock Intro_Text', len(INTRO))
+
+
 def unlock():
     p = os.path.join(T, 'Unlock.xlsx')
     wb = openpyxl.load_workbook(p); ws = wb.active
@@ -315,4 +348,4 @@ def notes():
 
 
 if __name__ == '__main__':
-    synergy_xlsx(); codex_xlsx(); rift_xlsx(); config(); unlock(); zombie(); speech(); shop(); notes()
+    synergy_xlsx(); codex_xlsx(); rift_xlsx(); config(); unlock(); unlock_intro(); zombie(); speech(); shop(); notes()

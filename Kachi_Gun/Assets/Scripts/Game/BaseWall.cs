@@ -74,7 +74,8 @@ namespace KachiGun
             get
             {
                 var gm = GameManager.I;
-                return On && gm != null && gm.mode != GameManager.Mode.Mine && Field.I != null;
+                // 11-20 의견 "보스전 · 친구 던전 · 차원 균열엔 본진 없어야": 스테이지 · 도전만
+                return On && gm != null && (gm.mode == GameManager.Mode.Stage || gm.mode == GameManager.Mode.Challenge) && Field.I != null;
             }
         }
 
@@ -154,7 +155,7 @@ namespace KachiGun
                 {
                     var g = new GameObject("Wheel");
                     g.transform.SetParent(root, false);
-                    g.transform.localPosition = new Vector3(0.22f, wy + wd * 0.42f, 0);
+                    g.transform.localPosition = new Vector3(0f, wy + wd * 0.18f, 0);   // 11-20 의견 "바퀴는 울타리 양쪽을 다 감싸게 크게": 가운데에
                     var sr = g.AddComponent<SpriteRenderer>();
                     sr.sprite = ws;
                     wheels.Add(sr);
@@ -171,10 +172,15 @@ namespace KachiGun
             float x = FrontX - 0.15f;
             float k = 0;
             if (shakeT > 0) { shakeT -= dt; k = Mathf.Sin(Time.time * 70f) * 0.05f * Mathf.Clamp01(shakeT / 0.18f); }
-            root.position = new Vector3(x + k, 0, 0);
+            // 11-20 의견 "이동할 때 너무 멈춰 있는 느낌 → 아주 살짝 흔들": 걸어가는(땅이 흐르는) 동안 덜컹덜컹
+            var gm = GameManager.I;
+            float bob = 0f, tilt = 0f;
+            if (gm != null && gm.advancing) { float t = Time.time; bob = Mathf.Abs(Mathf.Sin(t * 9f)) * 0.045f; tilt = Mathf.Sin(t * 4.5f) * 1.2f; }
+            root.position = new Vector3(x + k, bob, 0);
+            root.localRotation = Quaternion.Euler(0, 0, tilt);
             for (int i = 0; i < segs.Count; i++)
                 segs[i].sortingOrder = Mathf.RoundToInt(-(segs[i].transform.position.y) * 100f) - 2;
-            foreach (var w in wheels) if (w) w.sortingOrder = Mathf.RoundToInt(-(w.transform.position.y - 0.3f) * 100f);
+            foreach (var w in wheels) if (w) w.sortingOrder = Mathf.RoundToInt(-(w.transform.position.y) * 100f) - 6;   // 울타리 뒤 (기둥이 바퀴 앞에)
             if (bar) bar.SetOrder(32000);
         }
 

@@ -189,9 +189,12 @@ namespace KachiGun
                 Refresh();
                 return;
             }
-            if (lv >= Tables.FriendMaxLv) { H.Toast(L.F("{0} 최대 레벨 · {1} +{2}%", L.T(r.name), StatName(r.stat), Stats.FriendBonus(r).ToString("0.#"))); return; }
-            H.Toast(L.F("다음 레벨까지 카드 {0}/{1} · {2} +{3}% → +{4}%", Stats.FriendCards(r), Tables.FriendNeed(r, lv + 1), StatName(r.stat),
-                Stats.FriendBonus(r).ToString("0.#"), Stats.FriendBonus(r, lv + 1).ToString("0.#")));
+            // 11-20 의견 "능력치 팝업은 항목별 상자로": 알림 글 대신 [보유 효과] 상자 창
+            string head = $"<size=46>{L.T(r.name)}</size>\n" + $"Lv.{lv}/{Tables.FriendMaxLv}";
+            string eff = lv >= Tables.FriendMaxLv
+                ? $"{StatName(r.stat)} +{Stats.FriendBonus(r):0.#}%  (MAX)"
+                : $"{StatName(r.stat)} +{Stats.FriendBonus(r):0.#}%  →  Lv.{lv + 1} +{Stats.FriendBonus(r, lv + 1):0.#}%\n<color=#8A6A50>" + L.F("카드 {0}/{1}", Stats.FriendCards(r), Tables.FriendNeed(r, lv + 1)) + "</color>";
+            ConfirmPopup.AskBox(head, L.T("보유 효과"), eff, null, "카피친구", "확인");
         }
 
         void Update()
