@@ -186,8 +186,9 @@ Base_On,1,0/1,본진,Config.xlsx,11-20 본진 시스템.docx: 1 = 분대 앞 덩
 Base_Hp,100,체력,본진,Config.xlsx,11-20 본진 체력 (단단한 방패 유물 + %)
 Base_Hit_Dmg,1,체력,본진,Config.xlsx,"11-20 좀비 한 대 = 이 값 x 그 좀비 체력 배율(HpMul, 최소 0.5) · 보스는 안 때림"
 Base_Hit_Gap,1,초,본진,Config.xlsx,11-20 좀비가 울타리를 때리는 간격 (조금씩 흔들림)
-Base_Gap,1,칸,본진,Config.xlsx,11-20 울타리 자리 = 맨 앞 카피바라 + 이 칸
+Base_Gap,2.1,칸,본진,Config.xlsx,"11-20 울타리 자리 = 맨 앞 카피바라 + 이 칸 (수정_01 ""카피바라 1마리가 들어갈 만큼"" 1.0 → 2.1)"
 Base_Reach,1.2,칸,본진,Config.xlsx,11-20 울타리에서 이 칸 안에 멈춘 좀비만 때림
 Base_Regen_Delay,3,초,본진,Config.xlsx,11-20 이 초 동안 안 맞으면 체력이 차오름
 Base_Regen_Pct,2,%/초,본진,Config.xlsx,11-20 차오르는 빠르기 (최대 체력의 %)
 Base_Seg_Step,0.62,칸,본진,Config.xlsx,11-20 울타리 그림을 세로로 쌓는 간격
+Base_Wheel,0.62,칸,본진,Config.xlsx,11-20 수정_01 울타리 양쪽(위 · 아래) 바퀴 지름 (0 = 바퀴 없음) — 분대가 걸어가면 굴러감

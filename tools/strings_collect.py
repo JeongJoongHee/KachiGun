@@ -26,7 +26,7 @@ TABLE_COLS = [
     ('Unlock_Roadmap', ['Lock_Toast_Message', 'Unlock_Banner_Message']), ('Mine_Ore_Spec', ['Name_KR']),
     ('Speech_Lines', ['Text']),
     ('Friend_List', ['Name']),
-    ('Bullet_Synergy', ['Name', 'Desc']), ('Research_Tree', ['Name', 'Desc', 'Branch']), ('Relic_Master', ['Name', 'Desc']), ('Rift_Affix', ['Name', 'Desc', 'Good_For']),
+    ('Bullet_Synergy', ['Name', 'Desc']), ('Research_Tree', ['Name', 'Desc', 'Branch', 'Short']), ('Relic_Master', ['Name', 'Desc']), ('Rift_Affix', ['Name', 'Desc', 'Good_For']),
     ('Patch_Notes', ['Text']),   # 11-20 업데이트 내용   # 11-20 2차 업데이트   # 11-18 카피친구 이름   # 11-14 말풍선 대사 (speech_add_1111.py 가 넣은 줄이 '안 씀'으로 밀리지 않게)
 ]
 # 코드에 있어도 번역하지 않는 것 (출시 전에 지울 테스트 버튼 등)
@@ -378,6 +378,25 @@ EN.update({
     'SS 등급 이상 단발 · 산탄 · 속사 · 관통 · 레이저 총알 공격력 상향': 'SS+ single · shotgun · rapid · piercing · laser bullets deal more damage',
     '상점: 연구 슬롯 · SSS 등급 랜덤 총알 · 무료 균열의 파편': 'Shop: research slots · random SSS bullet · free rift shards',
     '보스 체력은 화면 아래 막대로 · 업데이트 내용은 설정에서 다시 볼 수 있어요': 'Boss HP bar moved to the bottom · Update notes are in Settings',
+})
+
+# 11-20 수정_01 (소탕 · 유물 35-1 · 연구소 · 정보 상자)
+EN.update({
+    '소탕은 모든 광고 제거 패키지가 있으면 쓸 수 있어요': 'Sweep is available with the Remove All Ads pack',
+    '지금은 할 수 없습니다': "You can't do that right now", '한 번 깬 뒤에 소탕할 수 있습니다': 'Clear it once to unlock Sweep',
+    '소탕 완료!': 'Sweep complete!', '소탕': 'Sweep', '광고 제거 패키지': 'No-Ads Pack',
+    '시너지는 {0} 등급 총알부터 적용 가능합니다 (장착 3칸 모두)': 'Synergy works with {0}+ bullets only (all 3 equipped)',
+    '지금 효과': 'Current effect', '다음 레벨': 'Next level', '보유 효과 (장착 안 해도)': 'Owned bonus (even unequipped)', '장착 중': 'Equipped',
+    '얻으면': 'When obtained', '얻는 법': 'How to get', '균열의 파편으로 소환': 'Summon with rift shards', '레벨마다 공격력 +{0}%': 'ATK +{0}% per level',
+    '지금': 'Now', '연구소': 'Lab', '연구 효과 (장착한 연구)': 'Research effects (equipped)', '장착한 연구가 없습니다 — 아래 [장착]': 'No research equipped — tap [Equip] below',
+    '아직 연구 안 함': 'Not researched yet', 'Lv.1 효과': 'Lv.1 effect', '비용 RP {0} · 가진 RP {1}': 'Cost {0} RP · You have {1} RP',
+    '없음 — SSS 등급 총알 3칸부터 적용 (눌러서 목록)': 'None — needs 3 SSS+ bullets (tap for list)',
+    '광고 1편 · 균열의 파편 40개 · 하루 3번 (유물이 열리면)': '1 ad · 40 rift shards · 3 per day (once relics unlock)',
+    'Stage 35-1 에서 열립니다': 'Unlocks at Stage 35-1', '유물이 열렸습니다! (총알 [유물] 탭)': 'Relics unlocked! (Ammo > Relics tab)',
+    '치명타 확률 +{0}%': 'Crit chance +{0}%', '치명 피해 +{0}% · 치명타 +{1}%': 'Crit dmg +{0}% · Crit +{1}%', '보스 처형 +{0}%': 'Boss execute +{0}%',
+    '연쇄 번개 {0}%': 'Chain lightning {0}%', '빙결 {0}%': 'Freeze {0}%', '연쇄 폭발 {0}%': 'Chain blast {0}%',
+    '돈가방 +{0}% · 골드 +{1}%': 'Money bags +{0}% · Gold +{1}%', '방치 +{0}시간 · +{1}%p': 'Idle +{0}h · +{1}%p',
+    '도감': 'Codex',
 })
 
 

@@ -31,6 +31,23 @@ th,td{border:1px solid var(--line);padding:5px 8px;text-align:center} th{backgro
 <div class="mut">근거: <code>업데이트/2차 업데이트/본진 시스템.docx</code> · <code>밸런스_검증.html</code> 체크 12개 · 의견 12개 · <code>밸런스_적용_수치표.html</code>(체크 0개 — 숫자 참고용) · 2차 업데이트 + 2차 수정 위에 반영 · 세이브 판 5 그대로 (세이브 칸 추가 없음)</div>
 <div id="bar"><span id="stat" class="mut"></span></div>
 
+<h2>수정_01 반영 (11-20 밤 · <code>업데이트/2차 업데이트/수정_01.docx</code>)</h2>
+<div class="box ok">
+<div class="tw"><table>
+<tr><th>요청</th><th>반영</th></tr>
+<tr><td class="l">울타리가 너무 가까움</td><td class="l">맨 앞 카피바라와 <b>2.1칸</b> (한 마리 들어갈 만큼) · Config <code>Base_Gap</code></td></tr>
+<tr><td class="l">울타리가 그냥 이동해 어색</td><td class="l">울타리 위 · 아래 끝에 <b>바퀴</b> — 분대가 걸어가면 땅이 흐른 만큼 굴러감 · 다음 맵으로 달려갈 때도 같이 굴러감 · <code>Base_Wheel</code> 0 = 바퀴 없음</td></tr>
+<tr><td class="l">시너지 SSS 등급부터 문구</td><td class="l">[시너지] 탭 아래 붉은 상자 "시너지는 SSS 등급 총알부터 적용 가능합니다" · 총알 창 띠 "SSS 등급 총알 3칸부터 적용"</td></tr>
+<tr><td class="l">시너지 켜지면 테두리 강조</td><td class="l">총알 창 시너지 띠 · [시너지] 탭의 켜진 줄에 금색 테두리</td></tr>
+<tr><td class="l">비밀던전 · 보스 · 친구 던전 소탕</td><td class="l">입장 창에 <b>[소탕]</b> (한 번 깬 뒤부터). 입장 티켓을 쓰고 바로 보상 — 비밀던전 = 지금 단계 광석 전부 · 보스 = 마지막에 깬 Lv 보상 (둘 다 광고 x2 = 광고 제거면 바로 받던 몫) · 친구 던전 = 가장 높이 깬 Lv 카드</td></tr>
+<tr><td class="l">모든 광고 제거 패키지면 소탕</td><td class="l">없으면 [소탕] 버튼에 "광고 제거 패키지" · 누르면 안내 + 상점 그 상품으로</td></tr>
+<tr><td class="l">유물은 스테이지 35 부터</td><td class="l">유물 탭 · 소환 · 광고 파편 = <b>35-1</b> (차원 균열은 45-1 그대로 — 그 사이 파편은 광고 파편 하루 3번) · 해금 알림 "유물이 열렸습니다!"</td></tr>
+<tr><td class="l">연구소 글씨 · 설명은 아이콘 · 위에 모든 정보 · 탭 이름</td><td class="l">줄 글씨 크게 (이름 36 · 효과 28) · 줄에는 짧은 효과만, 아이콘(?) 누르면 정보 창 · 위에 <b>장착한 연구 효과 합계</b> 상자 · 탭 [도감 | 연구소]</td></tr>
+<tr><td class="l">유물 정보 네모 박스 · 능력치 팝업 항목별 정리</td><td class="l">유물 정보 · 연구 정보 = [지금 효과] [다음 레벨] [보유 효과] 상자 · 연구소 위 합계 상자 (공통 모양 U2.InfoBox)</td></tr>
+</table></div>
+<b>해석</b> — 소탕도 입장 티켓을 씁니다(친구 던전은 무료 입장 → 광고 입장 순). "대다수의 능력치 팝업"은 이번 2차 창(유물 · 연구)부터 상자로 바꿨습니다 — 총알 정보 · 코스튬 · 카피친구 창도 같은 모양으로 바꿀지 알려 주세요.<br>
+시험: Unity 배치 <b>416줄 errors=0</b> (수정_01 새 줄 16)
+</div>
 <h2>먼저 — 이렇게 해석했습니다</h2>
 <div class="box warn">
 <b>1. 수치표와 검증 의견이 다르면 의견을 따름</b> — 수치표는 체크가 0개이고, 몇 곳이 의견과 반대였습니다.
@@ -145,6 +162,8 @@ th,td{border:1px solid var(--line);padding:5px 8px;text-align:center} th{backgro
 <div class="meta">추천 = <b>A 그대로</b>입니다. 총알 0.6배와 강화 추천안은 직접 정하신 값이고, 탄종이 공평해진 것과 슬롯 체감이 생긴 것이 이 값에서 나옵니다. 기간을 더 지키고 싶으시면 의견 칸에 B · C · D 중 하나를 적어 주세요. 한 줄로 바꿉니다.</div></span></label></li>
 <li data-id="r-base"><label><input type="checkbox"><span><span class="t">확인: 본진 숫자 (체력 100 · 1초에 1대 · 3초 뒤 초당 2% 회복)</span>
 <div class="meta">직접 해 보시고 너무 빨리 무너지거나 너무 안 무너지면 의견에 적어 주세요. 예: "체력 150", "보스 웨이브 졸개도 때리게".</div></span></label></li>
+<li data-id="r-sweep-ui"><label><input type="checkbox"><span><span class="t">질문: 다른 능력치 창(총알 정보 · 코스튬 · 카피친구)도 상자 모양으로 바꿀까요?</span>
+<div class="meta">이번엔 유물 · 연구 정보 창만 바꿨습니다. 추천 = 바꾸기 (한 모양으로 통일).</div></span></label></li>
 <li data-id="r-iap"><label><input type="checkbox"><span><span class="t">Play Console: <code>sss_random_bullet</code> 가격 2,900원</span>
 <div class="meta">아직 상품을 안 만드셨으면 처음부터 2,900원으로 만들면 됩니다. 이미 만드셨으면 수익 창출 › 제품 › 인앱 상품 › sss_random_bullet › 가격 수정 › 2,900원 › 저장 순서입니다. 연구 슬롯 4개(research_slot_2~5)는 그대로입니다.</div></span></label></li>
 </ul>
@@ -154,7 +173,7 @@ th,td{border:1px solid var(--line);padding:5px 8px;text-align:center} th{backgro
 <div class="shots" id="shots"></div>
 <script>
 (function(){
-  var SHOTS=[["본진_밸런스_적용_그림/23a_base_wall.jpg", "본진 — 분대 앞 덩굴 울타리 · 좀비가 멈춰 때림 · 위 체력 막대"], ["본진_밸런스_적용_그림/23b_base_broken.jpg", "본진이 무너짐 → 6-5 로 물러나 반복 사냥 · [다음 스테이지 도전]"], ["본진_밸런스_적용_그림/22p_phantom.jpg", "무한의 카피바라 — 반투명 환영 카피 (가운데 카피바라 왼쪽 위)"], ["본진_밸런스_적용_그림/22b_synergy_list.jpg", "[시너지] 탭 — 새 효과 10종"], ["본진_밸런스_적용_그림/22l_relic.jpg", "[유물] 탭 — 새 12종 (방패 · 환영 카피 그림)"], ["본진_밸런스_적용_그림/22m_relic_info.jpg", "유물 정보 — 지금 → 다음 레벨"], ["본진_밸런스_적용_그림/23c_settings_notes.jpg", "설정 — [업데이트 내용] · 톱니 빨간 점"], ["본진_밸런스_적용_그림/23d_notes.jpg", "업데이트 내용 창 (1.0.19)"]];
+  var SHOTS=[["본진_밸런스_적용_그림/23a_base_wall.jpg", "수정_01 울타리 — 카피바라 한 마리 들어갈 만큼 떨어짐 · 위 · 아래 바퀴"], ["본진_밸런스_적용_그림/22b_synergy_list.jpg", "수정_01 [시너지] — 켜진 줄 금색 테두리 · 아래 \"SSS 등급 총알부터 적용\" 상자"], ["본진_밸런스_적용_그림/22f_research.jpg", "수정_01 연구소 — 탭 [도감 | 연구소] · 위 효과 합계 · 큰 글씨 · 아이콘 ? = 설명"], ["본진_밸런스_적용_그림/22f2_research_info.jpg", "수정_01 연구 아이콘을 누르면 — 지금 효과 · 다음 레벨 상자"], ["본진_밸런스_적용_그림/22m_relic_info.jpg", "수정_01 유물 정보 — 지금 효과 · 다음 레벨 · 보유 효과 상자"], ["본진_밸런스_적용_그림/24a_sweep_boss.jpg", "수정_01 보스 [시작] [소탕 Lv.3 · 다이아]"], ["본진_밸런스_적용_그림/24b_sweep_friend.jpg", "수정_01 친구 던전 [입장] [소탕 Lv.5]"], ["본진_밸런스_적용_그림/23b_base_broken.jpg", "본진이 무너짐 → 6-5 로 물러나 반복 사냥 · [다음 스테이지 도전]"], ["본진_밸런스_적용_그림/22p_phantom.jpg", "무한의 카피바라 — 반투명 환영 카피 (가운데 카피바라 왼쪽 위)"], ["본진_밸런스_적용_그림/22l_relic.jpg", "[유물] 탭 — 새 12종 (방패 · 환영 카피 그림)"], ["본진_밸런스_적용_그림/23c_settings_notes.jpg", "설정 — [업데이트 내용] · 톱니 빨간 점"], ["본진_밸런스_적용_그림/23d_notes.jpg", "업데이트 내용 창 (1.0.19)"]];
   var g=document.getElementById('shots');
   SHOTS.forEach(function(s){ var f=document.createElement('figure'); f.innerHTML='<a href="'+s[0]+'" target="_blank"><img src="'+s[0]+'" loading="lazy"></a><figcaption>'+s[1]+'</figcaption>'; g.appendChild(f); });
   // 저장 형식: {"c":{항목id:true}, "n":{항목id:"의견"}} — python tools/todo_checks.py 본진_밸런스_적용.html 로 읽음

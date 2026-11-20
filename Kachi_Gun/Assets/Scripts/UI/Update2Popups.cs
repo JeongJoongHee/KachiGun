@@ -19,7 +19,7 @@ namespace KachiGun
         {
             new Tab { name = "총알", unlock = "weapon", open = () => HUD.I.Open<WeaponPopup>() },
             new Tab { name = "시너지", unlock = "synergy", open = () => HUD.I.Open<SynergyListPopup>() },   // 11-20 2차 수정: 총알 조합 정보 탭
-            new Tab { name = "유물", unlock = "rift", open = () => HUD.I.Open<RelicPopup>(), dot = () => GameManager.I.AnyRelicReady },
+            new Tab { name = "유물", unlock = "relic", open = () => HUD.I.Open<RelicPopup>(), dot = () => GameManager.I.AnyRelicReady },
         };
         public static Tab[] Dungeon => new[]
         {
@@ -112,6 +112,25 @@ namespace KachiGun
             return L.F(r.desc, Tables.RelicVal(r, l).ToString("0.#"), Tables.RelicVal2(r, l).ToString("0.#"), Tables.RelicVal3(r, l).ToString("0.#"));
         }
         public static string ResDesc(ResearchRow r, int lv) => L.F(r.desc, Tables.ResearchVal(r, lv).ToString("0.#"), Tables.ResearchVal2(r, lv).ToString("0.#"));
+        /// <summary>연구 짧은 글 (Research_Tree Short · 위 합계 상자 · 줄 둘째 줄)</summary>
+        public static string ResShort(ResearchRow r, int lv) => L.F(string.IsNullOrEmpty(r.shortDesc) ? r.desc : r.shortDesc, Tables.ResearchVal(r, lv).ToString("0.#"), Tables.ResearchVal2(r, lv).ToString("0.#"));
+
+        /// <summary>11-20 수정_01 "능력치가 보이는 팝업은 항목별로 깔끔하게 · 네모 박스 안에": 옅은 바탕 + 테두리 + 왼쪽 위 작은 제목 + 본문</summary>
+        public static Text InfoBox(RectTransform parent, string head, float y, float w, float h, string name, Color? tint = null)
+        {
+            var b = UIKit.Box(parent, tint ?? new Color(1f, 0.97f, 0.9f), name);
+            b.rectTransform.Place(0.5f, 1, new Vector2(0, y), new Vector2(w, h), new Vector2(0.5f, 1));
+            var ln = UIKit.KitImg(b.transform, "outline", new Vector2(w, h), "Line"); ln.rectTransform.Fill(); ln.color = new Color(0.78f, 0.6f, 0.4f); ln.raycastTarget = false;
+            var ht = UIKit.Label(b.transform, head, 24, new Color(0.62f, 0.4f, 0.2f), TextAnchor.UpperLeft, 0);
+            ht.name = "Head";
+            ht.rectTransform.Place(0, 1, new Vector2(18, -8), new Vector2(w - 36, 30), new Vector2(0, 1));
+            var t = UIKit.Label(b.transform, "", 30, UIKit.Ink, TextAnchor.MiddleLeft, 0);
+            t.name = "Body";
+            t.horizontalOverflow = HorizontalWrapMode.Wrap; t.resizeTextForBestFit = true; t.resizeTextMinSize = 16; t.resizeTextMaxSize = 30;
+            t.rectTransform.Fill(18, 8, 18, 38);
+            return t;
+        }
+        public static void SetHead(Text body, string head) { var h = body.transform.parent.Find("Head")?.GetComponent<Text>(); if (h) h.text = head; }
     }
 
     // =====================================================================
@@ -127,23 +146,34 @@ namespace KachiGun
         PopupTabs tabs;
         Text head;
         readonly List<(SynergyRow r, Image bg)> rows = new();
+        readonly List<GameObject> glows = new();
 
         protected override void Build()
         {
             tabs = PopupTabs.Build(panel, PopupTabs.Weapon, 1, this);
             head = UIKit.Fit(UIKit.Label(content, "", 32, UIKit.Ink, TextAnchor.MiddleCenter, 0), 18);
             head.rectTransform.Place(0.5f, 1, new Vector2(0, -6), new Vector2(900, 120), new Vector2(0.5f, 1));
+            // 11-20 수정_01 "시너지 SSS 등급 총알부터 적용 가능합니다 문구" — 맨 아래 붉은 상자
+            var nb = UIKit.Box(content, new Color(1f, 0.9f, 0.82f), "SssNote");
+            nb.rectTransform.Place(0.5f, 0, new Vector2(0, 14), new Vector2(900, 64), new Vector2(0.5f, 0));
+            var nl = UIKit.KitImg(nb.transform, "outline", new Vector2(900, 64), "Line"); nl.rectTransform.Fill(); nl.color = new Color(0.85f, 0.4f, 0.3f); nl.raycastTarget = false;
+            var nt = UIKit.Fit(UIKit.Label(nb.transform, L.F("시너지는 {0} 등급 총알부터 적용 가능합니다 (장착 3칸 모두)", Tables.GradeName(Tactics.MinGrade)), 30, new Color(0.7f, 0.22f, 0.15f), TextAnchor.MiddleCenter, 0), 18);
+            nt.rectTransform.Fill(12, 4, 12, 4);
             var list = new List<SynergyRow>(Tables.Synergies);
             list.Sort((a, b) => b.priority.CompareTo(a.priority));
             for (int i = 0; i < list.Count; i++)
             {
                 var r = list[i];
                 var bg = UIKit.Row(content, "Syn_" + r.id);
-                bg.rectTransform.Place(0.5f, 1, new Vector2(0, -136 - i * 132), new Vector2(900, 124), new Vector2(0.5f, 1));
+                bg.rectTransform.Place(0.5f, 1, new Vector2(0, -132 - i * 127), new Vector2(900, 119), new Vector2(0.5f, 1));
                 var nm = UIKit.Fit(UIKit.Label(bg.transform, $"{L.T(r.name)}  <size=26><color=#f5e2b8>{Cond(r)}</color></size>", 34, Color.white, TextAnchor.MiddleLeft, 3), 18);
                 nm.rectTransform.Place(0, 0.5f, new Vector2(28, 22), new Vector2(810, 48), new Vector2(0, 0.5f));
                 var ds = UIKit.Fit(UIKit.Label(bg.transform, Tactics.SynText(r, false), 26, UIKit.Cream, TextAnchor.MiddleLeft, 2), 16);
                 ds.rectTransform.Place(0, 0.5f, new Vector2(28, -26), new Vector2(810, 40), new Vector2(0, 0.5f));
+                var gl = UIKit.KitImg(bg.transform, "outline", new Vector2(900, 119), "ActiveGlow");   // 11-20 수정_01 켜진 시너지 = 금색 테두리
+                gl.rectTransform.Fill(-6, -6, -6, -6); gl.color = new Color(1f, 0.78f, 0.2f); gl.raycastTarget = false;
+                gl.gameObject.SetActive(false);
+                glows.Add(gl.gameObject);
                 rows.Add((r, bg));
             }
         }
@@ -170,7 +200,12 @@ namespace KachiGun
                       : (act != null ? L.F("지금: {0}", $"<color=#B07A10>{L.T(act.name)}</color>")
                          : near != null ? L.F("지금: {0} — 세 칸 모두 {1} 등급 이상이면 켜짐", $"<color=#9a8a7a>{L.T(near.name)}</color>", Tables.GradeName(Tactics.MinGrade)) : L.T("지금: 없음")) + "\n<size=26>" +
                         L.F("장착 3칸 탄종 조합 · {0} 등급 이상 3칸 · 여러 개가 맞으면 위쪽 하나만", Tables.GradeName(Tactics.MinGrade)) + "</size>";
-            foreach (var (r, bg) in rows) bg.color = act != null && act.id == r.id ? new Color(1f, 0.9f, 0.55f) : Color.white;
+            for (int i = 0; i < rows.Count; i++)
+            {
+                bool on = act != null && act.id == rows[i].r.id;
+                rows[i].bg.color = on ? new Color(1f, 0.9f, 0.55f) : Color.white;
+                glows[i].SetActive(on);
+            }
         }
     }
 
@@ -340,25 +375,28 @@ namespace KachiGun
         }
     }
 
-    /// <summary>유물 정보: 효과(지금 → 다음 레벨) · [장착/해제] · [레벨 업]</summary>
+    /// <summary>유물 정보 (11-20 수정_01 "능력치는 네모 박스 안에 깔끔하게"): 등급 · 레벨 / [지금 효과] / [다음 레벨 · 조각] / [보유 효과] 상자 · [장착/해제] · [레벨 업]</summary>
     public class RelicInfoPopup : Popup
     {
-        protected override Vector2 Size => new(880, 860);
+        protected override Vector2 Size => new(880, 1010);
         protected override string Title => "유물";
         protected override bool PillTitle => true;
-        Image icon, frame, tile; Text body; Button equip, up;
+        Image icon, frame, tile; Text gradeText, nowBox, nextBox, ownBox; Button equip, up;
         public int k;
+        public string BodyText => (gradeText ? gradeText.text : "") + "\n" + (nowBox ? nowBox.text : "") + "\n" + (nextBox ? nextBox.text : "") + "\n" + (ownBox ? ownBox.text : "");
 
         protected override void Build()
         {
-            var fr = U2.GradeTile(content, "Rare", 190, "Frame");
-            fr.rectTransform.Place(0.5f, 1, new Vector2(0, -10), new Vector2(190, 190), new Vector2(0.5f, 1));
+            var fr = U2.GradeTile(content, "Rare", 170, "Frame");
+            fr.rectTransform.Place(0.5f, 1, new Vector2(0, -6), new Vector2(170, 170), new Vector2(0.5f, 1));
             tile = fr; frame = fr.transform.Find("Grade").GetComponent<Image>();
-            icon = UIKit.Img(fr.transform, null, new Vector2(150, 150), "Icon");
-            icon.rectTransform.Place(0.5f, 0.5f, Vector2.zero, new Vector2(150, 150), new Vector2(0.5f, 0.5f));
-            body = UIKit.Label(content, "", 32, UIKit.Ink, TextAnchor.UpperCenter, 0);
-            body.rectTransform.Fill(10, 140, 10, 205);
-            body.horizontalOverflow = HorizontalWrapMode.Wrap;
+            icon = UIKit.Img(fr.transform, null, new Vector2(136, 136), "Icon");
+            icon.rectTransform.Place(0.5f, 0.5f, Vector2.zero, new Vector2(136, 136), new Vector2(0.5f, 0.5f));
+            gradeText = UIKit.Fit(UIKit.Label(content, "", 34, UIKit.Ink, TextAnchor.MiddleCenter, 0), 18);
+            gradeText.rectTransform.Place(0.5f, 1, new Vector2(0, -200), new Vector2(760, 46), new Vector2(0.5f, 0.5f));
+            nowBox = U2.InfoBox(content, L.T("지금 효과"), -236, 760, 140, "NowBox", new Color(1f, 0.95f, 0.78f));
+            nextBox = U2.InfoBox(content, L.T("다음 레벨"), -390, 760, 170, "NextBox");
+            ownBox = U2.InfoBox(content, L.T("보유 효과 (장착 안 해도)"), -574, 760, 110, "OwnBoxInfo");
             equip = UIKit.ColorBtn(content, new Color(0.45f, 0.7f, 0.3f), new Vector2(330, 116), "", 40, OnEquip);
             ((RectTransform)equip.transform).Place(0.5f, 0, new Vector2(-185, 10), new Vector2(330, 116), new Vector2(0.5f, 0));
             up = UIKit.ColorBtn(content, new Color(0.3f, 0.55f, 0.95f), new Vector2(330, 116), "", 40, OnUp);
@@ -378,11 +416,18 @@ namespace KachiGun
             icon.sprite = U2.RelicIcon(r); icon.preserveAspect = true;
             icon.color = lv > 0 ? Color.white : new Color(0.2f, 0.18f, 0.16f, 0.75f);
             U2.SetGrade(tile, r.grade);
-            string g = $"<color=#{ColorUtility.ToHtmlStringRGB(gc * 0.8f)}>{U2.GradeName(r.grade)}</color>";
-            string now = lv > 0 ? $"Lv.{lv}: {U2.RelicDesc(r, lv)}" : L.T("아직 없음") + $" — Lv.1: {U2.RelicDesc(r, 1)}";
-            string next = lv > 0 && lv < max ? $"\n<color=#8A6A50>Lv.{lv + 1}: {U2.RelicDesc(r, lv + 1)}</color>\n" + L.F("조각 {0}/{1}", S.relicPieces[k], Tables.RelicNeed(lv + 1)) : lv >= max ? "\nMAX" : "";
-            body.text = $"{g}\n{now}{next}\n<size=26><color=#8A6A50>{L.F("보유 효과: 레벨마다 공격력 +{0}%", Tables.C("Relic_Own_Atk", 2).ToString("0.#"))}</color></size>";
             bool eq = GM.RelicEquipped(k);
+            gradeText.text = $"<color=#{ColorUtility.ToHtmlStringRGB(gc * 0.8f)}>{U2.GradeName(r.grade)}</color> · " + (lv > 0 ? $"Lv.{lv}/{max}" + (eq ? " · " + L.T("장착 중") : "") : L.T("아직 없음"));
+            U2.SetHead(nowBox, lv > 0 ? L.T("지금 효과") + $" (Lv.{lv})" : L.T("얻으면") + " (Lv.1)");
+            nowBox.text = U2.RelicDesc(r, Mathf.Max(1, lv));
+            if (lv <= 0) { U2.SetHead(nextBox, L.T("얻는 법")); nextBox.text = L.T("균열의 파편으로 소환"); }
+            else if (lv >= max) { U2.SetHead(nextBox, L.T("다음 레벨")); nextBox.text = "MAX"; }
+            else
+            {
+                U2.SetHead(nextBox, L.T("다음 레벨") + $" (Lv.{lv + 1})");
+                nextBox.text = U2.RelicDesc(r, lv + 1) + "\n<color=#8A6A50>" + L.F("조각 {0}/{1}", S.relicPieces[k], Tables.RelicNeed(lv + 1)) + "</color>";
+            }
+            ownBox.text = L.F("레벨마다 공격력 +{0}%", Tables.C("Relic_Own_Atk", 2).ToString("0.#")) + $"  ·  {L.T("지금")} <color=#B04A10>+{Tactics.RelicOwnAtk:0.#}%</color>";
             UIKit.LabelOf(equip).text = L.T(eq ? "해제" : "장착");
             UIKit.SetOn(equip, lv > 0);
             UIKit.LabelOf(up).text = lv >= max ? "MAX" : L.T("레벨 업");
@@ -476,7 +521,8 @@ namespace KachiGun
             {
                 bool sel = (k == 1) == research;
                 int kk = k;
-                var b = UIKit.ColorBtn(content, sel ? new Color(0.45f, 0.7f, 0.3f) : new Color(0.42f, 0.4f, 0.38f), new Vector2(250, 84), L.T(k == 0 ? "좀비 도감" : "전술 연구소"), 32, () =>
+                // 11-20 수정_01 "탭은 도감 · 연구소로": 고른 탭 = 갈색 · 크게, 다른 탭 = 회색
+                var b = UIKit.ColorBtn(content, sel ? new Color(0.55f, 0.36f, 0.22f) : new Color(0.7f, 0.66f, 0.6f), new Vector2(250, 84), L.T(k == 0 ? "도감" : "연구소"), sel ? 38 : 32, () =>
                 {
                     if ((kk == 1) == research) return;
                     showResearch = kk == 1;
@@ -601,7 +647,8 @@ namespace KachiGun
         protected override Vector2 Size => new(1010, 1660);
         protected override string Title => CollectionTabs.Title;
         CollectionTabs tabs;
-        Text info;
+        Text info, sumText;
+        public string SummaryShown => sumText ? sumText.text : "";
         Button resetBtn;
         class Row { public ResearchRow r; public Image bg; public Text name, desc; public Button up, eq; }
         readonly List<Row> rows = new();
@@ -624,9 +671,11 @@ namespace KachiGun
                 var b = bg.gameObject.AddComponent<Button>(); b.transition = Selectable.Transition.None; b.onClick.AddListener(() => TapSlot(k));
                 eqViews.Add((bg, ic, lb, lk.gameObject));
             }
-            float top = sy - 168;
+            // 11-20 수정_01 "상단에 연구소로 얻은 모든 정보": 장착한 연구 효과 합계 상자
+            sumText = U2.InfoBox(content, L.T("연구 효과 (장착한 연구)"), sy - 160, 910, 124, "ResSum", new Color(0.92f, 1f, 0.88f));
+            float top = sy - 296;
             SkinPopup.MakeScroll(content, new Vector2(0, top), new Vector2(910, 1510 + top), out var inner);
-            const float rh = 150, gap = 10;
+            const float rh = 128, gap = 10;
             inner.sizeDelta = new Vector2(0, Tables.Research.Count * (rh + gap) + 10);
             for (int i = 0; i < Tables.Research.Count; i++)
             {
@@ -634,13 +683,18 @@ namespace KachiGun
                 var w = new Row { r = r };
                 w.bg = UIKit.Row(inner, "Res_" + r.id);
                 w.bg.rectTransform.Place(0.5f, 1, new Vector2(0, -8 - i * (rh + gap)), new Vector2(890, rh), new Vector2(0.5f, 1));
-                var ic = UIKit.Img(w.bg.transform, U2.Icon("Research", r.icon), new Vector2(110, 110), "Icon");
-                ic.rectTransform.Place(0, 0.5f, new Vector2(18, 2), new Vector2(110, 110), new Vector2(0, 0.5f));
-                ic.raycastTarget = false;
-                w.name = UIKit.Fit(UIKit.Label(w.bg.transform, "", 32, Color.white, TextAnchor.MiddleLeft, 3), 18);
-                w.name.rectTransform.Place(0, 0.5f, new Vector2(142, 34), new Vector2(410, 46), new Vector2(0, 0.5f));
-                w.desc = UIKit.Fit(UIKit.Label(w.bg.transform, "", 23, UIKit.Cream, TextAnchor.MiddleLeft, 2), 14);
-                w.desc.rectTransform.Place(0, 0.5f, new Vector2(142, -22), new Vector2(410, 72), new Vector2(0, 0.5f));
+                // 아이콘을 누르면 자세한 설명 (11-20 수정_01)
+                var ib = UIKit.Img(w.bg.transform, U2.Icon("Research", r.icon), new Vector2(100, 100), "Icon");
+                ib.rectTransform.Place(0, 0.5f, new Vector2(16, 2), new Vector2(100, 100), new Vector2(0, 0.5f));
+                var ibb = ib.gameObject.AddComponent<Button>(); ibb.transition = Selectable.Transition.None;
+                string rid = r.id; ibb.onClick.AddListener(() => ResearchInfoPopup.Show(rid));
+                ib.name = "ResInfo_" + r.id;
+                var q = UIKit.Label(ib.transform, "?", 26, Color.white, TextAnchor.MiddleCenter, 3);
+                q.rectTransform.Place(1, 0, new Vector2(-4, 6), new Vector2(34, 34), new Vector2(0.5f, 0.5f)); q.raycastTarget = false;
+                w.name = UIKit.Fit(UIKit.Label(w.bg.transform, "", 36, Color.white, TextAnchor.MiddleLeft, 3), 20);
+                w.name.rectTransform.Place(0, 0.5f, new Vector2(130, 26), new Vector2(420, 50), new Vector2(0, 0.5f));
+                w.desc = UIKit.Fit(UIKit.Label(w.bg.transform, "", 28, new Color(1f, 0.95f, 0.8f), TextAnchor.MiddleLeft, 3), 16);
+                w.desc.rectTransform.Place(0, 0.5f, new Vector2(130, -26), new Vector2(420, 44), new Vector2(0, 0.5f));
                 string id = r.id;
                 w.up = UIKit.ColorBtn(w.bg.transform, new Color(0.45f, 0.7f, 0.3f), new Vector2(170, 100), "", 30, () => { Msg(GM.ResearchUp(id)); Refresh(); });
                 w.up.name = "ResUp_" + r.id;
@@ -683,6 +737,9 @@ namespace KachiGun
         {
             tabs?.Refresh();
             info.text = L.F("연구 포인트 {0} · 장착 {1}/{2} · 도감 단계를 받으면 모입니다", $"<color=#9fe8ff><size=42>{S.researchRp}</size></color>", CountEq(), Tactics.ResearchSlotsOpen);
+            var parts = new List<string>();
+            foreach (var r in Tables.Research) { int lv = Tactics.ResLv(r.id); if (lv > 0 && GM.ResearchEquipped(r.id)) parts.Add(U2.ResShort(r, lv)); }
+            sumText.text = parts.Count == 0 ? $"<color=#8A6A50>{L.T("장착한 연구가 없습니다 — 아래 [장착]")}</color>" : string.Join("  ·  ", parts);
             int open = Tactics.ResearchSlotsOpen;
             for (int i = 0; i < eqViews.Count; i++)
             {
@@ -702,8 +759,8 @@ namespace KachiGun
             {
                 var r = w.r;
                 int lv = Tactics.ResLv(r.id);
-                w.name.text = $"<size=24><color=#f5e2b8>[{L.T(r.branch)}]</color></size> {L.T(r.name)} <color=#ffd34d>Lv.{lv}/{r.maxLv}</color>";
-                w.desc.text = lv <= 0 ? U2.ResDesc(r, 1) + " (Lv.1)" : lv >= r.maxLv ? U2.ResDesc(r, lv) : U2.ResDesc(r, lv) + $"\n<color=#cfe8a0>→ {U2.ResDesc(r, lv + 1)}</color>";
+                w.name.text = $"{L.T(r.name)} <color=#ffd34d>Lv.{lv}/{r.maxLv}</color>";
+                w.desc.text = lv <= 0 ? $"<color=#e8d8c0>{U2.ResShort(r, 1)} (Lv.1)</color>" : U2.ResShort(r, lv);
                 bool can = GM.ResearchCan(r), on = GM.ResearchEquipped(r.id);
                 UIKit.LabelOf(w.eq).text = L.T(on ? "해제" : "장착");
                 UIKit.SetOn(w.eq, lv > 0);
@@ -711,8 +768,59 @@ namespace KachiGun
                 UIKit.LabelOf(w.up).text = lv >= r.maxLv ? "MAX" : L.T("연구") + $"\n<size=24>RP {Tables.ResearchCost(r, lv + 1)}</size>";
                 UIKit.SetOn(w.up, can);
                 w.bg.color = on ? new Color(0.85f, 1f, 0.8f) : can ? new Color(1f, 0.92f, 0.62f) : Color.white;
-                if (lv > 0 && !on) w.desc.text = $"<color=#e8c8a0>({L.T("장착해야 효과")})</color> " + w.desc.text;
+                if (lv > 0 && !on) w.desc.text = $"<color=#ffc0a0>{L.T("장착해야 효과")}</color> · " + w.desc.text;
             }
+        }
+    }
+
+    /// <summary>11-20 수정_01 "연구 세부 설명은 아이콘을 누르면": [지금 효과] / [다음 레벨 · 비용] 상자 · [연구] · [장착/해제]</summary>
+    public class ResearchInfoPopup : Popup
+    {
+        protected override Vector2 Size => new(880, 1000);
+        protected override string Title => "연구소";
+        protected override bool PillTitle => true;
+        Image icon; Text state, nowBox, nextBox; Button up, eq;
+        string id;
+        public string BodyText => (state ? state.text : "") + "\n" + (nowBox ? nowBox.text : "") + "\n" + (nextBox ? nextBox.text : "");
+
+        protected override void Build()
+        {
+            icon = UIKit.Img(content, null, new Vector2(150, 150), "Icon");
+            icon.rectTransform.Place(0.5f, 1, new Vector2(0, -8), new Vector2(150, 150), new Vector2(0.5f, 1));
+            state = UIKit.Fit(UIKit.Label(content, "", 34, UIKit.Ink, TextAnchor.MiddleCenter, 0), 18);
+            state.rectTransform.Place(0.5f, 1, new Vector2(0, -184), new Vector2(760, 46), new Vector2(0.5f, 0.5f));
+            nowBox = U2.InfoBox(content, L.T("지금 효과"), -222, 760, 150, "NowBox", new Color(0.92f, 1f, 0.88f));
+            nextBox = U2.InfoBox(content, L.T("다음 레벨"), -386, 760, 180, "NextBox");
+            up = UIKit.ColorBtn(content, new Color(0.45f, 0.7f, 0.3f), new Vector2(330, 116), "", 40, () => { H.Msg(GM.ResearchUp(id)); Refresh(); H.Get<ResearchPopup>()?.Refresh(); });
+            ((RectTransform)up.transform).Place(0.5f, 0, new Vector2(185, 10), new Vector2(330, 116), new Vector2(0.5f, 0));
+            eq = UIKit.ColorBtn(content, new Color(0.55f, 0.36f, 0.22f), new Vector2(330, 116), "", 40, () => { H.Msg(GM.ResearchEquipped(id) ? GM.UnequipResearch(id) : GM.EquipResearch(id)); Refresh(); H.Get<ResearchPopup>()?.Refresh(); });
+            ((RectTransform)eq.transform).Place(0.5f, 0, new Vector2(-185, 10), new Vector2(330, 116), new Vector2(0.5f, 0));
+            UIKit.Fit(UIKit.LabelOf(up), 18); UIKit.Fit(UIKit.LabelOf(eq), 18);
+        }
+
+        public static void Show(string id) { var p = HUD.I.Open<ResearchInfoPopup>(); p.id = id; p.Refresh(); }
+
+        public override void Refresh()
+        {
+            var r = Tables.ResearchOf(id);
+            if (r == null) return;
+            int lv = Tactics.ResLv(id);
+            bool on = GM.ResearchEquipped(id);
+            title.text = L.T(r.name);
+            icon.sprite = U2.Icon("Research", r.icon); icon.preserveAspect = true;
+            state.text = $"[{L.T(r.branch)}] Lv.{lv}/{r.maxLv} · " + (lv <= 0 ? L.T("아직 연구 안 함") : on ? $"<color=#4a8a2a>{L.T("장착 중")}</color>" : $"<color=#B04A10>{L.T("장착해야 효과")}</color>");
+            U2.SetHead(nowBox, lv > 0 ? L.T("지금 효과") + $" (Lv.{lv})" : L.T("Lv.1 효과"));
+            nowBox.text = U2.ResDesc(r, Mathf.Max(1, lv));
+            if (lv >= r.maxLv) { U2.SetHead(nextBox, L.T("다음 레벨")); nextBox.text = "MAX"; }
+            else
+            {
+                U2.SetHead(nextBox, L.T("다음 레벨") + $" (Lv.{lv + 1})");
+                nextBox.text = U2.ResDesc(r, lv + 1) + "\n<color=#8A6A50>" + L.F("비용 RP {0} · 가진 RP {1}", Tables.ResearchCost(r, lv + 1), S.researchRp) + "</color>";
+            }
+            UIKit.LabelOf(up).text = lv >= r.maxLv ? "MAX" : L.T("연구");
+            UIKit.SetOn(up, GM.ResearchCan(r));
+            UIKit.LabelOf(eq).text = L.T(on ? "해제" : "장착");
+            UIKit.SetOn(eq, lv > 0);
         }
     }
 

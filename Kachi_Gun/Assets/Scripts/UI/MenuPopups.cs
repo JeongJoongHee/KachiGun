@@ -322,7 +322,7 @@ namespace KachiGun
             if (adRelicBtn)
             {
                 int rl = GM.ShardAdLeft;
-                UIKit.LabelOf(adRelicBtn).text = GM.RiftOpen ? $"{L.T("광고")} {rl}/{Tables.Ci("AdShards_Daily")}" : SaveData.StageName(Tables.Unlock("rift")?.stageIdx ?? 0);   // 열리기 전엔 "45-1"
+                UIKit.LabelOf(adRelicBtn).text = GM.RelicOpen ? $"{L.T("광고")} {rl}/{Tables.Ci("AdShards_Daily")}" : SaveData.StageName(Tables.Unlock("relic")?.stageIdx ?? 0);   // 열리기 전엔 "35-1"
                 UIKit.SetOn(adRelicBtn, rl > 0);
             }
             if (!adGemBtn) return;

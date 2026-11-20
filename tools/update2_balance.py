@@ -88,7 +88,7 @@ class U2(FB.FP):
     def u2mul(s, boss=False):
         if not s.on: return 1.0
         m = 1.0
-        eq = s.equipped() if s.stage >= UNL['rift'] else {}
+        eq = s.equipped() if s.stage >= UNL.get('relic', UNL['rift']) else {}
         if s.stage >= UNL['synergy'] and all(g >= MING for g in s.slot):
             m *= 1.20                     # 11-20 밸런스: 시너지 10종 = 각자 DPS +20% 쯤
         m *= 1 + B.cfg('Relic_Own_Atk', 2) / 100 * sum(s.rlv(r['Id']) for r in REL)

@@ -59,7 +59,7 @@ namespace KachiGun
     /// <summary>좀비 도감 단계 (Codex.xlsx Zombie_Codex)</summary>
     public class CodexTierRow { public bool boss; public int tier; public long target; public double gems; public int rp; }
     /// <summary>전술 연구소 (Codex.xlsx Research_Tree): 효과 = valBase + valPer x (Lv-1), 비용 = costBase → costMax 고르게</summary>
-    public class ResearchRow { public string id, branch, name, desc, icon; public int maxLv; public double costBase, costMax, valBase, valPer, val2Base, val2Per; }
+    public class ResearchRow { public string id, branch, name, desc, icon, shortDesc; public int maxLv; public double costBase, costMax, valBase, valPer, val2Base, val2Per; }
     /// <summary>일일 균열 변이 (Rift.xlsx Rift_Affix)</summary>
     public class AffixRow { public string id, name, desc, good; public double v1, v2; }
     /// <summary>유물 (Rift.xlsx Relic_Master): 효과 Lv1 → Lv10 고르게</summary>
@@ -295,7 +295,7 @@ namespace KachiGun
                 Research.Add(new ResearchRow
                 {
                     id = r.S("Id"), branch = r.S("Branch"), name = r.S("Name"), desc = r.S("Desc"), icon = r.S("Icon"), maxLv = Math.Max(1, r.I("Max_Lv", 10)),
-                    costBase = r.D("Cost_Base", 1), costMax = r.D("Cost_Max", 1), valBase = r.D("Val_Base"), valPer = r.D("Val_Per_Lv"), val2Base = r.D("Val2_Base"), val2Per = r.D("Val2_Per_Lv")
+                    costBase = r.D("Cost_Base", 1), costMax = r.D("Cost_Max", 1), valBase = r.D("Val_Base"), valPer = r.D("Val_Per_Lv"), val2Base = r.D("Val2_Base"), val2Per = r.D("Val2_Per_Lv"), shortDesc = r.S("Short")
                 });
             foreach (var r in Read("Rift_Affix"))
                 Affixes.Add(new AffixRow { id = r.S("Id"), name = r.S("Name"), desc = r.S("Desc"), good = r.S("Good_For"), v1 = r.D("Val1"), v2 = r.D("Val2") });

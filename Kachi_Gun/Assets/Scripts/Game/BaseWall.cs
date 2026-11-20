@@ -20,6 +20,23 @@ namespace KachiGun
         float lastHitT = -99f, shakeT;
         readonly List<SpriteRenderer> segs = new();
         readonly List<float> segX = new();
+        readonly List<SpriteRenderer> wheels = new();
+        float lastScroll, wheelAngle;
+        /// <summary>시험용: 바퀴 수 · 지금 돈 각도</summary>
+        public int WheelCount => wheels.Count;
+        public float WheelAngle => wheelAngle;
+
+        /// <summary>땅이 흐른 만큼(분대가 걸어간 만큼) 바퀴를 굴림 — 오른쪽으로 가니 시계 방향</summary>
+        void RollWheels()
+        {
+            if (Field.I == null) return;
+            float d = Field.I.ScrollTotal - lastScroll;
+            lastScroll = Field.I.ScrollTotal;
+            if (wheels.Count == 0 || Mathf.Abs(d) < 1e-5f) return;
+            float r = Mathf.Max(0.05f, (float)Tables.C("Base_Wheel", 0.62) * 0.5f);
+            wheelAngle -= d / r * Mathf.Rad2Deg;
+            foreach (var w in wheels) if (w) w.transform.localRotation = Quaternion.Euler(0, 0, wheelAngle);
+        }
         HpBar bar;
         Transform root;
         bool shown;
@@ -50,12 +67,14 @@ namespace KachiGun
         }
 
         /// <summary>지금 울타리가 있는 판인지 (광산 · 이동 연출 · 꺼짐 = 없음)</summary>
-        public static bool Active
+        public static bool Active => Visible && !GameManager.I.traveling;
+        /// <summary>울타리가 보이는 판 (광산 · 꺼짐 = 없음) — 11-20 수정_01: 다음 맵으로 달려갈 때도 보이며 바퀴로 굴러감</summary>
+        public static bool Visible
         {
             get
             {
                 var gm = GameManager.I;
-                return On && gm != null && gm.mode != GameManager.Mode.Mine && !gm.traveling && Field.I != null;
+                return On && gm != null && gm.mode != GameManager.Mode.Mine && Field.I != null;
             }
         }
 
@@ -81,9 +100,10 @@ namespace KachiGun
 
         void Update()
         {
-            bool act = Active;
-            if (act != shown) Show(act);
-            if (!act) return;
+            bool vis = Visible;
+            if (vis != shown) Show(vis);
+            if (!vis) return;
+            RollWheels();
             float dt = Time.deltaTime;
             if (maxHp <= 0) Refill();
             double m = MaxHp;
@@ -125,6 +145,22 @@ namespace KachiGun
                 g.transform.localPosition = new Vector3(x, y, 0);
                 segs.Add(s); segX.Add(x);
             }
+            // 11-20 수정_01 "울타리가 그냥 이동하는 게 어색 → 양쪽(위 · 아래 끝)에 바퀴를 달아 굴러가며 이동"
+            float wd = (float)Tables.C("Base_Wheel", 0.62);
+            if (wd > 0.05f)
+            {
+                var ws = Art.Get("Gen/wheel", 128f / wd);
+                foreach (float wy in new[] { top, top - (n - 1) * step })
+                {
+                    var g = new GameObject("Wheel");
+                    g.transform.SetParent(root, false);
+                    g.transform.localPosition = new Vector3(0.22f, wy + wd * 0.42f, 0);
+                    var sr = g.AddComponent<SpriteRenderer>();
+                    sr.sprite = ws;
+                    wheels.Add(sr);
+                }
+            }
+            lastScroll = Field.I.ScrollTotal;
             bar = HpBar.Make(root, top + 1.25f, 1.3f, false);
             Refill();
         }
@@ -138,6 +174,7 @@ namespace KachiGun
             root.position = new Vector3(x + k, 0, 0);
             for (int i = 0; i < segs.Count; i++)
                 segs[i].sortingOrder = Mathf.RoundToInt(-(segs[i].transform.position.y) * 100f) - 2;
+            foreach (var w in wheels) if (w) w.sortingOrder = Mathf.RoundToInt(-(w.transform.position.y - 0.3f) * 100f);
             if (bar) bar.SetOrder(32000);
         }
 

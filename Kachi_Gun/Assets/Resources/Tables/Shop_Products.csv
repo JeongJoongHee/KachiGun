@@ -12,7 +12,7 @@
 2,free_gems_ad,Ad_Gems,무료 다이아,광고 1편 · 다이아 40 · 하루 3번,Ad,광고,40,Gems+40 (Global_Config AdGems_Daily·AdGems_Amount),구현 완료 (10-20),3,무료
 3,starter_ss_missile,IAP_Pack,SS급 미사일탄,1회 한정 · SS 미사일탄 1개 · 빈 칸에 바로 장착,KRW,990,0,Bullet:55,11-13 초반 정착 상품 (1회 한정 · Reward = Bullet:총알 코드),2,패키지
 6,free_bullets_ad,Ad_Bullets,무료 총알,광고 1편 · D 등급 총알 1개 · 하루 3번,Ad,광고,0,Bullet D x1 (Global_Config AdBullets_Daily·AdBullets_Amount),11-18 1차 업데이트 · 2차: 1개 · 인벤토리가 꽉 차 있으면 광고 전에 알림 (AdBullets_FullBlock),3,무료
-7,free_shards_ad,Ad_Shards,무료 균열의 파편,광고 1편 · 균열의 파편 40개 · 하루 3번 (차원 균열이 열리면),Ad,광고,0,Shards+40 (Global_Config AdShards_Daily · AdShards_Amount),11-20 2차 수정 (무료 유물 소환 → 파편),3,무료
+7,free_shards_ad,Ad_Shards,무료 균열의 파편,광고 1편 · 균열의 파편 40개 · 하루 3번 (유물이 열리면),Ad,광고,0,Shards+40 (Global_Config AdShards_Daily · AdShards_Amount),11-20 2차 수정 (무료 유물 소환 → 파편),3,무료
 12,research_slot_2,IAP_Research,연구 슬롯 2번째,전술 연구소 장착 칸 +1 (영구),KRW,2900,0,ResSlot:2,11-20 2차 수정 · 앞 칸을 산 뒤에만 보임,2,패키지
 13,research_slot_3,IAP_Research,연구 슬롯 3번째,전술 연구소 장착 칸 +1 (영구),KRW,3900,0,ResSlot:3,11-20 2차 수정,2,패키지
 14,research_slot_4,IAP_Research,연구 슬롯 4번째,전술 연구소 장착 칸 +1 (영구),KRW,4900,0,ResSlot:4,11-20 2차 수정,2,패키지

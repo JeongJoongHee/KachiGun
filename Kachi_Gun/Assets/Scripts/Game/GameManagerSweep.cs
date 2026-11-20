@@ -1,0 +1,98 @@
+using System;
+using UnityEngine;
+
+namespace KachiGun
+{
+    /// <summary>
+    /// 11-20 수정_01.docx "비밀던전 · 보스 · 친구 던전 소탕 — 가장 마지막에 깬 던전 기준 · 모든 광고 제거 패키지를 사면 소탕 가능"
+    ///   입장 티켓(친구 던전은 무료 입장 → 다 쓰면 광고 입장, 광고 제거면 바로)을 쓰고 들어가지 않고 바로 보상:
+    ///   비밀던전 = 지금 단계 광석을 모두 깬 다이아 x 광고 배율(광고 제거 = 광고 보상 바로) · 한 번은 들어가 봐야
+    ///   보스 던전 = 마지막으로 깬 단계(bossLv - 1)의 보상 x 광고 배율 · 친구 던전 = 가장 높이 깬 단계의 카드
+    /// </summary>
+    public partial class GameManager
+    {
+        /// <summary>모든 광고 제거 상품 Id (Shop Reward = NoAllAds)</summary>
+        public static string NoAdsProductId => Tables.Shop.Find(r => r.reward == "NoAllAds")?.id ?? "remove_all_ads";
+        public bool SweepOwned => S.noAds;
+        static double SweepAdMul => Tables.Buff("dungeon_ad_x2").mul;
+        public bool CanSweepMine => MineOpen && S.statMines > 0;
+        public bool CanSweepBoss => BossRaidOpen && S.bossLv > 0;
+        public bool CanSweepFriend => FriendOpen && S.friendBest > 0;
+        public static string NeedNoAdsMsg => L.T("소탕은 모든 광고 제거 패키지가 있으면 쓸 수 있어요");
+
+        /// <summary>비밀던전을 소탕하면 받는 다이아 (지금 단계 광석 전부 x 광고 배율)</summary>
+        public double MineSweepReward
+        {
+            get
+            {
+                double sum = 0;
+                foreach (var o in Tables.Ores) sum += o.reward * o.count;
+                return Math.Round(sum * Tables.MineMul(S.Chapter) * SweepAdMul, 1);
+            }
+        }
+        public double BossSweepReward => S.bossLv > 0 ? Tables.BossRaid(S.bossLv - 1).reward * SweepAdMul : 0;
+
+        string SweepCheck()
+        {
+            if (mode != Mode.Stage) return L.T("지금은 할 수 없습니다");
+            if (!S.noAds) return NeedNoAdsMsg;
+            return null;
+        }
+
+        public string SweepMine()
+        {
+            if (!MineOpen) return LockMsg("mine");
+            var e = SweepCheck(); if (e != null) return e;
+            if (S.statMines <= 0) return L.T("한 번 깬 뒤에 소탕할 수 있습니다");
+            S.RefreshDaily();
+            if (S.mineTickets <= 0) return L.T("오늘 티켓을 다 썼습니다");
+            double g = MineSweepReward;
+            S.mineTickets--; S.statMines++;
+            S.gems += g;
+            SweepDone(L.T("다이아") + " +" + Num.Gem(g));
+            return null;
+        }
+
+        public string SweepBoss()
+        {
+            if (!BossRaidOpen) return LockMsg("boss_raid");
+            var e = SweepCheck(); if (e != null) return e;
+            if (S.bossLv <= 0) return L.T("한 번 깬 뒤에 소탕할 수 있습니다");
+            S.RefreshDaily();
+            if (S.bossTickets <= 0) return L.T("오늘 티켓을 다 썼습니다");
+            var row = Tables.BossRaid(S.bossLv - 1);
+            double g = BossSweepReward;
+            S.bossTickets--; S.statBossKills++;
+            CodexAdd(Tables.Zombie(string.IsNullOrEmpty(row.bossId) ? "ogre" : row.bossId));
+            S.gems += g;
+            SweepDone(L.F("보스 던전 Lv.{0}", S.bossLv) + " · " + L.T("다이아") + " +" + Num.Gem(g));
+            return null;
+        }
+
+        public string SweepFriend()
+        {
+            if (!FriendOpen) return LockMsg("friend");
+            var e = SweepCheck(); if (e != null) return e;
+            if (S.friendBest <= 0) return L.T("한 번 깬 뒤에 소탕할 수 있습니다");
+            if (FriendTickets > 0) S.friendTickets--;
+            else if (FriendAdLeft > 0) S.friendAdUsed++;   // 광고 제거 = 광고 입장도 광고 없이
+            else return L.T("오늘 입장을 다 썼습니다");
+            int lv = S.friendBest;
+            var cards = RollFriendCards(lv);
+            GiveFriendCards(cards, lv);
+            SweepDone(L.F("친구 던전 Lv.{0}", lv) + " · " + L.F("카피친구 카드 {0}장", cards.Count));
+            return null;
+        }
+
+        public int sweepCount;   // 시험용
+        void SweepDone(string what)
+        {
+            sweepCount++;
+            AudioManager.Play(AudioManager.Sfx.Coin);
+            HUD.I?.Bump(true);
+            HUD.I?.Toast(L.T("소탕 완료!") + " " + what);
+            S.SaveSoon();
+            Notify();
+        }
+    }
+}

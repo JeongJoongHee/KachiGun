@@ -42,16 +42,16 @@ CODEX = [   # (Role_Type, Tier, Kill_Target, Reward_Gems, Reward_RP)
     ('Normal', 1, 50, 30, 1), ('Normal', 2, 250, 50, 1), ('Normal', 3, 1000, 80, 2), ('Normal', 4, 5000, 120, 2), ('Normal', 5, 25000, 200, 4),
     ('Boss', 1, 5, 30, 1), ('Boss', 2, 15, 50, 1), ('Boss', 3, 50, 80, 2), ('Boss', 4, 120, 120, 2), ('Boss', 5, 240, 200, 4),
 ]
-# (Id, Branch, 이름, 설명({0}{1}), Max_Lv, Cost_Base, Cost_Max, Val_Base, Val_Per_Lv, Val2_Base, Val2_Per_Lv, Icon)
+# (Id, Branch, 이름, 설명({0}{1}), Max_Lv, Cost_Base, Cost_Max, Val_Base, Val_Per_Lv, Val2_Base, Val2_Per_Lv, Short) — Short = 11-20 수정_01 연구소 줄 · 위 합계 상자의 짧은 글
 RESEARCH = [   # 11-20 밸런스(검증 의견 "보스전 실질 DPS 를 10% 정도로 모두"): 최대 = 치명타 20% · 치명 피해 +60%(덤 확률 10%) · 처형 25% 이하 +60% · 번개 10% (맞은 적 + 6마리) · 빙결 5% (+12%) · 폭발 20% 15% · 보물 150/100 · 방치 4시간/20%p
-    ('res_crit_rate', '화력', '치명타 훈련', '명중할 때 {0}% 확률로 치명타', 10, 3, 9, 2, 2, 0, 0),
-    ('res_crit_dmg', '화력', '치명타 증폭', '치명타 피해 +{0}% (기본 150%) · 치명타 확률 +{1}%', 10, 3, 9, 6, 6, 1, 1),
-    ('res_exec', '화력', '보스 처형', '보스 체력 25% 이하일 때 피해 +{0}%', 10, 3, 9, 6, 6, 0, 0),
-    ('res_chain', '특수', '연쇄 번개', '명중할 때 {0}% 확률로 번개 (맞은 적 + 주변 6마리 · 공격력 100%)', 10, 3, 9, 1, 1, 0, 0),
-    ('res_frost', '특수', '빙결 탄두', '명중할 때 {0}% 확률로 빙결 (1.5초 느려짐 · 빙결된 적은 피해 +12%)', 10, 3, 9, 0.5, 0.5, 0, 0),
-    ('res_corpse', '특수', '연쇄 폭발', '처치할 때 {0}% 확률로 주변에 폭발 (그 좀비 최대 체력의 15%)', 10, 3, 9, 2, 2, 0, 0),
-    ('res_treasure', '지원', '보물 추적', '돈가방 좀비 출현 +{0}% · 돈가방 골드 +{1}%', 10, 2, 7, 15, 15, 10, 10),
-    ('res_offline', '지원', '보급 최적화', '방치 최대 시간 +{0}시간 · 방치 효율 +{1}%p', 10, 2, 7, 0.4, 0.4, 2, 2),
+    ('res_crit_rate', '화력', '치명타 훈련', '명중할 때 {0}% 확률로 치명타', 10, 3, 9, 2, 2, 0, 0, '치명타 확률 +{0}%'),
+    ('res_crit_dmg', '화력', '치명타 증폭', '치명타 피해 +{0}% (기본 150%) · 치명타 확률 +{1}%', 10, 3, 9, 6, 6, 1, 1, '치명 피해 +{0}% · 치명타 +{1}%'),
+    ('res_exec', '화력', '보스 처형', '보스 체력 25% 이하일 때 피해 +{0}%', 10, 3, 9, 6, 6, 0, 0, '보스 처형 +{0}%'),
+    ('res_chain', '특수', '연쇄 번개', '명중할 때 {0}% 확률로 번개 (맞은 적 + 주변 6마리 · 공격력 100%)', 10, 3, 9, 1, 1, 0, 0, '연쇄 번개 {0}%'),
+    ('res_frost', '특수', '빙결 탄두', '명중할 때 {0}% 확률로 빙결 (1.5초 느려짐 · 빙결된 적은 피해 +12%)', 10, 3, 9, 0.5, 0.5, 0, 0, '빙결 {0}%'),
+    ('res_corpse', '특수', '연쇄 폭발', '처치할 때 {0}% 확률로 주변에 폭발 (그 좀비 최대 체력의 15%)', 10, 3, 9, 2, 2, 0, 0, '연쇄 폭발 {0}%'),
+    ('res_treasure', '지원', '보물 추적', '돈가방 좀비 출현 +{0}% · 돈가방 골드 +{1}%', 10, 2, 7, 15, 15, 10, 10, '돈가방 +{0}% · 골드 +{1}%'),
+    ('res_offline', '지원', '보급 최적화', '방치 최대 시간 +{0}시간 · 방치 효율 +{1}%p', 10, 2, 7, 0.4, 0.4, 2, 2, '방치 +{0}시간 · +{1}%p'),
 ]
 
 # ---------------------------------------------------------------- 차원 균열 · 유물
@@ -144,7 +144,8 @@ CONFIG = [   # (키, 값, 단위, 분류, 표, 설명)
     ('Base_Hp', 100, '체력', '본진', 'Config.xlsx', '11-20 본진 체력 (단단한 방패 유물 + %)'),
     ('Base_Hit_Dmg', 1, '체력', '본진', 'Config.xlsx', '11-20 좀비 한 대 = 이 값 x 그 좀비 체력 배율(HpMul, 최소 0.5) · 보스는 안 때림'),
     ('Base_Hit_Gap', 1.0, '초', '본진', 'Config.xlsx', '11-20 좀비가 울타리를 때리는 간격 (조금씩 흔들림)'),
-    ('Base_Gap', 1.0, '칸', '본진', 'Config.xlsx', '11-20 울타리 자리 = 맨 앞 카피바라 + 이 칸'),
+    ('Base_Gap', 2.1, '칸', '본진', 'Config.xlsx', '11-20 울타리 자리 = 맨 앞 카피바라 + 이 칸 (수정_01 "카피바라 1마리가 들어갈 만큼" 1.0 → 2.1)'),
+    ('Base_Wheel', 0.62, '칸', '본진', 'Config.xlsx', '11-20 수정_01 울타리 양쪽(위 · 아래) 바퀴 지름 (0 = 바퀴 없음) — 분대가 걸어가면 굴러감'),
     ('Base_Reach', 1.2, '칸', '본진', 'Config.xlsx', '11-20 울타리에서 이 칸 안에 멈춘 좀비만 때림'),
     ('Base_Regen_Delay', 3, '초', '본진', 'Config.xlsx', '11-20 이 초 동안 안 맞으면 체력이 차오름'),
     ('Base_Regen_Pct', 2, '%/초', '본진', 'Config.xlsx', '11-20 차오르는 빠르기 (최대 체력의 %)'),
@@ -154,7 +155,8 @@ CONFIG = [   # (키, 값, 단위, 분류, 표, 설명)
 UNLOCK = [   # 표 칸 순서 그대로 · 11-20 2차 수정: 15-1 · 25-1 · 45-1
     ['synergy', '분대 탄종 시너지', '총알 창 [시너지] 탭 · 장착 카드 아래 띠', 'Stage', 70, '15-1', 70, 'Stage 15-1 에서 열립니다', '분대 시너지가 열렸습니다!'],
     ['codex', '좀비 도감 · 전술 연구소', '컬렉션 [도감] 탭', 'Stage', 120, '25-1', 120, 'Stage 25-1 에서 열립니다', '좀비 도감 · 전술 연구소가 열렸습니다!'],
-    ['rift', '차원 균열 · 유물 (2부)', '던전 [차원 균열] 탭 · 총알 [유물] 탭', 'Stage', 220, '45-1', 220, 'Stage 45-1 에서 열립니다', '차원 균열이 열렸습니다! (2부 개방)'],
+    ['rift', '차원 균열 (2부)', '던전 [차원 균열] 탭', 'Stage', 220, '45-1', 220, 'Stage 45-1 에서 열립니다', '차원 균열이 열렸습니다! (2부 개방)'],
+    ['relic', '유물', '총알 [유물] 탭 · 광고 파편 (11-20 수정_01 "유물은 스테이지 35 부터")', 'Stage', 170, '35-1', 170, 'Stage 35-1 에서 열립니다', '유물이 열렸습니다! (총알 [유물] 탭)'],
 ]
 # 판타지 좀비 12종: 60~148 → 45~100 (5챕터 간격, 2차 수정)
 FANTASY = ['skeleton', 'dog', 'vampire', 'werewolf', 'spider', 'mimic', 'golem', 'centaur', 'yetiz', 'cyclops', 'kraken', 'eyeball']
@@ -188,14 +190,14 @@ def codex_xlsx():
     head(ws, ['Role_Type', 'Tier', 'Kill_Target', 'Reward_Gems', 'Reward_RP', 'Note'])
     for r in CODEX: ws.append(list(r) + ['Role_Type: Boss = Zombie_Master Role 보스전용 · 나머지 Normal / 좀비 종류마다 따로 셈 (스테이지 · 던전 어디서 잡아도)'])
     wr = wb.create_sheet('Research_Tree')
-    head(wr, ['Id', 'Branch', 'Name', 'Desc', 'Max_Lv', 'Cost_Base', 'Cost_Max', 'Total_Cost', 'Val_Base', 'Val_Per_Lv', 'Val2_Base', 'Val2_Per_Lv', 'Val_Max', 'Icon', 'Note'])
+    head(wr, ['Id', 'Branch', 'Name', 'Desc', 'Max_Lv', 'Cost_Base', 'Cost_Max', 'Total_Cost', 'Val_Base', 'Val_Per_Lv', 'Val2_Base', 'Val2_Per_Lv', 'Val_Max', 'Icon', 'Short', 'Note'])
     tot_all = 0
-    for (i, br, nm, ds, mx, cb, cm, vb, vp, v2b, v2p) in RESEARCH:
+    for (i, br, nm, ds, mx, cb, cm, vb, vp, v2b, v2p, sh) in RESEARCH:
         cb, cm = round(cb * RES_COST_MUL, 2), round(cm * RES_COST_MUL, 2)
         tot = sum(round(lin(cb, cm, lv, mx)) for lv in range(1, mx + 1)); tot_all += tot
-        wr.append([i, br, nm, ds, mx, cb, cm, tot, vb, vp, v2b, v2p, round(vb + vp * (mx - 1), 2), i,
+        wr.append([i, br, nm, ds, mx, cb, cm, tot, vb, vp, v2b, v2p, round(vb + vp * (mx - 1), 2), i, sh,
                    'Lv 비용 = Cost_Base → Cost_Max 를 레벨에 따라 고르게(반올림) · 효과 = Val_Base + Val_Per_Lv x (Lv-1) · Desc 의 {0} = 효과 · {1} = Val2'])
-    for c, w in zip('ABCDEFGHIJKLMNO', (14, 7, 12, 50, 7, 9, 9, 10, 8, 10, 9, 11, 8, 14, 60)): wr.column_dimensions[c].width = w
+    for c, w in zip('ABCDEFGHIJKLMNOP', (14, 7, 12, 50, 7, 9, 9, 10, 8, 10, 9, 11, 8, 14, 26, 60)): wr.column_dimensions[c].width = w
     wb.save(os.path.join(T, 'Codex.xlsx'))
     rp = sum(r[4] for r in CODEX if r[0] == 'Normal')
     print('Codex.xlsx 연구 전부 RP', tot_all, '· 좀비 한 종류 RP', rp)
@@ -277,7 +279,7 @@ def shop():
     pk = rows.get('auto_upgrade')
     ptab, ptabn = (ws.cell(pk, 11).value, ws.cell(pk, 12).value) if pk else (2, '패키지')
     NEW = [
-        [7, 'free_shards_ad', 'Ad_Shards', '무료 균열의 파편', '광고 1편 · 균열의 파편 40개 · 하루 3번 (차원 균열이 열리면)', 'Ad', '광고', 0,
+        [7, 'free_shards_ad', 'Ad_Shards', '무료 균열의 파편', '광고 1편 · 균열의 파편 40개 · 하루 3번 (유물이 열리면)', 'Ad', '광고', 0,
          'Shards+40 (Global_Config AdShards_Daily · AdShards_Amount)', '11-20 2차 수정 (무료 유물 소환 → 파편)', tab, tabn],
         [12, 'research_slot_2', 'IAP_Research', '연구 슬롯 2번째', '전술 연구소 장착 칸 +1 (영구)', 'KRW', 2900, 0, 'ResSlot:2', '11-20 2차 수정 · 앞 칸을 산 뒤에만 보임', ptab, ptabn],
         [13, 'research_slot_3', 'IAP_Research', '연구 슬롯 3번째', '전술 연구소 장착 칸 +1 (영구)', 'KRW', 3900, 0, 'ResSlot:3', '11-20 2차 수정', ptab, ptabn],

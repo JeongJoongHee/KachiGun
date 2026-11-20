@@ -943,9 +943,8 @@ namespace KachiGun
         List<RectTransform> UnlockTargets(string id)
         {
             var l = new List<RectTransform>();
-            string sk = id == "supply" || id == "skin" || id == "codex" ? "collection" : id == "boss_raid" ? "boss" : id == "synergy" ? "weapon" : id == "rift" ? "friend" : id;   // 11-18 코스튬·보급품 = 컬렉션 버튼 · 11-20 시너지 = 총알 · 도감 = 컬렉션 · 균열 = 던전
+            string sk = id == "supply" || id == "skin" || id == "codex" ? "collection" : id == "boss_raid" ? "boss" : id == "synergy" || id == "relic" ? "weapon" : id == "rift" ? "friend" : id;   // 11-18 코스튬·보급품 = 컬렉션 버튼 · 11-20 시너지 = 총알 · 도감 = 컬렉션 · 균열 = 던전
             if (side.TryGetValue(sk, out var sb)) l.Add((RectTransform)sb.b.transform);
-            if (id == "rift" && side.TryGetValue("weapon", out var wb)) l.Add((RectTransform)wb.b.transform);   // 11-20 유물 탭도 같이 열림
             if (id == "mission") l.Add((RectTransform)missionBtn.transform);
             if (id == "eco") l.Add((RectTransform)ecoBtn.transform);
             if (id == "buff") { l.Add((RectTransform)buffAtk.transform); l.Add((RectTransform)buffGold.transform); }

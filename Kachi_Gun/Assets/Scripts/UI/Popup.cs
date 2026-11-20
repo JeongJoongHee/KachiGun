@@ -101,8 +101,9 @@ namespace KachiGun
         protected override Vector2 Size => new(860, 700);
         protected override string Title => "확인";
         Text body;
-        Button ok;
-        Action onOk;
+        Button ok, sweep;
+        Action onOk, onSweep;
+        public Button SweepBtn => sweep;
 
         protected override void Build()
         {
@@ -111,6 +112,26 @@ namespace KachiGun
             body.horizontalOverflow = HorizontalWrapMode.Wrap;
             ok = UIKit.KitBtn(content, "btn_green", new Vector2(330, 110), L.T("시작"), 44, () => { var a = onOk; Close(); a?.Invoke(); });
             ((RectTransform)ok.transform).Place(0.5f, 0, new Vector2(0, 10), new Vector2(330, 110), new Vector2(0.5f, 0));
+            // 11-20 수정_01 소탕 (비밀던전 · 보스) — 모든 광고 제거 패키지가 있으면 바로 보상, 없으면 상점의 그 패키지로
+            sweep = UIKit.ColorBtn(content, new Color(0.3f, 0.55f, 0.95f), new Vector2(330, 110), L.T("소탕"), 40, () =>
+            {
+                if (!SaveData.Cur.noAds) { HUD.I.Toast(GameManager.NeedNoAdsMsg); Close(); ShopPopup.OpenFor(GameManager.NoAdsProductId); return; }
+                var a = onSweep; Close(); a?.Invoke();
+            });
+            sweep.name = "SweepBtn";
+            UIKit.Fit(UIKit.LabelOf(sweep), 18);
+            ((RectTransform)sweep.transform).Place(0.5f, 0, new Vector2(180, 10), new Vector2(330, 110), new Vector2(0.5f, 0));
+            sweep.gameObject.SetActive(false);
+        }
+
+        /// <summary>[시작] 한 개 (가운데) 또는 [시작] [소탕] 두 개</summary>
+        void ShowSweep(Action s, string label)
+        {
+            onSweep = s;
+            bool on = s != null;
+            sweep.gameObject.SetActive(on);
+            ((RectTransform)ok.transform).anchoredPosition = new Vector2(on ? -180 : 0, 10);
+            if (on) UIKit.LabelOf(sweep).text = label;
         }
 
         /// <summary>titleText 는 한국어 그대로 주면 지금 언어로 바뀜</summary>
@@ -122,6 +143,7 @@ namespace KachiGun
             p.body.text = text;
             p.onOk = yes;
             UIKit.LabelOf(p.ok).text = L.T(okText);
+            p.ShowSweep(null, null);
         }
 
         public static void Dungeon(Kind k)
@@ -157,6 +179,11 @@ namespace KachiGun
             p.body.text = text;
             p.onOk = go;
             UIKit.LabelOf(p.ok).text = L.T("시작");
+            // 11-20 수정_01 소탕: 한 번 깬 비밀던전 · 보스 던전 (마지막으로 깬 단계)
+            string lock2 = s.noAds ? "" : "\n<size=22>" + L.T("광고 제거 패키지") + "</size>";
+            if (k == Kind.Mine && gm.CanSweepMine) p.ShowSweep(() => HUD.I.Msg(gm.SweepMine()), L.T("소탕") + (s.noAds ? $"\n<size=24>{L.T("다이아")} {Num.Gem(gm.MineSweepReward)}</size>" : lock2));
+            else if (k == Kind.Boss && gm.CanSweepBoss) p.ShowSweep(() => HUD.I.Msg(gm.SweepBoss()), L.T("소탕") + (s.noAds ? $"\n<size=24>Lv.{s.bossLv} · {L.T("다이아")} {Num.Gem(gm.BossSweepReward)}</size>" : lock2));
+            else p.ShowSweep(null, null);
         }
     }
 

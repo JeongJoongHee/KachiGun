@@ -328,10 +328,12 @@ namespace KachiGun
         // 유물 (30-1)
         // =====================================================================
         public bool RiftOpen => Unlocked("rift");
+        /// <summary>11-20 수정_01 "유물은 스테이지 35 부터": 유물 탭 · 소환 · 광고 파편 (차원 균열은 45-1 그대로)</summary>
+        public bool RelicOpen => Unlocked("relic");
         public bool RelicReady(RelicRow r) { int lv = Tactics.RelicLv(r.index); return lv > 0 && lv < Tables.RelicMaxLv && S.relicPieces[r.index] >= Tables.RelicNeed(lv + 1); }
         /// <summary>11-20 2차 수정: 광고 무료 파편 남은 횟수 (하루 AdShards_Daily · 균열이 열린 뒤)</summary>
-        public int ShardAdLeft { get { S.RefreshDaily(); return RiftOpen ? Math.Max(0, Tables.Ci("AdShards_Daily") - S.shardAdUsed) : 0; } }
-        public bool AnyRelicReady { get { if (!RiftOpen) return false; if (ShardAdLeft > 0 || S.riftShards >= Tables.Ci("Relic_Pull_Cost")) return true; foreach (var r in Tables.Relics) if (RelicReady(r)) return true; return false; } }
+        public int ShardAdLeft { get { S.RefreshDaily(); return RelicOpen ? Math.Max(0, Tables.Ci("AdShards_Daily") - S.shardAdUsed) : 0; } }
+        public bool AnyRelicReady { get { if (!RelicOpen) return false; if (ShardAdLeft > 0 || S.riftShards >= Tables.Ci("Relic_Pull_Cost")) return true; foreach (var r in Tables.Relics) if (RelicReady(r)) return true; return false; } }
         public int RelicPityLeft => Math.Max(1, Tables.Ci("Relic_Pity") - S.relicPity);
 
         /// <summary>소환 결과 한 칸: kind 0 = 새 유물 · 1 = 조각 +1 · 2 = 최대 레벨이라 파편 돌려받음</summary>
@@ -341,7 +343,7 @@ namespace KachiGun
         /// <summary>[1회] · [10회] 소환 (균열의 파편)</summary>
         public string SummonRelic(int n)
         {
-            if (!RiftOpen) return LockMsg("rift");
+            if (!RelicOpen) return LockMsg("relic");
             int cost = n >= 10 ? Tables.Ci("Relic_Pull10_Cost") : Tables.Ci("Relic_Pull_Cost") * n;
             if (S.riftShards < cost) return L.F("균열의 파편이 부족합니다 ({0}/{1})", S.riftShards, cost);
             S.riftShards -= cost;
@@ -352,7 +354,7 @@ namespace KachiGun
         /// <summary>11-20 2차 수정 "무료 유물이 아닌 파편 소환으로 · 하루 3회 · 1회당 파편 40개" — 상점 무료 탭 · 유물 창</summary>
         public string AdShards(Action done = null)
         {
-            if (!RiftOpen) return LockMsg("rift");
+            if (!RelicOpen) return LockMsg("relic");
             if (ShardAdLeft <= 0) return L.T("오늘은 다 받았습니다 (내일 다시)");
             AdService.Show("free_shards", () =>
             {

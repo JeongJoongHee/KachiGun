@@ -7,7 +7,8 @@
 - 업데이트 내용: UI/NotesPopup.cs · 설정 [업데이트 내용] · 톱니 빨간 점 · 표 Table/Notes.xlsx Patch_Notes · 본 기록 iapOnce "notes:판"
 - 밸런스: 표 도구 `tools/update2_1120.py`(시너지·연구·유물 새 효과 · Config) + **`tools/balance_1120.py`**(무기 0.6 · 강화 B4/B5 · 50챕터~ 체력 x1.5 · 도전, 원본 Table/_backup_1120, 환경 변수 OTHER_RATIO · B4 · B5 · HP_EXTRA) · 측정 150챕터 광고 다 봄 243 → 150일 · 안 봄 790 → 558일 (다른 안 B/C/D 는 문서 표)
 - 유물 rel_boots → rel_shield(단단한 방패) · rel_mag → rel_phantom(무한의 카피바라) · 그림 tools/update2_icons.py(PowerShell)
-- 시험 402줄 errors=0 · 캡처 = 본진_밸런스_적용_그림/ · 다음 = 사용자 결정(r-pace 추천 A · r-base · r-iap sss 2,900원) → 19번(1.0.19) AAB
+- **11-20 밤 수정_01.docx 반영**: 울타리 Base_Gap 2.1 + 위·아래 바퀴(Art/Gen/wheel.png · Base_Wheel) · 시너지 SSS 문구 + 켜지면 금색 테두리 · 소탕(Game/GameManagerSweep.cs — 비밀던전·보스·친구, noAds 만, 티켓 씀) · 유물 35-1(Unlock relic · GM.RelicOpen) · 연구소 [도감|연구소] 탭 · 합계 상자 · ResearchInfoPopup · 유물 정보 상자(U2.InfoBox) · Research_Tree Short 칸 · 질문 r-sweep-ui(다른 창도 상자로?) · 시험 416줄 errors=0
+- (본진 첫 판) 시험 402줄 errors=0 · 캡처 = 본진_밸런스_적용_그림/ · 다음 = 사용자 결정(r-pace 추천 A · r-base · r-iap sss 2,900원) → 19번(1.0.19) AAB
 
 ## 지난 재개 메모 (2026-11-20 저녁 — **2차 업데이트 + 2차 수정 반영**(수정.docx · 기획서 의견) · 사용자 확인 대기 · 빌드 전 · push 는 사용자 몫)
 - 기획: `업데이트/2차 업데이트/2차_업데이트_기획서.md` + 사용자 수정 `수정.docx` + 기획서 HTML 의견 칸 → 결과 문서 `2차_업데이트_적용.html` (키 **kachigun-update2-1120b** — 기획서 HTML 이 1120 을 써서 바꿈, `python tools/todo_checks.py 2차_업데이트_적용.html`)

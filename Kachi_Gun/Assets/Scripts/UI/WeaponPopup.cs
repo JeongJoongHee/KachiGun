@@ -25,6 +25,8 @@ namespace KachiGun
         PopupTabs tabs;
         Button synBtn;
         Text synText;
+        Image synGlow;
+        public bool SynergyGlowOn => synGlow && synGlow.gameObject.activeSelf;
         public string SynergyShown => synText ? synText.text : "";
         readonly WeaponCell[] slots = new WeaponCell[SaveData.SlotCount];
         readonly Text[] slotAtk = new Text[SaveData.SlotCount], slotSpd = new Text[SaveData.SlotCount];
@@ -99,6 +101,11 @@ namespace KachiGun
             synBtn = UIKit.KitBtn(content, "wood_dark", new Vector2(930, 64), null, 0, () => { Close(); H.Open<SynergyListPopup>().panel.localScale = Vector3.one; }, "SynergyBar");   // 11-20 2차 수정: [시너지] 탭으로
             ((RectTransform)synBtn.transform).Place(0.5f, 1, new Vector2(0, -450), new Vector2(930, 64), new Vector2(0.5f, 1));
             synText = UIKit.Fit(UIKit.Label(synBtn.transform, "", 30, Color.white, TextAnchor.MiddleCenter, 2), 18);
+            // 11-20 수정_01 "시너지가 켜지면 테두리 강조": 금색 테두리 두 겹
+            synGlow = UIKit.KitImg(synBtn.transform, "outline", new Vector2(930, 64), "SynGlow");
+            synGlow.rectTransform.Fill(-6, -6, -6, -6); synGlow.color = new Color(1f, 0.82f, 0.25f); synGlow.raycastTarget = false;
+            var sg2 = UIKit.KitImg(synGlow.transform, "outline", new Vector2(930, 64), "In"); sg2.rectTransform.Fill(5, 5, 5, 5); sg2.color = new Color(1f, 0.95f, 0.6f, 0.8f); sg2.raycastTarget = false;
+            synGlow.gameObject.SetActive(false);
             synText.rectTransform.Fill(16, 6, 16, 4);
 
             const float cs = 172, gap = 6, pad = 10, gridTop = -460 - SynH;
@@ -210,11 +217,12 @@ namespace KachiGun
         void RefreshSynergy()
         {
             if (!synText) return;
+            if (synGlow) synGlow.gameObject.SetActive(Tactics.SynergyOpen && Tactics.Active != null);
             if (!Tactics.SynergyOpen) { synText.text = $"<color=#d0c2b0>{L.T("분대 시너지")} · {GM.LockMsg("synergy")}</color>"; return; }
             var r = Tactics.Active;
             var near = r == null ? Tactics.Match(S.slots, true) : null;   // 조합은 맞는데 SSS 등급이 모자람
             if (near != null) { synText.text = $"<color=#d0c2b0>{L.T(near.name)}</color> · " + L.F("세 칸 모두 {0} 등급 이상이면 켜짐", Tables.GradeName(Tactics.MinGrade)); return; }
-            synText.text = r == null ? $"{L.T("분대 시너지")}: <color=#d0c2b0>{L.T("없음 — 3칸 탄종 조합을 맞춰 보세요 (눌러서 목록)")}</color>"
+            synText.text = r == null ? $"{L.T("분대 시너지")}: <color=#d0c2b0>{L.T("없음 — SSS 등급 총알 3칸부터 적용 (눌러서 목록)")}</color>"
                                      : $"<color=#ffd34d>{L.T(r.name)}</color> · {Tactics.SynText(r)}";
         }
 

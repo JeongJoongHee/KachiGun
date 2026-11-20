@@ -87,6 +87,8 @@ BARRIER = (P('M18 148 L18 38 L27 22 L36 38 L36 148 Z', BROWN, SW) + P('M58 148 L
            + L('M27 44 Q40 54 30 66', SW * 1.2) + L('M27 44 Q40 54 30 66', SW * .55, GREEN2)
            + P('M26 104 Q20 92 32 88 Q36 98 26 104 Z', GREEN, SW * .6) + P('M58 122 Q66 112 74 120 Q66 128 58 122 Z', GREEN, SW * .6)
            + P('M84 104 Q88 92 96 94 Q94 104 84 104 Z', GREEN, SW * .6) + P('M36 58 Q46 52 48 60 Q40 66 36 58 Z', GREEN, SW * .6))
+WHEEL = (C(50, 50, 42, BROWN, SW) + C(50, 50, 31, '#e0b285', SW * .7) + L('M50 20 L50 80 M20 50 L80 50 M29 29 L71 71 M71 29 L29 71', SW * .9, BROWN2)
+         + C(50, 50, 9, GRAY, SW * .7) + F('M22 36 Q28 22 42 16 Q30 26 26 40 Z', '#f0d0a8'))
 SHARD = P('M50 6 L70 30 L64 84 L50 94 L36 84 L30 30 Z', PURP, SW) + L('M50 6 L50 94 M30 30 L50 44 L70 30', 2.6) + F('M38 32 L48 42 L46 72 L38 64 Z', '#f3ebff') + star(76, 18, 8, WHITE)
 FIRE = (P('M10 50 Q30 30 60 30 Q90 30 92 50 Q90 70 60 70 Q30 70 10 50 Z', '#ffb35a', SW * .9)
         + P('M26 50 Q42 38 62 38 Q82 40 84 50 Q82 60 62 62 Q42 62 26 50 Z', GOLD, SW * .6)
@@ -108,7 +110,8 @@ def main():
     tiles.append(save(SHARD, 256, 256, os.path.join(ART, 'Relic', 'shard.png'))); print('shard')
     for k, svg in RESEARCH.items(): tiles.append(save(svg, 256, 256, os.path.join(ART, 'Research', k + '.png'))); print(k)
     tiles.append(save(FIRE, 192, 128, os.path.join(ART, 'Gen', 'fireball.png'), scale=1.92)); print('fireball')
-    tiles.append(save(BARRIER, 128, 192, os.path.join(ART, 'Gen', 'barrier.png'), scale=1.28)); print('barrier')   # 11-20 본진 울타리 한 칸 (BaseWall 이 세로로 쌓음)
+    tiles.append(save(BARRIER, 128, 192, os.path.join(ART, 'Gen', 'barrier.png'), scale=1.28)); print('barrier')
+    tiles.append(save(WHEEL, 128, 128, os.path.join(ART, 'Gen', 'wheel.png'))); print('wheel')   # 11-20 수정_01 울타리 바퀴   # 11-20 본진 울타리 한 칸 (BaseWall 이 세로로 쌓음)
     T = 160; cols = 6
     rows = (len(tiles) + cols - 1) // cols
     pv = Image.new('RGBA', (cols * T, rows * T), (236, 220, 184, 255))

@@ -71,13 +71,17 @@ namespace KachiGun.EditorTools
             Check(Id(Tactics.Active) == "syn_hunter" && System.Math.Abs(Tactics.CritChance - 40) < 1e-6, $"약점 포착: 치명타 확률 {Tactics.CritChance}% (+40)");
             H.Open<WeaponPopup>(); yield return Wait(0.35f);
             var wp = H.Get<WeaponPopup>();
-            Check(wp.SynergyShown.Contains(L.T("약점 포착")) && GameObject.Find("Tab_rift") && GameObject.Find("Tab_synergy") && GameObject.Find("SynergyBar"), $"총알 창: 탭 [총알|시너지|유물] · 시너지 띠 \"{wp.SynergyShown}\"");
+            Check(wp.SynergyShown.Contains(L.T("약점 포착")) && GameObject.Find("Tab_relic") && GameObject.Find("Tab_synergy") && wp.SynergyGlowOn && GameObject.Find("SynergyBar"), $"총알 창: 탭 [총알|시너지|유물] · 켜진 시너지 띠 = 금색 테두리 \"{wp.SynergyShown}\"");
             Capture("22a_weapon_synergy");
             Equip("single", "pierce", "laser", 5); H.Get<WeaponPopup>().Refresh(); yield return Wait(0.2f);
             Check(wp.SynergyShown.Contains("SSS"), $"SS 등급이면 띠에 \"{wp.SynergyShown}\"");
             Equip("single", "pierce", "laser");
             GameObject.Find("SynergyBar").GetComponent<Button>().onClick.Invoke(); yield return Wait(0.35f);
             Check(H.Get<SynergyListPopup>() && H.Get<SynergyListPopup>().gameObject.activeSelf && !wp.gameObject.activeSelf, "시너지 띠 → [시너지] 탭 (조합 정보)");
+            var sssNote = GameObject.Find("SssNote");
+            var hunterGlow = GameObject.Find("Syn_syn_hunter")?.transform.Find("ActiveGlow");
+            Check(sssNote && sssNote.GetComponentInChildren<Text>().text.Contains("SSS") && hunterGlow && hunterGlow.gameObject.activeSelf,
+                  "수정_01: [시너지] 탭 \"SSS 등급 총알부터 적용\" 상자 · 켜진 시너지 줄 금색 테두리");
             Capture("22b_synergy_list");
             CloseAll();
 
@@ -201,7 +205,16 @@ namespace KachiGun.EditorTools
             Check(Tactics.ResearchSlotsOpen == 2 && GM.EquipResearch("res_offline") == null && System.Math.Abs(GameManager.OfflineMaxSec / 3600 - (Tables.C("Offline_MaxHours", 8) + 0.8)) < 1e-6,
                   $"연구 슬롯 2번째 구매(2,900원) → 칸 2개 · 보급 최적화 장착 → 방치 최대 {GameManager.OfflineMaxSec / 3600:0.#}시간");
             H.Get<ResearchPopup>().Refresh(); yield return Wait(0.2f);
+            var rpop = H.Get<ResearchPopup>();
+            Check(rpop.SummaryShown.Contains(L.F("치명타 확률 +{0}%", 2)) && rpop.SummaryShown.Contains(L.F("방치 +{0}시간 · +{1}%p", 0.8, 4)) && GameObject.Find("CodexTglResearch").GetComponentInChildren<Text>().text == L.T("연구소"),
+                  $"수정_01 연구소: 탭 [도감 | 연구소] · 위 효과 합계 \"{rpop.SummaryShown}\"");
             Capture("22f_research");
+            GameObject.Find("ResInfo_res_crit_rate").GetComponent<Button>().onClick.Invoke(); yield return Wait(0.3f);
+            var rinfo = H.Get<ResearchInfoPopup>();
+            Check(rinfo && rinfo.gameObject.activeSelf && rinfo.BodyText.Contains(L.T("장착 중")) && rinfo.BodyText.Contains(U2.ResDesc(Tables.ResearchOf("res_crit_rate"), 2)),
+                  "연구 아이콘을 누르면 정보 창 (지금 효과 · 다음 레벨 · 비용 상자)");
+            Capture("22f2_research_info");
+            rinfo.Close(); yield return Wait(0.2f);
             ShopPopup.OpenFor("research_slot_3"); yield return Wait(0.3f);
             var shopNames = new List<string>(); foreach (var t in H.Get<ShopPopup>().GetComponentsInChildren<Text>()) shopNames.Add(t.text);
             Check(shopNames.Contains(L.T("연구 슬롯 3번째")) && !shopNames.Contains(L.T("연구 슬롯 2번째")) && !shopNames.Contains(L.T("연구 슬롯 4번째")) && shopNames.Contains(L.T("SSS 등급 랜덤 총알")),
@@ -348,12 +361,15 @@ namespace KachiGun.EditorTools
             Check(GM.RelicReady(Tables.Relics[fang]) && GM.RelicLevelUp(fang) == null && S.relicLv[fang] == 2 && S.relicPieces[fang] == 0, "조각 1개 → 송곳니 Lv.2");
             S.riftShards = 250; S.shardAdUsed = 0;
             H.Open<WeaponPopup>(); yield return Wait(0.25f);
-            GameObject.Find("Tab_rift").GetComponent<Button>().onClick.Invoke(); yield return Wait(0.35f);
+            GameObject.Find("Tab_relic").GetComponent<Button>().onClick.Invoke(); yield return Wait(0.35f);
             var rlp = H.Get<RelicPopup>();
             var wdot = GameObject.Find("Nav_weapon")?.transform.Find("Dot");
             Check(rlp.gameObject.activeSelf && wdot && wdot.gameObject.activeSelf && GameObject.Find("OwnBox"), "[총알] → [유물] 탭 · 보유 효과 상자 · 아래 [총알] 버튼 빨간 점 (무료 파편 남음)");
             Capture("22l_relic");
             RelicInfoPopup.Show(fang); yield return Wait(0.3f);
+            var rip = H.Get<RelicInfoPopup>();
+            Check(GameObject.Find("NowBox") && GameObject.Find("NextBox") && GameObject.Find("OwnBoxInfo") && rip.BodyText.Contains(U2.RelicDesc(Tables.Relics[fang], 2)),
+                  "수정_01 유물 정보: 지금 효과 · 다음 레벨 · 보유 효과를 네모 상자에");
             Capture("22m_relic_info");
             CloseAll();
             int shA = S.riftShards;
@@ -389,6 +405,11 @@ namespace KachiGun.EditorTools
             GM.CheatJumpChapter(7, true);   // 7-1 (화면 Stage 글자까지 맞게)
             yield return Wait(0.4f);
             var bw = BaseWall.I;
+            float frontCat = float.MinValue; foreach (var c in Squad.I.cats) frontCat = Mathf.Max(frontCat, c.transform.position.x);
+            Check(System.Math.Abs(BaseWall.FrontX - frontCat - Tables.C("Base_Gap", 2.1)) < 1e-3 && Tables.C("Base_Gap", 1) >= 2 && bw.WheelCount == 2,
+                  $"수정_01 울타리: 맨 앞 카피바라와 {BaseWall.FrontX - frontCat:0.0}칸 (한 마리 들어갈 만큼) · 위 · 아래 바퀴 {bw.WheelCount}개");
+            float wa0 = bw.WheelAngle; Field.I.Scroll(0.8f); yield return null; yield return null;
+            Check(bw.WheelAngle < wa0 - 30f, $"분대가 걸어가면(땅 0.8칸) 바퀴가 굴러감 {wa0:0} → {bw.WheelAngle:0}도");
             Check(BaseWall.On && bw && bw.Shown && bw.SegCount >= 3 && System.Math.Abs(bw.maxHp - Tables.C("Base_Hp", 100)) < 1e-6 && bw.hp > 0,
                   $"본진: 울타리 {(bw ? bw.SegCount : 0)}칸 · 체력 {(bw ? bw.hp : 0):0}/{(bw ? bw.maxHp : 0):0}");
             // 좀비가 울타리까지 와서 때림 (안 죽게 체력을 크게)
@@ -463,6 +484,44 @@ namespace KachiGun.EditorTools
             Capture("23d_notes");
             CloseAll(); yield return Wait(0.2f);
             Check(!H.GearDotOn, "설정 톱니 빨간 점 꺼짐");
+
+            // ---------- 수정_01: 유물 = 35-1 (균열 45-1 과 따로) ----------
+            int beB = S.bestEver;
+            S.bestEver = 169; GM.Notify();
+            Check(!GM.RelicOpen && GM.SummonRelic(1) != null && GM.ShardAdLeft == 0, "34-5 까지 유물 잠김");
+            S.bestEver = 170; S.shardAdUsed = 0; GM.Notify();
+            Check(GM.RelicOpen && !GM.RiftOpen && GM.ShardAdLeft > 0 && Tables.Unlock("relic")?.stageIdx == 170, "35-1 → 유물 열림 (차원 균열은 아직 · 광고 파편 가능)");
+            S.bestEver = beB; GM.Notify();
+
+            // ---------- 수정_01: 소탕 (모든 광고 제거 패키지 · 마지막에 깬 단계) ----------
+            bool noAds0 = S.noAds; int mt0 = S.mineTickets, bt0 = S.bossTickets, blv0 = S.bossLv; long sm0 = S.statMines; int fb1 = S.friendBest, ft0 = S.friendTickets, fau0 = S.friendAdUsed;
+            var flv0 = new List<int>(S.friendLv); var fc0 = new List<int>(S.friendCards); double gS = S.gems;
+            S.bestEver = 220; S.noAds = false; S.statMines = System.Math.Max(1L, S.statMines); S.mineTickets = 1; S.bossLv = 3; S.bossTickets = 1; S.friendBest = 5; S.friendTickets = 1;
+            Check(GM.SweepMine() == GameManager.NeedNoAdsMsg && S.mineTickets == 1, "광고 제거 패키지가 없으면 소탕 안 됨");
+            ConfirmPopup.Dungeon(ConfirmPopup.Kind.Mine); yield return Wait(0.3f);
+            var cpop = H.Get<ConfirmPopup>();
+            Check(cpop.SweepBtn && cpop.SweepBtn.gameObject.activeSelf && UIKit.LabelOf(cpop.SweepBtn).text.Contains(L.T("광고 제거 패키지")), "비밀던전 창 [시작] [소탕 (광고 제거 패키지)]");
+            CloseAll(); yield return Wait(0.2f);
+            S.noAds = true;
+            ConfirmPopup.Dungeon(ConfirmPopup.Kind.Boss); yield return Wait(0.3f);
+            Capture("24a_sweep_boss");
+            CloseAll(); yield return Wait(0.2f);
+            double mw = GM.MineSweepReward; int sw0 = GM.sweepCount;
+            Check(GM.SweepMine() == null && S.mineTickets == 0 && System.Math.Abs(S.gems - gS - mw) < 1e-6 && mw > 0, $"비밀던전 소탕: 티켓 1 → 0 · 다이아 +{mw}");
+            double bw2 = GM.BossSweepReward, g2 = S.gems;
+            Check(GM.SweepBoss() == null && S.bossTickets == 0 && System.Math.Abs(S.gems - g2 - bw2) < 1e-6 && System.Math.Abs(bw2 - Tables.BossRaid(2).reward * Tables.Buff("dungeon_ad_x2").mul) < 1e-6,
+                  $"보스 소탕: 마지막에 깬 Lv.3 보상 x광고 배율 = 다이아 +{bw2}");
+            int cards0 = 0; foreach (var c in S.friendCards) cards0 += c; foreach (var l in S.friendLv) cards0 += l;
+            H.Open<FriendDungeonPopup>(); yield return Wait(0.3f);
+            var fsw = GameObject.Find("FriendSweep");
+            Check(fsw && fsw.activeSelf, "친구 던전 창 [입장] [소탕 Lv.5]");
+            Capture("24b_sweep_friend");
+            fsw.GetComponent<Button>().onClick.Invoke(); yield return Wait(0.2f);
+            int cards1 = 0; foreach (var c in S.friendCards) cards1 += c; foreach (var l in S.friendLv) cards1 += l;
+            Check(S.friendTickets == 0 && cards1 - cards0 == Tables.FriendDgnCards(5) && GM.sweepCount == sw0 + 3, $"친구 던전 소탕: 입장 1 → 0 · 카드 +{cards1 - cards0} (Lv.5)");
+            CloseAll(); yield return Wait(0.2f);
+            S.noAds = noAds0; S.mineTickets = mt0; S.bossTickets = bt0; S.bossLv = blv0; S.statMines = sm0; S.friendBest = fb1; S.friendTickets = ft0; S.friendAdUsed = fau0;
+            S.friendLv.Clear(); S.friendLv.AddRange(flv0); S.friendCards.Clear(); S.friendCards.AddRange(fc0); S.gems = gS; S.bestEver = beB; GM.Notify();
             GM.ClearTargets();
             BaseWall.Invincible = true;
         }
