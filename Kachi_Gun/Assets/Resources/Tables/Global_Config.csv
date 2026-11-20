@@ -178,8 +178,8 @@ Rift_Titan_Hp,1.5,배,2차 균열,Rift.xlsx,11-20 밸런스: 거신 균열 보�
 Dragon_Again,0.6,초,2차 유물,Rift.xlsx,11-20 차원 시계: 화염구 한 번 더 = 이 초 뒤
 Phantom_Gap,15,초,2차 유물,Rift.xlsx,11-20 무한의 카피바라: 환영 카피가 나오는 간격
 Phantom_Time,5,초,2차 유물,Rift.xlsx,11-20 무한의 카피바라: 환영 카피가 쏘는 시간
-Phantom_X,-1.1,칸,2차 유물,Rift.xlsx,"11-20 환영 카피 자리 = 리더 + (X, Y)"
-Phantom_Y,1,칸,2차 유물,Rift.xlsx,"11-20 환영 카피 자리 = 리더 + (X, Y)"
+Phantom_X,-0.7,칸,2차 유물,Rift.xlsx,"11-20 환영 카피 자리 = 리더 + (X, Y)"
+Phantom_Y,0.85,칸,2차 유물,Rift.xlsx,"11-20 환영 카피 자리 = 리더 + (X, Y)"
 Syn_Slow_Pct,40,%,2차 전투,Synergy.xlsx,11-20 제압 사격 감속: 이동 속도 - 이 %
 Syn_Slow_Time,2,초,2차 전투,Synergy.xlsx,11-20 제압 사격 감속 시간
 Base_On,1,0/1,본진,Config.xlsx,11-20 본진 시스템.docx: 1 = 분대 앞 덩굴 울타리 · 좀비가 때리면 본진 체력이 줄고 0 이면 스테이지 실패 (마지막으로 깬 스테이지로) · 0 = 예전

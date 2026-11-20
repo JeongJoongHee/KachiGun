@@ -190,7 +190,7 @@ namespace KachiGun
             Destroy(phantom.gameObject);
             phantom = null;
         }
-        static Vector2 PhantomOffset => new((float)Tables.C("Phantom_X", -1.1), (float)Tables.C("Phantom_Y", 1.0));
+        static Vector2 PhantomOffset => new((float)Tables.C("Phantom_X", -0.7), (float)Tables.C("Phantom_Y", 0.85));
 
         // =====================================================================
         // 좀비 도감 (15-1)

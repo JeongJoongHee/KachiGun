@@ -309,7 +309,7 @@ namespace KachiGun
         public void MakeGhost(double mul)
         {
             dmgMul = mul;
-            var c = new Color(0.78f, 0.86f, 1f, 0.6f);
+            var c = new Color(0.8f, 0.88f, 1f, 0.75f);
             sr.color = c; gunSr.color = c;
             if (rig) rig.sr.color = c;
             if (angrySr) angrySr.color = c;

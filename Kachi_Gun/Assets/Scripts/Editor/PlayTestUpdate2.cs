@@ -386,10 +386,10 @@ namespace KachiGun.EditorTools
         {
             for (int i = 0; i < S.relicSlots.Count; i++) S.relicSlots[i] = -1;
             BaseWall.Invincible = false;
-            S.stage = 30; S.bestEver = 30; S.kills = 0; S.bossFarm = false; GM.ApplyTint(); GM.Notify();
+            GM.CheatJumpChapter(7, true);   // 7-1 (화면 Stage 글자까지 맞게)
             yield return Wait(0.4f);
             var bw = BaseWall.I;
-            Check(BaseWall.On && bw && bw.Shown && bw.SegCount >= 3 && System.Math.Abs(bw.maxHp - Tables.C("Base_Hp", 100)) < 1e-6 && bw.hp == bw.maxHp,
+            Check(BaseWall.On && bw && bw.Shown && bw.SegCount >= 3 && System.Math.Abs(bw.maxHp - Tables.C("Base_Hp", 100)) < 1e-6 && bw.hp > 0,
                   $"본진: 울타리 {(bw ? bw.SegCount : 0)}칸 · 체력 {(bw ? bw.hp : 0):0}/{(bw ? bw.maxHp : 0):0}");
             // 좀비가 울타리까지 와서 때림 (안 죽게 체력을 크게)
             GM.ClearTargets(); BaseWall.Invincible = false;

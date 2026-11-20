@@ -150,11 +150,11 @@ th,td{border:1px solid var(--line);padding:5px 8px;text-align:center} th{backgro
 </ul>
 
 <h2>화면</h2>
-<div class="box" id="shotsNote">Unity 가 열려 있어서 이번엔 컴파일 검사만 했습니다. Unity 를 닫아 주시면 자동 시험(본진 · 업데이트 내용 · 새 시너지 · 연구 · 유물 줄 포함)을 돌리고 캡처를 여기에 넣겠습니다.</div>
+<div class="box ok" id="shotsNote">Unity 배치 자동 시험 <b>402줄 errors=0</b> (새 줄: 본진 9 · 업데이트 내용 3 · 시너지 10 · 연구 7 · 유물 6 · 친구 던전 1 등) · 아래 캡처는 그 시험에서 찍은 화면입니다.</div>
 <div class="shots" id="shots"></div>
 <script>
 (function(){
-  var SHOTS=[];
+  var SHOTS=[["본진_밸런스_적용_그림/23a_base_wall.jpg", "본진 — 분대 앞 덩굴 울타리 · 좀비가 멈춰 때림 · 위 체력 막대"], ["본진_밸런스_적용_그림/23b_base_broken.jpg", "본진이 무너짐 → 6-5 로 물러나 반복 사냥 · [다음 스테이지 도전]"], ["본진_밸런스_적용_그림/22p_phantom.jpg", "무한의 카피바라 — 반투명 환영 카피 (가운데 카피바라 왼쪽 위)"], ["본진_밸런스_적용_그림/22b_synergy_list.jpg", "[시너지] 탭 — 새 효과 10종"], ["본진_밸런스_적용_그림/22l_relic.jpg", "[유물] 탭 — 새 12종 (방패 · 환영 카피 그림)"], ["본진_밸런스_적용_그림/22m_relic_info.jpg", "유물 정보 — 지금 → 다음 레벨"], ["본진_밸런스_적용_그림/23c_settings_notes.jpg", "설정 — [업데이트 내용] · 톱니 빨간 점"], ["본진_밸런스_적용_그림/23d_notes.jpg", "업데이트 내용 창 (1.0.19)"]];
   var g=document.getElementById('shots');
   SHOTS.forEach(function(s){ var f=document.createElement('figure'); f.innerHTML='<a href="'+s[0]+'" target="_blank"><img src="'+s[0]+'" loading="lazy"></a><figcaption>'+s[1]+'</figcaption>'; g.appendChild(f); });
   // 저장 형식: {"c":{항목id:true}, "n":{항목id:"의견"}} — python tools/todo_checks.py 본진_밸런스_적용.html 로 읽음
