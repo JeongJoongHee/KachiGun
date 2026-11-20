@@ -419,6 +419,7 @@ EN.update({
     '차원 균열이 열렸어! 매일 바뀌는 변이를 이겨 내고 파편을 모으자!': 'Dimension Rift! Beat the daily mutation and collect shards!',
 })
 EN.update({'도전 던전': 'Challenge Dungeon', '무기 (총알 뽑기/합성)': 'Ammo (draw / merge)', '반복 미션': 'Missions', '공격/골드 x2 버프': 'ATK / Gold x2 Buff', '보급품 (수집품)': 'Supplies', '보스 던전': 'Boss Dungeon', '친구 던전 (카피친구)': 'Friend Dungeon (CapyFriends)', '분대 탄종 시너지': 'Squad Synergy', '좀비 도감 · 전술 연구소': 'Zombie Codex · Tactics Lab', '차원 균열 (2부)': 'Dimension Rift (Part 2)'})   # 11-20 해금 안내 창 제목 (Content_Name)
+EN.update({'좀비다! 잠시 멈춰!': 'Zombies! Hold it!', '멈춰! 여기서 막자!': "Stop! Let's hold them here!", '좀비 떼 발견! 다들 멈춰!': 'Zombie horde! Everyone stop!'})   # 11-20 Halt 대사
 
 
 def code_strings():

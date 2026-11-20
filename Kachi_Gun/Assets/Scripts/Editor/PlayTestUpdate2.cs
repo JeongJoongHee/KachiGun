@@ -508,6 +508,30 @@ namespace KachiGun.EditorTools
             UnlockIntroPopup.AutoSkip = true;
             S.bestEver = beI; GM.Notify(); yield return Wait(0.2f);
 
+            // ---------- 11-20 의견: 스테이지에서 좀비를 만나면 "좀비다! 잠시 멈춰!" · 고정해서 싸움 → 모두 잡으면 다시 전진(잠깐 텀) ----------
+            BaseWall.Invincible = true;
+            GM.CheatJumpChapter(3, true); yield return Wait(0.3f);
+            GameManager.HoldFire = true;   // 시험 분대가 세서 스테이지가 바로 넘어가지 않게 사격만 잠시 멈춤
+            int hc0 = GM.haltCount;
+            int Alive() { int n = 0; foreach (var t in Target.All) if (t is Zombie z && z.Alive) n++; return n; }
+            yield return WaitUntil(() => GM.stageHold, 25f);
+            yield return null; yield return null;
+            Check(GM.stageHold && GM.haltCount > hc0 && !GM.advancing && Tables.C("Stage_Hold", 0) == 1, $"좀비를 만나면 멈춤 · 말풍선 \"{Speech.I.TextOf(Squad.I.Leader)}\" · 그 스테이지는 서서 싸움");
+            Capture("26a_halt");
+            yield return Wait(1.0f);
+            Check(!GM.advancing, "앞 좀비를 잡아도 스테이지가 끝날 때까지 고정 (다시 걸어가지 않음)");
+            GameManager.HoldFire = false;
+            GM.ClearTargets(); S.kills = GM.Quota;
+            yield return WaitUntil(() => GM.stageWalkT > 0, 3f);
+            yield return Wait(0.3f);
+            Check(S.stage == 11 && GM.advancing && !GM.stageHold && Alive() == 0, $"스테이지를 깨면 다시 전진 (Stage {SaveData.StageName(S.stage)}) · 걷는 동안 좀비 없음 ({Alive()})");
+            Capture("26b_walk");
+            yield return WaitUntil(() => GM.stageWalkT <= 0, 4f);
+            yield return WaitUntil(() => Alive() > 0, 8f);
+            Check(Alive() > 0, $"{Tables.C("Stage_Walk_Time", 0)}초 걸은 뒤 다음 스테이지 좀비");
+            BaseWall.Invincible = false;
+            S.bestEver = beI; GM.Notify();
+
             // ---------- 수정_01: 유물 = 35-1 (균열 45-1 과 따로) ----------
             int beB = S.bestEver;
             S.bestEver = 169; GM.Notify();

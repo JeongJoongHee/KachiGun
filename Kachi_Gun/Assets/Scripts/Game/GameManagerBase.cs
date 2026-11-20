@@ -39,6 +39,7 @@ namespace KachiGun
                 foreach (var t in Target.All.ToArray()) if (t is Zombie z && z.Alive) { if (z.isBoss) continue; z.Retreat(); }
                 if (bossPhase) { BossFail(); RefillBase(); return; }
                 int before = S.stage;
+                stageHold = false; stageWalkT = 0;
                 S.stage = Math.Max(0, before - 1);
                 S.kills = 0;
                 S.bossFarm = before > 0;     // 1-1 은 물러날 곳이 없어 그대로 다시

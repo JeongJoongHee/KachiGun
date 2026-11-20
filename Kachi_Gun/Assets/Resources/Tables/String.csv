@@ -766,6 +766,9 @@ Stage 35-1 에서 열립니다,Unlocks at Stage 35-1,Unlock_Roadmap.Lock_Toast_M
 ㅇㅋ 기달!,"OK, wait for us!",Speech_Lines.Text
 차원문이 열렸다! 2부 시작이야!,The rift is open! Part 2 begins!,Speech_Lines.Text
 저 너머에서 처음 보는 좀비들이 와!,New zombies are coming through!,Speech_Lines.Text
+좀비다! 잠시 멈춰!,Zombies! Hold it!,Speech_Lines.Text
+멈춰! 여기서 막자!,Stop! Let's hold them here!,Speech_Lines.Text
+좀비 떼 발견! 다들 멈춰!,Zombie horde! Everyone stop!,Speech_Lines.Text
 토끼,Rabbit,Friend_List.Name
 다람쥐,Squirrel,Friend_List.Name
 햄스터,Hamster,Friend_List.Name

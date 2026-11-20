@@ -105,6 +105,11 @@ namespace KachiGun
         public static bool TravelOn => Tables.C("Travel_On", 1) >= 0.5;
         public static float AdvanceSpeed => Mathf.Max(0.1f, (float)Tables.C("Advance_Speed", 1.6));
         public bool advancing;          // 분대가 걷는 중 (땅이 흐름)
+        /// <summary>11-20 의견: 그 스테이지에서 좀비를 만나 멈춰 섬 (스테이지가 끝날 때까지) · 스테이지를 깬 뒤 걸어가는 남은 시간</summary>
+        public bool stageHold;
+        public float stageWalkT;
+        public int haltCount;   // 시험용
+        public static bool StageHoldOn => Tables.C("Stage_Hold", 1) >= 0.5;
         public bool traveling;          // 보스 처치 뒤 다음 맵으로 이동 중
         float travelT, travelSpeed;
         bool travelSwapped;
@@ -130,6 +135,14 @@ namespace KachiGun
                 else { AdvanceStage(); return; }
             }
 
+            // 11-20 본진_밸런스 의견: 스테이지를 깨면 잠깐 앞으로 걸어감(Stage_Walk_Time) — 그동안 좀비가 안 나옴 (전진 연출)
+            if (AdvanceMode && stageWalkT > 0 && !bossPhase)
+            {
+                stageWalkT -= dt;
+                advancing = true;
+                if (!Demo) Field.I.Scroll(AdvanceSpeed * dt);
+                return;
+            }
             if (AdvanceMode) AdvanceTick(dt); else advancing = false;
 
             // 보스 제한 시간: 못 잡으면 보스가 물러나고 반복 사냥 (11-15 전진 중 = 아직 보스에게 다가가는 중이면 시간이 안 감)
@@ -170,7 +183,15 @@ namespace KachiGun
         /// <summary>11-15 분대 앞 사정거리 x Advance_Engage 안에 좀비가 있으면 멈춰 쏘고, 없으면 걸어 나감 (땅이 왼쪽으로 흐름)</summary>
         void AdvanceTick(float dt)
         {
-            advancing = !Engaged();
+            // 11-20 의견 "스테이지가 넘어가면 '좀비다! 잠시 멈춰!' 하고 자리를 고정해 전투 → 모두 잡으면 다시 전진":
+            //   한 번 좀비를 만나면(Engaged) 그 스테이지가 끝날 때까지 서서 싸움 · 보스전은 예전대로(보스에게 다가감)
+            bool eng = Engaged();
+            if (eng && !stageHold && !bossPhase && StageHoldOn)
+            {
+                stageHold = true;
+                if (!S.bossFarm) { haltCount++; Speech.Say("Halt"); }
+            }
+            advancing = bossPhase || !StageHoldOn ? !eng : !stageHold && !eng;
             if (advancing && !Demo) Field.I.Scroll(AdvanceSpeed * dt);
             // 혹시 분대 뒤로 지나간 좀비(위·아래 끝에서 사정거리 밖)는 치움 — 보상 없음
             float back = -Field.I.ViewHalfW - 2f;
@@ -399,6 +420,7 @@ namespace KachiGun
         void StartBoss()
         {
             bossPhase = true;
+            stageHold = false;
             bossTime = BossTimeMax;
             bossIntroDone = bossHurtSaid = false;
             bossTalkT = BossTalkGap();
@@ -523,6 +545,8 @@ namespace KachiGun
             boss = null;
             S.statStages++;
             S.bestEver = Math.Max(S.bestEver, S.stage);
+            stageHold = false;
+            if (!fromBoss && AdvanceMode && StageHoldOn) { stageWalkT = Mathf.Max(0f, (float)Tables.C("Stage_Walk_Time", 1.8)); spawnQueue.Clear(); spawnT = 0; }
             RefillBase();   // 11-20 본진 체력 가득
             bool newChapter = S.stage / 5 != before / 5;
             string biome = L.T(Tables.Chapter(S.Chapter).biome);
