@@ -108,8 +108,8 @@ namespace KachiGun
         /// <summary>그 레벨의 유물 설명 (값 넣음)</summary>
         public static string RelicDesc(RelicRow r, int lv)
         {
-            double v = Tables.RelicVal(r, Math.Max(1, lv));
-            return L.F(r.desc, r.key == "Mag" ? Math.Max(1, Math.Round(v)).ToString("0") : v.ToString(r.key == "Clock" || r.key == "Crown" ? "0.##" : "0.#"), Tables.RelicVal2(r, Math.Max(1, lv)).ToString("0.#"));
+            int l = Math.Max(1, lv);
+            return L.F(r.desc, Tables.RelicVal(r, l).ToString("0.#"), Tables.RelicVal2(r, l).ToString("0.#"), Tables.RelicVal3(r, l).ToString("0.#"));
         }
         public static string ResDesc(ResearchRow r, int lv) => L.F(r.desc, Tables.ResearchVal(r, lv).ToString("0.#"), Tables.ResearchVal2(r, lv).ToString("0.#"));
     }
@@ -166,11 +166,10 @@ namespace KachiGun
             tabs?.Refresh();
             var act = Tactics.Active;
             var near = act == null ? Tactics.Match(S.slots, true) : null;   // 조합은 맞는데 등급이 모자람
-            double c = Tactics.Crown;
             head.text = !Tactics.SynergyOpen ? GM.LockMsg("synergy")
                       : (act != null ? L.F("지금: {0}", $"<color=#B07A10>{L.T(act.name)}</color>")
                          : near != null ? L.F("지금: {0} — 세 칸 모두 {1} 등급 이상이면 켜짐", $"<color=#9a8a7a>{L.T(near.name)}</color>", Tables.GradeName(Tactics.MinGrade)) : L.T("지금: 없음")) + "\n<size=26>" +
-                        L.F("장착 3칸 탄종 조합 · {0} 등급 이상 3칸 · 여러 개가 맞으면 위쪽 하나만", Tables.GradeName(Tactics.MinGrade)) + (c > 1.001 ? " · " + L.F("카피바라 왕관 x{0}", c.ToString("0.##")) : "") + "</size>";
+                        L.F("장착 3칸 탄종 조합 · {0} 등급 이상 3칸 · 여러 개가 맞으면 위쪽 하나만", Tables.GradeName(Tactics.MinGrade)) + "</size>";
             foreach (var (r, bg) in rows) bg.color = act != null && act.id == r.id ? new Color(1f, 0.9f, 0.55f) : Color.white;
         }
     }

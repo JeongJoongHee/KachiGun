@@ -39,6 +39,8 @@ namespace KachiGun
         Text bombCap;
         readonly Card[] cards = new Card[3];
         readonly Dictionary<string, SideBtn> side = new();
+        GameObject gearDot;   // 11-20 설정 톱니 빨간 점 (안 본 업데이트 내용)
+        public bool GearDotOn => gearDot && gearDot.activeSelf;
         Button buffAtk, buffGold;
         Text buffAtkT, buffGoldT;
         RectTransform paw;
@@ -110,6 +112,9 @@ namespace KachiGun
             // 설정
             var gear = UIKit.TileBtn(root, Art.Kit("i_gear_w"), new Vector2(92, 98), 0.6f, () => Open<SettingsPopup>(), "Settings");
             ((RectTransform)gear.transform).Place(0, 1, new Vector2(22, -108), new Vector2(92, 98), new Vector2(0, 1));
+            gearDot = UIKit.KitImg(gear.transform, "badge", new Vector2(34, 34), "Dot").gameObject;   // 11-20 안 본 업데이트 내용
+            ((RectTransform)gearDot.transform).Place(1, 1, new Vector2(-6, -6), new Vector2(34, 34), new Vector2(0.5f, 0.5f));
+            gearDot.SetActive(false);
             // 챕터 마디 5개 + 진행 표시
             stageGroup = UIKit.Rect(root, "StageGroup").Place(0.5f, 1f, new Vector2(0, -110), new Vector2(560, 280), new Vector2(0.5f, 1f));
             var line = UIKit.KitImg(stageGroup, "bar_track", new Vector2(480, 22), "Line");
@@ -630,6 +635,7 @@ namespace KachiGun
             side["mine"].dot.SetActive(GM.MineOpen && S.mineTickets > 0);
             side["boss"].dot.SetActive(GM.BossRaidOpen && S.bossTickets > 0);
             side["shop"].dot.SetActive(GM.Unlocked("shop") && GM.AdGemsLeft > 0);
+            if (gearDot) gearDot.SetActive(GM.NotesUnseen);   // 11-20 업데이트 내용
             if (autoState)
             {
                 autoState.text = S.autoUpgrade ? (S.autoOn ? "ON" : "OFF") : "";
@@ -640,9 +646,10 @@ namespace KachiGun
 
             pctFill.rectTransform.anchorMax = new Vector2(Mathf.Max(0.03f, GM.StageProgress), 1);
             pctFill.sprite = Art.Kit(GM.bossPhase ? "bar_red" : "bar_green");
-            pctText.text = GM.bossPhase ? L.F("보스! {0}초", Mathf.CeilToInt(GM.bossTime)) : GM.BossFarm ? L.T("반복 사냥 중 — 강화 후 보스 도전!") : Mathf.FloorToInt(GM.StageProgress * 100) + "%";
+            pctText.text = GM.bossPhase ? L.F("보스! {0}초", Mathf.CeilToInt(GM.bossTime)) : GM.BossFarm ? (GM.FarmRetryNext ? L.T("반복 사냥 중 — 강화 후 다시 도전!") : L.T("반복 사냥 중 — 강화 후 보스 도전!")) : Mathf.FloorToInt(GM.StageProgress * 100) + "%";
             bool showBoss = GM.mode == GameManager.Mode.Stage && GM.BossFarm && !GM.bossPhase;
             if (bossBtn.gameObject.activeSelf != showBoss) bossBtn.gameObject.SetActive(showBoss);
+            if (showBoss) { string bt = GM.FarmRetryNext ? L.T("다음 스테이지 도전") : L.T("보스 도전"); var bl = UIKit.LabelOf(bossBtn); if (bl.text != bt) bl.text = bt; }   // 11-20 본진이 무너져 물러났으면
             if (GM.eco && ecoInfo) ecoInfo.text = $"Stage {SaveData.StageName(S.stage)}\n{L.T("골드")} {Num.F(S.gold)}";
 
             RefreshBossBar();

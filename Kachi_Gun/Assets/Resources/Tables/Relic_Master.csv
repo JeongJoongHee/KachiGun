@@ -1,13 +1,13 @@
-﻿Id,Grade,Name,Desc,Weight,Effect_Key,Val_Lv1,Val_Lv10,Val2_Lv1,Val2_Lv10,Icon,Note
-rel_hourglass,Rare,황금 모래시계,보스전 · 던전 제한 시간 +{0}초,1,Time,3,8,0,0,rel_hourglass,Grade: Rare 희귀 · Epic 영웅 · Legend 전설 (확률 = Config Relic_Rate_*) · Weight = 같은 등급 안 비중 · 효과는 Lv1 → Lv10 고르게
-rel_pouch,Rare,도적의 주머니,스테이지 골드 +{0}% · 돈가방 출현 +{1}%,1,Pouch,25,80,50,50,rel_pouch,Grade: Rare 희귀 · Epic 영웅 · Legend 전설 (확률 = Config Relic_Rate_*) · Weight = 같은 등급 안 비중 · 효과는 Lv1 → Lv10 고르게
-rel_fang,Rare,날카로운 송곳니,치명타 확률 +{0}%,1,Crit,5,15,0,0,rel_fang,Grade: Rare 희귀 · Epic 영웅 · Legend 전설 (확률 = Config Relic_Rate_*) · Weight = 같은 등급 안 비중 · 효과는 Lv1 → Lv10 고르게
-rel_boots,Rare,가벼운 부츠,분대 전진 속도 +{0}%,1,Advance,20,50,0,0,rel_boots,Grade: Rare 희귀 · Epic 영웅 · Legend 전설 (확률 = Config Relic_Rate_*) · Weight = 같은 등급 안 비중 · 효과는 Lv1 → Lv10 고르게
-rel_keg,Epic,화약통 인형,폭발 범위 +{0}% · 폭발 피해 +{1}%,1,Keg,15,40,20,60,rel_keg,Grade: Rare 희귀 · Epic 영웅 · Legend 전설 (확률 = Config Relic_Rate_*) · Weight = 같은 등급 안 비중 · 효과는 Lv1 → Lv10 고르게
-rel_horn,Epic,광전사의 뿔,보스 체력 50% 이하일 때 공격력 +{0}%,1,Horn,20,60,0,0,rel_horn,Grade: Rare 희귀 · Epic 영웅 · Legend 전설 (확률 = Config Relic_Rate_*) · Weight = 같은 등급 안 비중 · 효과는 Lv1 → Lv10 고르게
-rel_crystal,Epic,얼음 수정,좀비가 나오면 2초 동안 이동 속도 -{0}%,1,Crystal,30,50,0,0,rel_crystal,Grade: Rare 희귀 · Epic 영웅 · Legend 전설 (확률 = Config Relic_Rate_*) · Weight = 같은 등급 안 비중 · 효과는 Lv1 → Lv10 고르게
-rel_clover,Epic,행운의 클로버,총알 분해 다이아 +{0}% · 합성할 때 {1}% 확률로 D 총알 하나 더,1,Clover,20,60,3,12,rel_clover,Grade: Rare 희귀 · Epic 영웅 · Legend 전설 (확률 = Config Relic_Rate_*) · Weight = 같은 등급 안 비중 · 효과는 Lv1 → Lv10 고르게
-rel_dragon,Legend,용의 심장,8초마다 리더가 화염구 (분대 초당 피해 x{0}% 범위 피해),1,Dragon,300,600,0,0,rel_dragon,Grade: Rare 희귀 · Epic 영웅 · Legend 전설 (확률 = Config Relic_Rate_*) · Weight = 같은 등급 안 비중 · 효과는 Lv1 → Lv10 고르게
-rel_clock,Legend,차원 시계,번개 · 빙결 · 연쇄 폭발 확률 x{0},1,Clock,1.3,1.8,0,0,rel_clock,Grade: Rare 희귀 · Epic 영웅 · Legend 전설 (확률 = Config Relic_Rate_*) · Weight = 같은 등급 안 비중 · 효과는 Lv1 → Lv10 고르게
-rel_crown,Legend,카피바라 왕관,분대 시너지 효과 x{0},1,Crown,1.4,2,0,0,rel_crown,Grade: Rare 희귀 · Epic 영웅 · Legend 전설 (확률 = Config Relic_Rate_*) · Weight = 같은 등급 안 비중 · 효과는 Lv1 → Lv10 고르게
-rel_mag,Legend,무한의 탄창,{0}발 쏠 때마다 총알 1발 더,1,Mag,6,3,0,0,rel_mag,Grade: Rare 희귀 · Epic 영웅 · Legend 전설 (확률 = Config Relic_Rate_*) · Weight = 같은 등급 안 비중 · 효과는 Lv1 → Lv10 고르게
+﻿Id,Grade,Name,Desc,Weight,Effect_Key,Val_Lv1,Val_Lv10,Val2_Lv1,Val2_Lv10,Val3_Lv1,Val3_Lv10,Icon,Note
+rel_hourglass,Rare,황금 모래시계,보스전 · 던전 제한 시간 +{0}초,1,Time,3,8,0,0,0,0,rel_hourglass,Grade: Rare 희귀 · Epic 영웅 · Legend 전설 (확률 = Config Relic_Rate_*) · Weight = 같은 등급 안 비중 · 효과는 Lv1 → Lv10 고르게 · Desc {0}{1}{2} = Val · Val2 · Val3
+rel_pouch,Rare,도적의 주머니,골드 획득량 +{0}% (스테이지 · 방치 · 미션),1,Pouch,10,40,0,0,0,0,rel_pouch,Grade: Rare 희귀 · Epic 영웅 · Legend 전설 (확률 = Config Relic_Rate_*) · Weight = 같은 등급 안 비중 · 효과는 Lv1 → Lv10 고르게 · Desc {0}{1}{2} = Val · Val2 · Val3
+rel_fang,Rare,날카로운 송곳니,치명타 피해 +{0}% · 치명타 확률 +{1}%,1,Fang,20,80,3,8,0,0,rel_fang,Grade: Rare 희귀 · Epic 영웅 · Legend 전설 (확률 = Config Relic_Rate_*) · Weight = 같은 등급 안 비중 · 효과는 Lv1 → Lv10 고르게 · Desc {0}{1}{2} = Val · Val2 · Val3
+rel_shield,Rare,단단한 방패,본진 체력 +{0}%,1,Shield,20,80,0,0,0,0,rel_shield,Grade: Rare 희귀 · Epic 영웅 · Legend 전설 (확률 = Config Relic_Rate_*) · Weight = 같은 등급 안 비중 · 효과는 Lv1 → Lv10 고르게 · Desc {0}{1}{2} = Val · Val2 · Val3
+rel_keg,Epic,화약통 인형,일반 몬스터 피해 +{0}%,1,Keg,10,40,0,0,0,0,rel_keg,Grade: Rare 희귀 · Epic 영웅 · Legend 전설 (확률 = Config Relic_Rate_*) · Weight = 같은 등급 안 비중 · 효과는 Lv1 → Lv10 고르게 · Desc {0}{1}{2} = Val · Val2 · Val3
+rel_horn,Epic,광전사의 뿔,보스 몬스터 피해 +{0}%,1,Horn,10,40,0,0,0,0,rel_horn,Grade: Rare 희귀 · Epic 영웅 · Legend 전설 (확률 = Config Relic_Rate_*) · Weight = 같은 등급 안 비중 · 효과는 Lv1 → Lv10 고르게 · Desc {0}{1}{2} = Val · Val2 · Val3
+rel_crystal,Epic,얼음 수정,본진을 때린 좀비를 {0}% 확률로 3초 동안 공격 속도 -{1}%,1,Crystal,20,60,50,50,0,0,rel_crystal,Grade: Rare 희귀 · Epic 영웅 · Legend 전설 (확률 = Config Relic_Rate_*) · Weight = 같은 등급 안 비중 · 효과는 Lv1 → Lv10 고르게 · Desc {0}{1}{2} = Val · Val2 · Val3
+rel_clover,Epic,행운의 클로버,합성할 때 {0}% 확률로 D 등급 총알 하나 더,1,Clover,5,20,0,0,0,0,rel_clover,Grade: Rare 희귀 · Epic 영웅 · Legend 전설 (확률 = Config Relic_Rate_*) · Weight = 같은 등급 안 비중 · 효과는 Lv1 → Lv10 고르게 · Desc {0}{1}{2} = Val · Val2 · Val3
+rel_dragon,Legend,용의 심장,10초마다 하늘에서 화염구 (분대 초당 피해 x{0}% 범위 피해),1,Dragon,250,500,0,0,0,0,rel_dragon,Grade: Rare 희귀 · Epic 영웅 · Legend 전설 (확률 = Config Relic_Rate_*) · Weight = 같은 등급 안 비중 · 효과는 Lv1 → Lv10 고르게 · Desc {0}{1}{2} = Val · Val2 · Val3
+rel_clock,Legend,차원 시계,용의 심장 화염구를 {0}% 확률로 한 번 더,1,Clock,20,60,0,0,0,0,rel_clock,Grade: Rare 희귀 · Epic 영웅 · Legend 전설 (확률 = Config Relic_Rate_*) · Weight = 같은 등급 안 비중 · 효과는 Lv1 → Lv10 고르게 · Desc {0}{1}{2} = Val · Val2 · Val3
+rel_crown,Legend,카피바라 왕관,공격력 · 공격속도 +{0}% · 치명타 확률 +{1}% · 치명타 피해 +{2}%,1,Crown,5,15,3,8,10,40,rel_crown,Grade: Rare 희귀 · Epic 영웅 · Legend 전설 (확률 = Config Relic_Rate_*) · Weight = 같은 등급 안 비중 · 효과는 Lv1 → Lv10 고르게 · Desc {0}{1}{2} = Val · Val2 · Val3
+rel_phantom,Legend,무한의 카피바라,15초마다 환영 카피가 5초 동안 지원 사격 (리더 피해의 {0}%),1,Phantom,100,300,0,0,0,0,rel_phantom,Grade: Rare 희귀 · Epic 영웅 · Legend 전설 (확률 = Config Relic_Rate_*) · Weight = 같은 등급 안 비중 · 효과는 Lv1 → Lv10 고르게 · Desc {0}{1}{2} = Val · Val2 · Val3

@@ -90,8 +90,6 @@ namespace KachiGun
             // 발밑 그림자 (기어 다니는 좀비는 몸이 길어서 넓게)
             z.shadow = Art.Shadow(go.transform, r.shadowW * scaleMul, r.shadowH * scaleMul);
             z.shadowScale = z.shadow.transform.localScale;
-            // 11-20 얼음 수정: 나온 뒤 Crystal_Time 초 동안 느림 (보스 제외)
-            if (!boss && Tactics.CrystalSlow > 0) z.Slow((float)Tactics.CrystalSlow / 100f, (float)Tables.C("Crystal_Time", 2));
             return z;
         }
 
@@ -121,6 +119,14 @@ namespace KachiGun
                 bool adv = GameManager.I != null && GameManager.I.AdvanceMode;
                 float stop = adv && isBoss ? Mathf.Max(stopDist, (float)Tables.C("Boss_Stop_Dist", 4.0)) : stopDist;
                 float left = Pos.x - (front + stop);
+                // 11-20 본진: 보스가 아니면 울타리 앞(울타리 + 몸 반지름 + 조금씩 다른 거리)까지 와서 멈추고 때림
+                atWall = false;
+                if (!isBoss && BaseWall.Active)
+                {
+                    float wx = BaseWall.FrontX;
+                    left = Pos.x - (wx + radius * 0.7f + Mathf.Max(0f, stopDist - row.stopMin) * 0.25f);
+                    atWall = left <= 0.05f && Pos.x <= wx + radius + (float)Tables.C("Base_Reach", 1.2);
+                }
                 // 11-15 전진(Advance_On): 무리는 다 같이 Horde_Approach_Speed 로 천천히 (빠른 좀비만 튀어나와 무리가 풀리지 않게)
                 float sp = adv ? Mathf.Min(speed, ApproachSpeed) : speed;
                 if (Treadmill) want = TreadmillStop ? 0f : speed;
@@ -150,6 +156,7 @@ namespace KachiGun
                     walkDist += Mathf.Max(0f, before.x - transform.position.x) / stride;   // 앞으로 간 만큼만 걸음 (옆으로 밀린 건 빼고)
                 }
             }
+            AttackTick(dt);
             walkW = Mathf.MoveTowards(walkW, moving ? 1f : 0f, dt * (moving ? 6f : 3.5f));
             sr.flipX = flash.flipX = dir < 0;
 
@@ -211,8 +218,51 @@ namespace KachiGun
                 }
             }
 
+            if (lungeT > 0)
+            {
+                // 때리는 몸짓: 울타리 쪽으로 확 숙였다 돌아옴
+                float k = Mathf.Sin(Mathf.Clamp01(1f - lungeT / LungeTime) * Mathf.PI);
+                body.localPosition += new Vector3(-0.2f * scale * k, -0.03f * scale * k, 0);
+                body.localRotation *= Quaternion.Euler(0, 0, 9f * k);
+            }
+
             UpdateFlash(dt);
             if (frostSr && frostSr.enabled && slowEnd <= Time.time) frostSr.enabled = false;
+        }
+
+        // ---------- 11-20 본진: 울타리 앞에서 때리기 ----------
+        bool atWall;
+        float atkT = -1f, lungeT, atkSlowEnd, atkSlowK;
+        const float LungeTime = 0.28f;
+        /// <summary>지금 울타리를 때리는 중 (시험용)</summary>
+        public bool AtWall => atWall && !dead;
+        /// <summary>얼음 수정으로 공격 속도가 느려진 동안</summary>
+        public bool AttackSlowed => atkSlowEnd > Time.time;
+
+        void AttackTick(float dt)
+        {
+            if (lungeT > 0) lungeT -= dt;
+            if (!atWall || isBoss || standStill || BaseWall.I == null) { atkT = -1f; return; }
+            float gap = Mathf.Max(0.2f, (float)Tables.C("Base_Hit_Gap", 1.0));
+            if (atkT < 0) atkT = gap * Random.Range(0.3f, 1f);   // 처음 닿으면 조금 뒤에 첫 대
+            float rate = AttackSlowed ? 1f - atkSlowK : 1f;
+            atkT -= dt * rate;
+            if (atkT > 0) return;
+            atkT = gap * Random.Range(0.85f, 1.15f);
+            lungeT = LungeTime;
+            double dmg = Tables.C("Base_Hit_Dmg", 1) * (row != null ? System.Math.Max(0.5, row.hpMul) : 1.0);
+            if (BaseWall.I.Hit(this, dmg))
+            {
+                Fx.I?.Spark(new Vector2(BaseWall.FrontX - 0.1f, Center.y), false);
+                // 얼음 수정: 때린 좀비를 확률로 Crystal_Time 초 동안 공격 속도 - %
+                double cp = Tactics.CrystalChance;
+                if (cp > 0 && Random.value * 100 < cp)
+                {
+                    atkSlowEnd = Time.time + (float)Tables.C("Crystal_Time", 3);
+                    atkSlowK = Mathf.Clamp01((float)Tactics.CrystalSlow / 100f);
+                    Slow(0f, (float)Tables.C("Crystal_Time", 3));   // 파란 빛만 (이동은 이미 멈춰 있음)
+                }
+            }
         }
 
         /// <summary>11-20 느리게 (빙결 · 얼음 수정): k = 줄이는 몫(0.4 = 40%), 더 센 쪽 · 더 늦게 끝나는 쪽으로. 파란 빛을 덮음 (좀비 색 칸은 색 번호를 숨겨 써서 건드리지 않음)</summary>
@@ -365,7 +415,7 @@ namespace KachiGun
         /// <summary>11-11 드럼통(Effect=Blast): 쓰러진 자리에서 펑 — 주변 좀비에게 이 좀비 최대 체력 x Drum_Blast_Mul (넉백 없음)</summary>
         void Blast()
         {
-            float rad = Tables.Cf("Drum_Blast_Radius") * Tactics.ExplodeRadiusMul;   // 11-20 화약통 인형 · 융단 폭격
+            float rad = Tables.Cf("Drum_Blast_Radius");
             if (rad <= 0 || GameManager.I == null) return;
             Vector2 c = Center;
             Fx.I?.Boom(c, rad);

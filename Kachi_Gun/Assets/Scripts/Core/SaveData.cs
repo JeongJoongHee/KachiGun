@@ -129,8 +129,10 @@ namespace KachiGun
                 LoadedFromBackup = d != null;
                 Debug.LogWarning(d != null ? "세이브 읽기 실패 → 예비 세이브로 불러옴" : "세이브·예비 세이브 둘 다 읽기 실패 → 새로 시작");
             }
+            bool fresh = d == null;
             d ??= new SaveData();
             d.Fix();
+            if (fresh && Tables.LatestNotes.Length > 0) d.iapOnce.Add("notes:" + Tables.LatestNotes);   // 11-20 새로 시작 = 업데이트 내용은 본 것으로 (빨간 점 없음)
             d.loadedLastSeen = d.lastSeen;
             d.loadedSavedAt = d.savedAt;
             d.loadedRealtime = Time.realtimeSinceStartup;

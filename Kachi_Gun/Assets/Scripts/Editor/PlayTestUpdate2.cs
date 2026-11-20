@@ -6,13 +6,14 @@ using UnityEngine.UI;
 namespace KachiGun.EditorTools
 {
     /// <summary>11-20 2차 업데이트 자동 시험 (PlayTest 10-2c) — 11-20 2차 수정(수정.docx · 기획서 의견) 기준:
-    /// 표 · 시너지(SSS 이상 · 15-1) · 치명타/처형/번개/빙결/연쇄 폭발 · 도감(25-1) · 연구소(장착 칸 · 연구 슬롯 결제) · 차원 균열(45-1) · 유물 · 무료 파편 · SSS 랜덤 총알 · 보스 체력 막대.
+    /// 표 · 시너지(SSS 이상 · 15-1 · 11-20 밸런스 새 효과) · 치명타/처형/번개/빙결/연쇄 폭발/감속 · 도감(25-1) · 연구소(장착 칸 · 연구 슬롯 결제) · 차원 균열(45-1) · 유물 · 무료 파편 · SSS 랜덤 총알 · 보스 체력 막대.
     /// 끝나면 세이브의 2차 칸 · 진행도 · 장착 · 결제 기록을 되돌려 뒤 시험에 영향이 없게</summary>
     public partial class PlayTestRunner
     {
         IEnumerator Update2Tour()
         {
             var S = SaveData.Cur; var GM = GameManager.I;
+            BaseWall.Invincible = true;   // 11-20 본진: 2차 시험 중엔 본진이 안 무너지게 (본진 시험 BaseTour 에서만 끔)
             int be0 = S.bestEver, stage0 = S.stage; double gems0 = S.gems;
             var slotBak = new List<int>(S.slots); var invBak = new List<int>(S.inv); var onceBak = new List<string>(S.iapOnce);
             // ---------- 표 ----------
@@ -23,12 +24,12 @@ namespace KachiGun.EditorTools
             int need = 0; for (int lv = 2; lv <= 10; lv++) need += Tables.RelicNeed(lv);
             int rpAll = 0; foreach (var r in Tables.Research) for (int lv = 1; lv <= r.maxLv; lv++) rpAll += Tables.ResearchCost(r, lv);
             int rpGet = 0; foreach (var z in Tables.Zombies) for (int t = 1; t <= 5; t++) rpGet += Tables.CodexTier(GameManager.IsBossRow(z), t).rp;
-            Check(need == 99 && Tables.Zombies.Count == 59 && rpGet == 590 && rpAll <= rpGet && Tables.C("Relic_Pity") == 100 && Tables.C("Relic_Rate_Legend") == 1,
-                  $"유물 만렙 조각 {need} · 천장 100 · 전설 1% · 도감 RP 합 {rpGet} · 연구 전부 {rpAll} RP");
-            bool art = Resources.Load<Texture2D>("Art/Relic/shard") && Resources.Load<Texture2D>("Art/Gen/fireball");
+            Check(need == 99 && Tables.Zombies.Count == 59 && rpGet == 590 && rpAll <= rpGet && Tables.C("Relic_Pity") == 50 && Tables.C("Relic_Rate_Legend") == 2,
+                  $"유물 만렙 조각 {need} · 천장 50 · 전설 2% (11-20 밸런스) · 도감 RP 합 {rpGet} · 연구 전부 {rpAll} RP");
+            bool art = Resources.Load<Texture2D>("Art/Relic/shard") && Resources.Load<Texture2D>("Art/Gen/fireball") && Resources.Load<Texture2D>("Art/Gen/barrier");
             foreach (var r in Tables.Relics) art &= Resources.Load<Texture2D>("Art/Relic/" + r.icon) != null;
             foreach (var r in Tables.Research) art &= Resources.Load<Texture2D>("Art/Research/" + r.icon) != null;
-            Check(art, "그림: 유물 12 · 연구 8 · 파편 · 화염구");
+            Check(art, "그림: 유물 12 (방패 · 환영 카피 새로) · 연구 8 · 파편 · 화염구 · 본진 울타리");
             // 11-20 치트 창 챕터 점프
             GM.CheatJumpChapter(45, true); yield return Wait(0.3f);
             Check(S.stage == 220 && S.bestEver == 220 && S.kills == 0 && !S.bossFarm && GM.mode == GameManager.Mode.Stage && GM.RiftOpen, $"치트 챕터 점프 45 → {SaveData.StageName(S.stage)} · 균열 열림");
@@ -49,22 +50,25 @@ namespace KachiGun.EditorTools
             S.bestEver = 69; Equip("single", "single", "single");
             Check(Tactics.Active == null && Tactics.CritChance == 0, "15-1 전엔 시너지 없음 (SSS 단발 x3 이어도)");
             S.bestEver = 70; GM.Notify();
-            Check(Id(Tactics.Active) == "syn_single3" && System.Math.Abs(Tactics.CritChance - 1) < 1e-6 && System.Math.Abs(Tactics.CritMul - 1.6) < 1e-6,
-                  $"15-1 정밀 사격: 치명타 {Tactics.CritChance}% · 치명 피해 {Tactics.CritMul * 100:0}%");
-            Equip("single", "single", "fast"); double spd0 = Stats.SpdMul, atk0 = Stats.AtkMul;
+            Check(Id(Tactics.Active) == "syn_single3" && System.Math.Abs(Tactics.CritChance - 13) < 1e-6 && System.Math.Abs(Tactics.CritMul - 2.5) < 1e-6,
+                  $"15-1 정밀 사격: 치명타 피해 {Tactics.CritMul * 100:0}% (+100) · 치명타 {Tactics.CritChance}% (덤) → 기대 피해 x{Tactics.ExpectedCritMul:0.00}");
+            Equip("single", "single", "fast"); double spd0 = Stats.SpdMul, atk0 = Stats.AtkMul, gold0 = Stats.GoldMul;
             Equip("fast", "fast", "fast"); double spdK = Stats.SpdMul / spd0;
-            Equip("single", "fast", "shotgun"); double atkK = Stats.AtkMul / atk0, goldK = Tactics.GoldPct;
-            Check(System.Math.Abs(spdK - 1.10) < 1e-6 && System.Math.Abs(atkK - 1.10) < 1e-6 && goldK == 10, $"탄막 폭주 공속 x{spdK:0.00} · 전술 분대 공격력 x{atkK:0.00} · 골드 +{goldK}%");
+            Equip("missile", "laser", "single"); double atkK = Stats.AtkMul / atk0;
+            Equip("single", "fast", "shotgun"); double goldK = Stats.GoldMul / gold0;
+            Check(System.Math.Abs(spdK - 1.20) < 1e-6 && System.Math.Abs(atkK - 1.20) < 1e-6 && System.Math.Abs(goldK - 1.20) < 1e-6, $"탄막 폭주 공속 x{spdK:0.00} · 화력 지원 공격력 x{atkK:0.00} · 전술 분대 골드 x{goldK:0.00}");
             Equip("shotgun", "shotgun", "shotgun");
-            Check(Tactics.ExtraPellets == 3 && System.Math.Abs(Tactics.KnockMul - 1f) < 1e-4, "근접 제압: 산탄 +3발 (넉백은 그대로)");
+            Check(System.Math.Abs(Tactics.KnockMul - 1.5f) < 1e-4 && System.Math.Abs(Tactics.TypeDmgMul("shotgun") - 1.2) < 1e-6 && Tactics.TypeDmgMul("single") == 1, "근접 제압: 넉백 x1.5 · 산탄 피해 +20%");
+            Equip("pierce", "pierce", "pierce");
+            Check(Tactics.ExtraPierce == 2 && System.Math.Abs(Tactics.TypeDmgMul("pierce") - 1.2) < 1e-6, "관통 일섬: 관통 +2 · 관통탄 피해 +20%");
             Equip("missile", "missile", "missile");
-            Check(System.Math.Abs(Tactics.ExplodeRadiusMul - 1.10f) < 1e-4 && Tactics.BigMissileEvery == 0, "융단 폭격: 폭발 범위 x1.1 (대형 미사일 없음)");
+            Check(System.Math.Abs(Tactics.NormalDmgMul - 1.2) < 1e-6 && Tactics.BossDmgMul == 1, "융단 폭격: 일반 몬스터 피해 +20% (보스는 그대로)");
             Equip("laser", "laser", "laser");
-            Check(System.Math.Abs(Tactics.BeamThick - 1f) < 1e-4 && Tactics.BossPct == 10, "프리즘 과부하: 보스 피해 +10% · 레이저 굵기 그대로");
+            Check(System.Math.Abs(Tactics.BeamThick - 1.2f) < 1e-4 && System.Math.Abs(Tactics.BossDmgMul - 1.2) < 1e-6 && Tactics.NormalDmgMul == 1, "프리즘 과부하: 보스 피해 +20% (따로 곱) · 레이저 굵기 x1.2");
             Equip("shotgun", "fast", "pierce");
-            Check(Tactics.WaveEvery == 100 && Tactics.WavePct == 200, "제압 사격: 100발마다 충격파 200%");
-            Equip("single", "pierce", "laser"); float bt0 = Tables.Stage(S.stage).bossTime;
-            Check(System.Math.Abs(GM.BossTimeMax - ((bt0 > 0 ? bt0 : Tables.Cf("BossTime")) + 3)) < 1e-3 && System.Math.Abs(Tactics.CritChance - 1) < 1e-6, $"약점 포착: 보스전 {GM.BossTimeMax:0}초 (+3) · 치명타 1%");
+            Check(Tactics.SlowChance == 10 && Tactics.SlowDmgPct == 20, "제압 사격: 명중 10% 확률로 감속 · 감속된 적 피해 +20%");
+            Equip("single", "pierce", "laser");
+            Check(Id(Tactics.Active) == "syn_hunter" && System.Math.Abs(Tactics.CritChance - 40) < 1e-6, $"약점 포착: 치명타 확률 {Tactics.CritChance}% (+40)");
             H.Open<WeaponPopup>(); yield return Wait(0.35f);
             var wp = H.Get<WeaponPopup>();
             Check(wp.SynergyShown.Contains(L.T("약점 포착")) && GameObject.Find("Tab_rift") && GameObject.Find("Tab_synergy") && GameObject.Find("SynergyBar"), $"총알 창: 탭 [총알|시너지|유물] · 시너지 띠 \"{wp.SynergyShown}\"");
@@ -100,31 +104,33 @@ namespace KachiGun.EditorTools
                 double before = dz.hp;
                 GM.Damage(dz, 100, dz.Pos + Vector2.left, 1, false);
                 double d = before - dz.hp;
-                if (System.Math.Abs(d - 100) < 1e-6) normal++; else if (System.Math.Abs(d - 200) < 1e-6) crit++; else other++;
+                if (System.Math.Abs(d - 100) < 1e-6) normal++; else if (System.Math.Abs(d - 210) < 1e-6) crit++; else other++;
             }
-            Check(crit > 15 && normal > 300 && other == 0 && System.Math.Abs(Tactics.CritChance - 10) < 1e-6, $"치명타 Lv.10 (10% · 200%): 400번 중 치명타 {crit} · 보통 {normal} · 그 밖 {other}");
+            Check(crit > 70 && normal > 200 && other == 0 && System.Math.Abs(Tactics.CritChance - 30) < 1e-6 && System.Math.Abs(Tactics.CritMul - 2.1) < 1e-6,
+                  $"치명타 훈련 Lv.10 (20%) + 치명타 증폭 Lv.10 (+60% · 덤 10%): 400번 중 치명타 {crit} (210) · 보통 {normal} · 그 밖 {other}");
             yield return Wait(0.1f);
             Capture("22c_crit_numbers");
             SetRes("res_crit_rate", 0); SetRes("res_crit_dmg", 0); SetRes("res_exec", 10);
             var bz = Dummy(new Vector2(4, Field.I.Home.y), 1000, true);
-            bz.hp = 190;
+            bz.hp = 240;
             double b0 = bz.hp; GM.Damage(bz, 10, bz.Pos + Vector2.left, 1, false);
-            Check(System.Math.Abs(b0 - bz.hp - 11) < 1e-6 && bz.execShown, $"보스 처형 Lv.10: 체력 19% 보스에 10 → {b0 - bz.hp:0.#} 피해 (+10%, 20% 이하) · 처형! 글자");
+            Check(System.Math.Abs(b0 - bz.hp - 16) < 1e-6 && bz.execShown, $"보스 처형 Lv.10: 체력 24% 보스에 10 → {b0 - bz.hp:0.#} 피해 (+60%, 25% 이하) · 처형! 글자");
             Destroy(bz.gameObject); Destroy(dz.gameObject); yield return null;
-            SetRes("res_exec", 0); SetRes("res_chain", 10); SetRes("res_frost", 10);
+            SetRes("res_exec", 0); SetRes("res_chain", 10);
             var center = Dummy(new Vector2(2, Field.I.Home.y), 1e12);
             var near = new List<Zombie>();
             for (int i = 0; i < 4; i++) near.Add(Dummy(new Vector2(2.6f + i * 0.5f, Field.I.Home.y + (i % 2 == 0 ? 0.4f : -0.4f)), 1e12));
-            int c0 = GM.chainCount, f0 = GM.frostCount;
-            for (int i = 0; i < 300 && GM.chainCount == c0; i++) { GM.Damage(center, 50, center.Pos + Vector2.left, 1, false); yield return null; }
+            int c0 = GM.chainCount, f0 = GM.frostCount; double chainDrop = 0;
+            for (int i = 0; i < 300 && GM.chainCount == c0; i++) { double hb = center.hp; GM.Damage(center, 50, center.Pos + Vector2.left, 1, false); chainDrop = hb - center.hp; yield return null; }
             int zapped = near.FindAll(z => z.hp < z.maxHp).Count;
-            Check(GM.chainCount > c0 && zapped == 4, $"연쇄 번개 Lv.10 (5%): 터짐 · 주변 {zapped}마리 맞음 (최대 10마리)");
+            Check(GM.chainCount > c0 && zapped == 4 && System.Math.Abs(chainDrop - 100) < 1e-6, $"연쇄 번개 Lv.10 (10%): 맞은 적도 번개 (50 → {chainDrop}) · 주변 {zapped}마리 (최대 6)");
+            SetRes("res_chain", 0); SetRes("res_frost", 10);
             for (int i = 0; i < 4; i++) for (int k = 0; k < 400 && GM.frostCount == f0; k++) GM.Damage(center, 50, center.Pos + Vector2.left, 1, false);
             yield return null;
             double fz = center.hp; GM.Damage(center, 100, center.Pos + Vector2.left, 1, false); double fd = fz - center.hp;
-            Check(GM.frostCount > f0 && center.Frozen && System.Math.Abs(fd - 110) < 1e-6, $"빙결 탄두 Lv.10 (1%): 빙결 · 빙결된 적 100 → {fd} 피해 (+10%)");
+            Check(GM.frostCount > f0 && center.Frozen && System.Math.Abs(fd - 112) < 1e-6, $"빙결 탄두 Lv.10 (5%): 빙결 · 빙결된 적 100 → {fd} 피해 (+12%)");
             Capture("22d_chain_frost");
-            SetRes("res_chain", 0); SetRes("res_frost", 0); SetRes("res_corpse", 10);
+            SetRes("res_frost", 0); SetRes("res_corpse", 10);
             int k0 = GM.corpseCount;
             for (int i = 0; i < 250 && GM.corpseCount == k0; i++)
             {
@@ -132,11 +138,25 @@ namespace KachiGun.EditorTools
                 GM.Damage(v, 1e6, v.Pos + Vector2.left, 1, false);
                 yield return null;
             }
-            Check(GM.corpseCount > k0, $"연쇄 폭발 Lv.10 (5%): 처치할 때 폭발");
+            Check(GM.corpseCount > k0, $"연쇄 폭발 Lv.10 (20%): 처치할 때 폭발");
             SetRes("res_corpse", 0);
+            // 11-20 제압 사격: 명중하면 감속 → 감속된 적 +20%
+            S.bestEver = 70; Equip("shotgun", "fast", "pierce");
+            var sz = Dummy(new Vector2(2.4f, Field.I.Home.y - 0.6f), 1e12);
+            int sl0 = GM.slowCount;
+            for (int i = 0; i < 400 && GM.slowCount == sl0; i++) GM.Damage(sz, 10, sz.Pos + Vector2.left, 1, false);
+            double sh = sz.hp; GM.Damage(sz, 100, sz.Pos + Vector2.left, 1, false); double sd = sh - sz.hp;
+            Check(GM.slowCount > sl0 && sz.Slowed && System.Math.Abs(sd - 120) < 1e-6, $"제압 사격: 명중하다 감속 · 감속된 적 100 → {sd} 피해 (+20%)");
+            // 11-20 검증 C-1: 미사일 폭발에도 번개가 걸림
+            Equip("single", "single", "fast"); SetRes("res_chain", 10);
+            int cm0 = GM.chainCount;
+            for (int i = 0; i < 400 && GM.chainCount == cm0; i++) GM.Damage(sz, 10, sz.Pos + Vector2.left, 1, false, GameManager.SrcMissile);
+            Check(GM.chainCount > cm0, "미사일 폭발(SrcMissile)에도 연쇄 번개가 걸림 (검증 C-1)");
+            SetRes("res_chain", 0);
             GM.ClearTargets();
             GameManager.Demo = false;
             S.iapOnce.Clear(); S.iapOnce.AddRange(onceBak);
+
 
             // ---------- 도감 · 연구소 (25-1) ----------
             S.codexIds.Clear(); S.codexKills.Clear(); S.codexClaimed.Clear(); S.researchIds.Clear(); S.researchLv.Clear(); S.researchRp = 0; S.researchResetDay = "";
@@ -168,8 +188,8 @@ namespace KachiGun.EditorTools
             S.researchRp = 40; GM.Notify();
             int cost1 = Tables.ResearchCost(Tables.ResearchOf("res_crit_rate"), 1);
             GameObject.Find("ResUp_res_crit_rate").GetComponent<Button>().onClick.Invoke(); yield return Wait(0.2f);
-            Check(Tactics.ResLv("res_crit_rate") == 1 && S.researchRp == 40 - cost1 && S.researchEq[0] == "res_crit_rate" && System.Math.Abs(Tactics.CritChance - 1) < 1e-6,
-                  $"[연구] 치명타 훈련 Lv.1 (RP -{cost1}) · 빈 칸에 자동 장착 · 치명타 +1%");
+            Check(Tactics.ResLv("res_crit_rate") == 1 && S.researchRp == 40 - cost1 && S.researchEq[0] == "res_crit_rate" && System.Math.Abs(Tactics.CritChance - 2) < 1e-6,
+                  $"[연구] 치명타 훈련 Lv.1 (RP -{cost1}) · 빈 칸에 자동 장착 · 치명타 +2%");
             double off0 = GameManager.OfflineMaxSec;
             GM.ResearchUp("res_offline"); GM.ResearchUp("res_offline");
             Check(Tactics.ResLv("res_offline") == 2 && !GM.ResearchEquipped("res_offline") && GameManager.OfflineMaxSec == off0 && GM.EquipResearch("res_offline") != null,
@@ -195,7 +215,8 @@ namespace KachiGun.EditorTools
             Check(GM.ResearchReset() == null && S.gems == gr - Tables.C("Research_Reset_Gems", 100), "두 번째 초기화 = 다이아 100");
             CloseAll();
 
-            // ---------- SSS 랜덤 총알 (1,900원 · 최대 3번) ----------
+            // ---------- SSS 랜덤 총알 (11-20 밸런스 2,900원 · 최대 3번) ----------
+            Check(Tables.Shop.Find(x => x.id == "sss_random_bullet")?.priceValue == "2900", "SSS 등급 랜덤 총알 = 2,900원 (밸런스 의견)");
             for (int i = 0; i < S.inv.Count; i++) S.inv[i] = -1;
             for (int k = 0; k < 4; k++) Iap.Buy("sss_random_bullet");
             int sss = S.inv.FindAll(c => c >= 0 && Tables.GradeOf(c) == 6).Count;
@@ -259,7 +280,7 @@ namespace KachiGun.EditorTools
             GameManager.TestAffix = "affix_swarm"; S.riftTickets = 1; S.riftSel = 1;
             GM.StartRift(); yield return Wait(0.3f);
             int nz = 0; double hpz = 0; foreach (var t in Target.All) if (t is Zombie z && z.Alive && !z.isBoss && z.row.role != "보물") { nz++; hpz = z.maxHp / z.row.hpMul; }
-            double want1 = Tables.Stage(Tables.RiftStage(1)).hp * 0.55;
+            double want1 = Tables.Stage(Tables.RiftStage(1)).hp * Tables.C("Rift_Hp_Mul", 1) * 0.55;
             Check(GM.riftWave == 1 && GM.RiftWaves == 3 && nz == 40 && System.Math.Abs(hpz / want1 - 1) < 1e-6, $"군단 균열: 웨이브 1 잡졸 {nz}마리 (20 x2) · 체력 x0.55 · 웨이브 3개");
             yield return Wait(0.5f);
             Capture("22h2_rift_swarm");
@@ -291,16 +312,38 @@ namespace KachiGun.EditorTools
             Check(Tables.Relics[GM.lastPull[0].k].grade == "Legend" && S.relicPity == 0, $"천장: {Tables.Ci("Relic_Pity")}번째 = 전설 확정 ({L.T(Tables.Relics[GM.lastPull[0].k].name)})");
             for (int i = 0; i < S.relicLv.Count; i++) { S.relicLv[i] = 0; S.relicPieces[i] = 0; }
             for (int i = 0; i < S.relicSlots.Count; i++) S.relicSlots[i] = -1;
-            int fang = Tables.Relics.FindIndex(r => r.id == "rel_fang"), glass = Tables.Relics.FindIndex(r => r.id == "rel_hourglass"), mag = Tables.Relics.FindIndex(r => r.id == "rel_mag");
-            double crit0 = Tactics.CritChance, atkR0 = Stats.AtkMul; float bt1 = GM.BossTimeMax;
-            S.relicLv[fang] = 1; S.relicLv[glass] = 10; S.relicLv[mag] = 10;
-            Check(GM.EquipRelic(fang) == null && GM.EquipRelic(glass) == null && GM.EquipRelic(mag) == null, "유물 3개 장착");
-            Check(System.Math.Abs(Tactics.CritChance - crit0 - 5) < 1e-6 && System.Math.Abs(GM.BossTimeMax - bt1 - 8) < 1e-3 && Tactics.MagEvery == 3
+            int fang = Tables.Relics.FindIndex(r => r.id == "rel_fang"), glass = Tables.Relics.FindIndex(r => r.id == "rel_hourglass"), phan = Tables.Relics.FindIndex(r => r.id == "rel_phantom");
+            double crit0 = Tactics.CritChance, cm0r = Tactics.CritMul, atkR0 = Stats.AtkMul; float bt1 = GM.BossTimeMax;
+            S.relicLv[fang] = 1; S.relicLv[glass] = 10; S.relicLv[phan] = 10;
+            Check(GM.EquipRelic(fang) == null && GM.EquipRelic(glass) == null && GM.EquipRelic(phan) == null, "유물 3개 장착");
+            Check(System.Math.Abs(Tactics.CritChance - crit0 - 3) < 1e-6 && System.Math.Abs(Tactics.CritMul - cm0r - 0.2) < 1e-6 && System.Math.Abs(GM.BossTimeMax - bt1 - 8) < 1e-3 && Tactics.PhantomPct == 300
                   && System.Math.Abs(Stats.AtkMul / atkR0 - (1 + 21 * 2 / 100.0)) < 1e-6,
-                  $"송곳니 치명타 +5% · 모래시계 Lv.10 보스전 +8초 · 탄창 Lv.10 = 3발마다 · 보유 효과 Lv 합 21 → 공격력 x{Stats.AtkMul / atkR0:0.00}");
+                  $"송곳니 치명 피해 +20% · 치명 +3% · 모래시계 Lv.10 보스전 +8초 · 무한의 카피바라 Lv.10 = 리더 300% · 보유 효과 Lv 합 21 → 공격력 x{Stats.AtkMul / atkR0:0.00}");
             S.riftBest = 0; GM.Notify();
-            Check(Tactics.RelicSlotsOpen == 2 && Tactics.MagEvery == 0, "균열 Lv.5 전엔 3번째 칸이 닫혀 효과 없음");
+            Check(Tactics.RelicSlotsOpen == 2 && Tactics.PhantomPct == 0, "균열 Lv.5 전엔 3번째 칸이 닫혀 효과 없음");
             S.riftBest = 5; GM.Notify();
+            // 무한의 카피바라: Phantom_Gap 초마다 환영 카피 (시험은 기다리는 시간을 당김)
+            var fPh = typeof(GameManager).GetField("phantomT", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            int ph0 = GM.phantomCount;
+            fPh.SetValue(GM, (float)Tables.C("Phantom_Gap", 15) - 0.05f);
+            yield return WaitUntil(() => GM.phantom != null, 3f);
+            Check(GM.phantomCount > ph0 && GM.phantom && GM.phantom.weapon != null && System.Math.Abs(GM.phantom.dmgMul - 3) < 1e-6, $"무한의 카피바라: 환영 카피 나옴 (리더 총 · 피해 x{(GM.phantom ? GM.phantom.dmgMul : 0):0.#})");
+            yield return Wait(0.6f);
+            Capture("22p_phantom");
+            yield return WaitUntil(() => GM.phantom == null, (float)Tables.C("Phantom_Time", 5) + 1f);
+            Check(GM.phantom == null, "환영 카피는 Phantom_Time 초 뒤 사라짐");
+            // 용의 심장 + 차원 시계: 하늘에서 화염구 · 확률로 한 번 더
+            int dragon = Tables.Relics.FindIndex(r => r.id == "rel_dragon"), clock = Tables.Relics.FindIndex(r => r.id == "rel_clock");
+            GM.UnequipRelic(phan); S.relicLv[dragon] = 10; S.relicLv[clock] = 10; GM.UnequipRelic(fang); GM.EquipRelic(dragon); GM.EquipRelic(clock);
+            var fDr = typeof(GameManager).GetField("dragonT", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            int dr0 = GM.dragonCount, da0 = GM.dragonAgainCount;
+            for (int t = 0; t < 30 && GM.dragonAgainCount == da0; t++)
+            {
+                fDr.SetValue(GM, (float)Tables.C("Dragon_Gap", 10) - 0.02f);
+                yield return Wait(0.75f);
+            }
+            Check(GM.dragonCount > dr0 && GM.dragonAgainCount > da0 && Tactics.ClockPct == 60, $"용의 심장: 화염구 {GM.dragonCount - dr0}번 · 차원 시계 Lv.10 (60%) 한 번 더 {GM.dragonAgainCount - da0}번");
+            GM.UnequipRelic(dragon); GM.UnequipRelic(clock); GM.EquipRelic(fang); S.relicLv[dragon] = 0; S.relicLv[clock] = 0;
             S.relicPieces[fang] = 1;
             Check(GM.RelicReady(Tables.Relics[fang]) && GM.RelicLevelUp(fang) == null && S.relicLv[fang] == 2 && S.relicPieces[fang] == 0, "조각 1개 → 송곳니 Lv.2");
             S.riftShards = 250; S.shardAdUsed = 0;
@@ -321,6 +364,8 @@ namespace KachiGun.EditorTools
             Capture("22n_shop_free_shards");
             CloseAll();
 
+            yield return BaseTour(S, GM, fang);
+
             // ---------- 되돌리기 ----------
             for (int i = 0; i < S.relicLv.Count; i++) { S.relicLv[i] = 0; S.relicPieces[i] = 0; }
             for (int i = 0; i < S.relicSlots.Count; i++) S.relicSlots[i] = -1;
@@ -332,7 +377,100 @@ namespace KachiGun.EditorTools
             for (int i = 0; i < 3; i++) S.slots[i] = slotBak[i];
             for (int i = 0; i < S.inv.Count; i++) S.inv[i] = invBak[i];
             Squad.I.Rebuild(); GM.ApplyTint(); GM.Notify();
+            BaseWall.Invincible = false; BaseWall.I?.Refill();
             AudioManager.RefreshBgm(); yield return Wait(0.8f);   // 스테이지 번호를 되돌려 바뀐 배경음을 지금 바꿔 둠 (뒤 음량 시험이 겹쳐 바꾸는 중에 걸리지 않게)
+        }
+
+        /// <summary>11-20 본진 시스템.docx: 울타리 · 좀비가 때림 · 무너지면 앞 스테이지 반복 사냥 · 방패 · 얼음 수정 · 던전 본진 붕괴 + 업데이트 내용 · 친구 던전 실패</summary>
+        IEnumerator BaseTour(SaveData S, GameManager GM, int fang)
+        {
+            for (int i = 0; i < S.relicSlots.Count; i++) S.relicSlots[i] = -1;
+            BaseWall.Invincible = false;
+            S.stage = 30; S.bestEver = 30; S.kills = 0; S.bossFarm = false; GM.ApplyTint(); GM.Notify();
+            yield return Wait(0.4f);
+            var bw = BaseWall.I;
+            Check(BaseWall.On && bw && bw.Shown && bw.SegCount >= 3 && System.Math.Abs(bw.maxHp - Tables.C("Base_Hp", 100)) < 1e-6 && bw.hp == bw.maxHp,
+                  $"본진: 울타리 {(bw ? bw.SegCount : 0)}칸 · 체력 {(bw ? bw.hp : 0):0}/{(bw ? bw.maxHp : 0):0}");
+            // 좀비가 울타리까지 와서 때림 (안 죽게 체력을 크게)
+            GM.ClearTargets(); BaseWall.Invincible = false;
+            var zr = Tables.Zombie("basic");
+            var wallZ = new List<Zombie>();
+            for (int i = 0; i < 7; i++)
+                wallZ.Add(Zombie.Spawn(zr, new Vector2(BaseWall.FrontX + 1.2f + (i % 3) * 0.5f, Mathf.Lerp(Field.I.RoadBottom + 0.3f, Field.I.RoadTop - 0.3f, i / 6f)), 1e30, 0));
+            int h0 = bw.hits;
+            yield return WaitUntil(() => bw.hits >= h0 + 4, 8f);
+            bool at = wallZ.Exists(z => z && z.AtWall);
+            Check(bw.hits > h0 && bw.hp < bw.maxHp && at, $"좀비가 울타리 앞에 멈춰 때림: {bw.hits - h0}대 · 본진 {bw.hp:0}/{bw.maxHp:0}");
+            yield return Wait(0.2f);
+            Capture("23a_base_wall");
+            // 얼음 수정 Lv.10: 때린 좀비를 확률로 공격 속도 감소
+            int cr = Tables.Relics.FindIndex(r => r.id == "rel_crystal"), sh = Tables.Relics.FindIndex(r => r.id == "rel_shield");
+            S.relicLv[cr] = 10; GM.EquipRelic(cr);
+            yield return WaitUntil(() => wallZ.Exists(z => z && z.AttackSlowed), 10f);
+            Check(wallZ.Exists(z => z && z.AttackSlowed) && Tactics.CrystalChance == 60, "얼음 수정 Lv.10 (60%): 본진을 때린 좀비 공격 속도 감소");
+            // 단단한 방패 Lv.10: 본진 체력 +80%
+            S.relicLv[sh] = 10; GM.EquipRelic(sh); yield return null; yield return null;
+            Check(System.Math.Abs(bw.maxHp - Tables.C("Base_Hp", 100) * 1.8) < 1e-6, $"단단한 방패 Lv.10: 본진 체력 {bw.maxHp:0} (+80%)");
+            GM.UnequipRelic(cr); GM.UnequipRelic(sh); S.relicLv[cr] = 0; S.relicLv[sh] = 0;
+            // 무너지면 → 앞 스테이지(깬 곳)로 물러나 반복 사냥 · [다음 스테이지 도전]
+            int bc = GM.baseBreakCount;
+            bw.hp = 0.5;
+            yield return WaitUntil(() => GM.baseBreakCount > bc, 6f);
+            string bn = H.ToastText;
+            Check(GM.baseBreakCount > bc && S.stage == 29 && S.bossFarm && GM.FarmRetryNext && S.bestEver == 30 && bw.hp == bw.maxHp && bn != null && bn.Contains(L.T("본진이 무너졌다!")),
+                  $"본진 붕괴 → Stage {SaveData.StageName(S.stage)} 로 물러나 반복 사냥 · 알림 \"{bn?.Replace("\n", " ")}\"");
+            yield return Wait(0.3f);
+            var bb = GameObject.Find("BossBtn") ?? FindBtnByLabel(L.T("다음 스테이지 도전"));
+            Check(bb && bb.activeInHierarchy, "[다음 스테이지 도전] 버튼");
+            Capture("23b_base_broken");
+            Check(GM.ChallengeBoss() == null && S.stage == 30 && !S.bossFarm && !GM.FarmRetryNext, "[다음 스테이지 도전] → 다시 Stage 7-1");
+            // 1-1 에선 그 자리에서 다시
+            GM.ClearTargets(); S.stage = 0; GM.Notify();
+            GM.BaseBroken();
+            Check(S.stage == 0 && !S.bossFarm, "1-1 에서 무너지면 그대로 다시 시작");
+            S.stage = 30; GM.ClearTargets(); GM.Notify();
+            // 던전(차원 균열)에서 무너지면 그 판 실패 "본진 붕괴!"
+            S.bestEver = 220; S.riftTickets = 1; S.riftSel = 0;
+            GM.StartRift(); yield return Wait(0.3f);
+            GM.BaseBroken(); yield return Wait(0.4f);
+            var rr = H.Get<ResultPopup>();
+            bool fail = rr && rr.gameObject.activeSelf;
+            string rtt = ""; if (fail) foreach (var t in rr.GetComponentsInChildren<Text>()) rtt += t.text + " ";
+            Check(fail && rtt.Contains(L.T("본진 붕괴!")), "균열에서 본진이 무너지면 그 판 실패 (본진 붕괴!)");
+            if (fail) rr.Close();
+            yield return Wait(0.3f);
+            if (GM.mode != GameManager.Mode.Stage) GM.ExitDungeon();
+            S.bestEver = 30; GM.Notify();
+
+            // ---------- 친구 던전: 지면 바로 앞 단계를 골라 둠 ----------
+            int fb0 = S.friendBest, fs0 = S.friendSel;
+            S.friendBest = 5; S.friendSel = 0;
+            GM.mode = GameManager.Mode.Friend; GM.friendRunLv = 4;
+            GM.ClaimDungeon(0, false); yield return Wait(0.1f);
+            string ft = H.ToastText;
+            Check(GM.mode == GameManager.Mode.Stage && GM.FriendSelLv == 3 && ft != null && ft.Contains("Lv.3"), $"친구 던전 Lv.4 실패 → 다음 입장 Lv.{GM.FriendSelLv} 로 골라 둠 \"{ft}\"");
+            S.friendBest = fb0; S.friendSel = fs0;
+
+            // ---------- 업데이트 내용 (설정 › [업데이트 내용] · 안 본 판 = 톱니 빨간 점) ----------
+            S.iapOnce.RemoveAll(x => x.StartsWith("notes:")); GM.Notify(); yield return Wait(0.2f);
+            Check(Tables.PatchNotes.Count >= 5 && Tables.LatestNotes == "1.0.19" && GM.NotesUnseen && H.GearDotOn, $"업데이트 내용 {Tables.PatchNotes.Count}줄 · 판 {Tables.LatestNotes} · 안 봄 = 설정 톱니 빨간 점");
+            H.Open<SettingsPopup>(); yield return Wait(0.3f);
+            Capture("23c_settings_notes");
+            H.Open<NotesPopup>(); yield return Wait(0.35f);
+            var np = H.Get<NotesPopup>();
+            Check(np && np.gameObject.activeSelf && np.BodyText.Contains("1.0.19") && np.BodyText.Contains(L.T(Tables.PatchNotes[0].text)) && !GM.NotesUnseen,
+                  "[업데이트 내용] 창: 1.0.19 줄들 · 본 뒤엔 빨간 점 꺼짐");
+            Capture("23d_notes");
+            CloseAll(); yield return Wait(0.2f);
+            Check(!H.GearDotOn, "설정 톱니 빨간 점 꺼짐");
+            GM.ClearTargets();
+            BaseWall.Invincible = true;
+        }
+
+        static GameObject FindBtnByLabel(string label)
+        {
+            foreach (var t in Object.FindObjectsByType<Text>(FindObjectsSortMode.None)) if (t.text == label && t.GetComponentInParent<Button>()) return t.GetComponentInParent<Button>().gameObject;
+            return null;
         }
 
         static HUD H => HUD.I;

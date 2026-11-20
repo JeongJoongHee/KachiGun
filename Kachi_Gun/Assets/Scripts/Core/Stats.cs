@@ -92,13 +92,13 @@ namespace KachiGun
         public static bool BuffGold => S.buffGoldEnd > SaveData.NowD;
 
         // ---------- 최종 ----------
-        public static double AtkMul => Power(S.lvAtk) / 100.0 * (1 + SkinAtk / 100) * (1 + SupplyAtk / 100) * (1 + FriendAtk / 100) * (1 + Tactics.AtkPct / 100) * (BuffAtk ? Tables.Buff("buff_atk").mul : 1);
-        public static double SpdMul => Speed(S.lvSpd) / 100.0 * (1 + SkinSpd / 100) * (1 + SupplySpd / 100) * (1 + FriendSpd / 100) * (1 + Tactics.SpdPct / 100);
-        public static double GoldMul => Money(S.lvGold) / 100.0 * (1 + SkinGold / 100) * (1 + SupplyGold / 100) * (1 + FriendGold / 100) * (1 + Tactics.GoldPct / 100) * (BuffGold ? Tables.Buff("buff_gold").mul : 1);
+        public static double AtkMul => Power(S.lvAtk) / 100.0 * (1 + SkinAtk / 100) * (1 + SupplyAtk / 100) * (1 + FriendAtk / 100) * Tactics.AtkMul * (BuffAtk ? Tables.Buff("buff_atk").mul : 1);
+        public static double SpdMul => Speed(S.lvSpd) / 100.0 * (1 + SkinSpd / 100) * (1 + SupplySpd / 100) * (1 + FriendSpd / 100) * Tactics.SpdMul;
+        public static double GoldMul => Money(S.lvGold) / 100.0 * (1 + SkinGold / 100) * (1 + SupplyGold / 100) * (1 + FriendGold / 100) * Tactics.GoldMul * (BuffGold ? Tables.Buff("buff_gold").mul : 1);
 
         /// <summary>slot = 쏘는 카피바라의 장착 칸 (-1 = 슬롯 강화 없음). 공속 상한을 넘은 만큼 1:1 로 곱함</summary>
-        public static double Damage(WeaponRow w, int slot = -1) => w.atk * AtkMul * (slot >= 0 ? 1 + SlotAtkPct(slot) / 100 : 1) * SpeedOverflow(w, slot);
-        public static double BossMul(int slot = -1) => 1 + (SupplyBoss + FriendBoss + Tactics.BossPct + (slot >= 0 ? SlotBossPct(slot) : 0)) / 100;   // 11-20 시너지 보스 피해
+        public static double Damage(WeaponRow w, int slot = -1) => w.atk * AtkMul * (slot >= 0 ? 1 + SlotAtkPct(slot) / 100 : 1) * SpeedOverflow(w, slot) * Tactics.TypeDmgMul(w.type);   // 11-20 근접 제압 · 관통 일섬
+        public static double BossMul(int slot = -1) => 1 + (SupplyBoss + FriendBoss + (slot >= 0 ? SlotBossPct(slot) : 0)) / 100;   // 11-20 시너지·유물 보스 피해는 GameManager.Damage 에서 따로 곱 (Tactics.BossDmgMul)
 
         static float MinInterval => Tables.P("Min_Fire_Interval", 0.06f);
         /// <summary>상한 없이 계산한 발사 간격</summary>
@@ -116,18 +116,24 @@ namespace KachiGun
         /// <summary>돈 배율에서 잠깐 켜는 골드 버프를 뺀 값 (방치 보상용)</summary>
         public static double GoldMulBase => GoldMul / (BuffGold ? Tables.Buff("buff_gold").mul : 1);
 
-        /// <summary>분대 초당 피해 (장착 3칸 합, 버프 뺌) — 방치 보상의 처치 속도 계산용 (balance_sim.py 의 dps 와 같은 생각)</summary>
+        /// <summary>분대 초당 피해 (장착 3칸 합, 버프 뺌) — 방치 보상의 처치 속도 계산용 (balance_sim.py 의 dps 와 같은 생각) · 일반 좀비 기준(치명타 평균 · 일반 몬스터 피해)</summary>
         public static double SquadDps()
+        {
+            double d = SquadCombatDps() * Tactics.ExpectedCritMul * Tactics.NormalDmgMul;   // 11-20 치명타 평균 · 융단 폭격 · 화약통 인형
+            if (BuffAtk) d /= Tables.Buff("buff_atk").mul;
+            return d;
+        }
+
+        /// <summary>11-20 검증 C-2: 전투 효과(용의 심장 · 환영 카피)용 분대 초당 피해 — 공격 버프는 넣고 치명타 평균은 뺌 (화염구가 따로 치명타를 굴리지 않음)</summary>
+        public static double SquadCombatDps()
         {
             double d = 0;
             for (int i = 0; i < S.slots.Count; i++)
             {
                 var w = Tables.Weapon(S.slots[i]);
                 if (w == null) continue;
-                d += Damage(w, i) * (Math.Max(1, w.count) + (w.type == "shotgun" ? Tactics.ExtraPellets : 0)) / Math.Max(0.01f, Interval(w, i));
+                d += Damage(w, i) * Math.Max(1, w.count) / Math.Max(0.01f, Interval(w, i));
             }
-            d *= Tactics.ExpectedCritMul;   // 11-20 치명타 평균
-            if (BuffAtk) d /= Tables.Buff("buff_atk").mul;
             return d;
         }
 

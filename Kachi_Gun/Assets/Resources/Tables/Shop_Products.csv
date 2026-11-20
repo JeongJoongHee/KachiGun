@@ -17,4 +17,4 @@
 13,research_slot_3,IAP_Research,연구 슬롯 3번째,전술 연구소 장착 칸 +1 (영구),KRW,3900,0,ResSlot:3,11-20 2차 수정,2,패키지
 14,research_slot_4,IAP_Research,연구 슬롯 4번째,전술 연구소 장착 칸 +1 (영구),KRW,4900,0,ResSlot:4,11-20 2차 수정,2,패키지
 15,research_slot_5,IAP_Research,연구 슬롯 5번째,전술 연구소 장착 칸 +1 (영구),KRW,5900,0,ResSlot:5,11-20 2차 수정,2,패키지
-16,sss_random_bullet,IAP_Bullet,SSS 등급 랜덤 총알,SSS 등급 총알 1개 (종류 랜덤) · 최대 3번,KRW,1900,0,BulletRand:6,11-20 2차 수정 · 계정당 Sss_Bullet_Limit 번,2,패키지
+16,sss_random_bullet,IAP_Bullet,SSS 등급 랜덤 총알,SSS 등급 총알 1개 (종류 랜덤) · 최대 3번,KRW,2900,0,BulletRand:6,11-20 2차 수정 · 계정당 Sss_Bullet_Limit 번 · 11-20 밸런스 의견 1900 → 2900원,2,패키지

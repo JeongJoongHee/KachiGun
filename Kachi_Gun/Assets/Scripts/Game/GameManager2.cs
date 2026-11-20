@@ -15,14 +15,13 @@ namespace KachiGun
         // =====================================================================
         // 전투 효과
         // =====================================================================
-        float chainReadyAt, corpseReadyAt, waveReadyAt, dragonT;
-        int leaderShots;
+        float chainReadyAt, corpseReadyAt, dragonT, dragonAgainT, phantomT;
         static readonly List<Target> buf2 = new();
         static float ProcCd => Mathf.Max(0.01f, (float)Tables.C("Proc_Cooldown", 0.08));
 
-        void Update2Tick(float dt) { DragonTick(dt); }
+        void Update2Tick(float dt) { DragonTick(dt); PhantomTick(dt); BaseTick(dt); }
 
-        /// <summary>보스 체력에 따른 배율: 보스 처형(Exec_Hp 이하) · 광전사의 뿔(50% 이하)</summary>
+        /// <summary>보스 체력에 따른 배율: 보스 처형(Exec_Hp 이하) — 11-20 밸런스: 광전사의 뿔은 늘 보스 피해 + (Tactics.BossDmgMul)</summary>
         double BossPhaseMul(Zombie z)
         {
             double r = z.maxHp > 0 ? z.hp / z.maxHp : 1, m = 1;
@@ -31,7 +30,6 @@ namespace KachiGun
                 m *= 1 + Tactics.ExecPct / 100;
                 if (!z.execShown) { z.execShown = true; Fx.I?.Text(z.Center + Vector2.up * 0.9f, L.T("처형!"), new Color(1f, 0.35f, 0.3f), 54, 1.1f); }
             }
-            if (Tactics.HornPct > 0 && r <= 0.5) m *= 1 + Tactics.HornPct / 100;
             return m;
         }
 
@@ -42,7 +40,7 @@ namespace KachiGun
             return src == SrcPierce || src == SrcLaser || crit ? riftAffix.v2 : riftAffix.v1;
         }
 
-        /// <summary>맞은 뒤: 연쇄 번개 (Proc_Cooldown 마다 한 번) · 빙결</summary>
+        /// <summary>맞은 뒤: 연쇄 번개 (Proc_Cooldown 마다 한 번) · 빙결 · 제압 사격 감속</summary>
         void AfterHit(Zombie z, double dmg)
         {
             double cc = Tactics.ChainChance;
@@ -54,30 +52,36 @@ namespace KachiGun
             if (!z.Alive) return;
             double fc = Tactics.FrostChance;
             if (fc > 0 && Random.value * 100 < fc) Freeze(z);
+            double sc = Tactics.SlowChance;
+            if (sc > 0 && Random.value * 100 < sc) { slowCount++; z.Slow((float)Math.Min(90, Tables.C("Syn_Slow_Pct", 40)) / 100f, (float)Tables.C("Syn_Slow_Time", 2)); }
         }
 
         /// <summary>시험용 카운터</summary>
-        public int chainCount, frostCount, corpseCount, waveCount, dragonCount, cloverCount;
+        public int chainCount, frostCount, corpseCount, slowCount, dragonCount, cloverCount, phantomCount;
 
+        /// <summary>연쇄 번개: 하늘에서 맞은 적에게 한 번 + 주변 Chain_Targets 마리로 옮겨 감
+        /// (11-20 밸런스 "보스전 DPS +10%": 보스 혼자여도 맞은 적은 꼭 맞음)</summary>
         void Chain(Zombie from, double dmg)
         {
             chainCount++;
-            int n = Mathf.Max(1, Tables.Ci("Chain_Targets"));
+            int n = Mathf.Max(0, Tables.Ci("Chain_Targets"));
             float rad = Mathf.Max(0.5f, (float)Tables.C("Chain_Radius", 3.2));
-            buf2.Clear();
-            foreach (var t in Target.All) if (t is Zombie o && o != from && o.Alive && (o.Center - from.Center).sqrMagnitude <= rad * rad) buf2.Add(o);
             Vector2 c0 = from.Center;
-            buf2.Sort((a, b) => (a.Center - c0).sqrMagnitude.CompareTo((b.Center - c0).sqrMagnitude));
-            Vector2 prev = c0;
+            Fx.I?.Bolt(c0 + new Vector2(-0.4f, 2.6f), c0);
             double bm = Stats.BossMul();
-            for (int i = 0; i < n && i < buf2.Count; i++)
-            {
-                var t = buf2[i];
-                Fx.I?.Bolt(prev, t.Center);
-                prev = t.Center;
-                if (t.Alive) Damage(t, dmg, c0, bm, false, SrcProc);
-            }
             buf2.Clear();
+            foreach (var t in Target.All) if (t is Zombie o && o != from && o.Alive && (o.Center - c0).sqrMagnitude <= rad * rad) buf2.Add(o);
+            buf2.Sort((a, b) => (a.Center - c0).sqrMagnitude.CompareTo((b.Center - c0).sqrMagnitude));
+            var hit = new List<Target> { from };
+            for (int i = 0; i < n && i < buf2.Count; i++) hit.Add(buf2[i]);
+            buf2.Clear();
+            Vector2 prev = c0;
+            for (int i = 0; i < hit.Count; i++)
+            {
+                var t = hit[i];
+                if (i > 0) { Fx.I?.Bolt(prev, t.Center); prev = t.Center; }
+                if (t && t.Alive) Damage(t, dmg, c0, bm, false, SrcProc);
+            }
         }
 
         void Freeze(Zombie z)
@@ -95,7 +99,7 @@ namespace KachiGun
             if (p <= 0 || Time.time < corpseReadyAt || Random.value * 100 >= p) return;
             corpseReadyAt = Time.time + ProcCd;
             corpseCount++;
-            float rad = (float)Tables.C("Corpse_Radius", 1.6) * Tactics.ExplodeRadiusMul;
+            float rad = (float)Tables.C("Corpse_Radius", 1.6);
             Vector2 c = z.Center;
             Fx.I?.Boom(c, rad);
             double dmg = z.maxHp * Tables.C("Corpse_Hp_Pct", 15) / 100;
@@ -117,55 +121,76 @@ namespace KachiGun
             HUD.I?.Toast(L.T("행운의 클로버! D 등급 총알 +1"));
         }
 
-        /// <summary>리더가 쏠 때마다 (제압 사격: WaveEvery 번마다 앞으로 충격파 · Wave_Min_Gap 초에 한 번까지)</summary>
-        public void CountShot()
-        {
-            int every = Tactics.WaveEvery;
-            if (every <= 0 || mode == Mode.Mine) return;
-            if (++leaderShots < every || Time.time < waveReadyAt) return;
-            leaderShots = 0;
-            waveReadyAt = Time.time + Mathf.Max(0.2f, (float)Tables.C("Wave_Min_Gap", 1.5));
-            Shockwave();
-        }
-
-        void Shockwave()
-        {
-            var lead = Squad.I ? Squad.I.Leader : null;
-            if (!lead || lead.weapon == null) return;
-            waveCount++;
-            Vector2 p = lead.transform.position + Vector3.up * 0.5f;
-            float range = lead.weapon.range;
-            double dmg = Stats.SquadDps() * Tactics.WavePct / 100;
-            Fx.I?.Wave(p, range);
-            buf2.Clear();
-            foreach (var t in Target.All) if (t is Zombie && t.Alive && t.Pos.x >= p.x - 0.3f && (t.Center - p).magnitude <= range) buf2.Add(t);
-            var hit = new List<Target>(buf2); buf2.Clear();
-            double bm = Stats.BossMul();
-            foreach (var t in hit) if (t && t.Alive) Damage(t, dmg, p, bm, true, SrcProc);
-        }
-
         static BulletRow fireSpec;
-        /// <summary>용의 심장: Dragon_Gap 초마다 리더가 화염구 (분대 초당 피해 x Dragon %)</summary>
+        /// <summary>용의 심장: Dragon_Gap 초마다 하늘에서 화염구가 떨어짐 (분대 전투 초당 피해 x Dragon % 범위 피해 · 치명타 없음 — 검증 C-2).
+        /// 차원 시계 = Clock % 확률로 Dragon_Again 초 뒤 한 번 더</summary>
         void DragonTick(float dt)
         {
             double pct = Tactics.DragonPct;
-            if (pct <= 0 || mode == Mode.Mine || !CanShoot || traveling) { dragonT = 0; return; }
+            if (pct <= 0 || mode == Mode.Mine || !CanShoot || traveling) { dragonT = 0; dragonAgainT = 0; return; }
+            if (dragonAgainT > 0) { dragonAgainT -= dt; if (dragonAgainT <= 0) DropFireball(pct, false); }
             dragonT += dt;
-            if (dragonT < Mathf.Max(1f, (float)Tables.C("Dragon_Gap", 8))) return;
+            if (dragonT < Mathf.Max(1f, (float)Tables.C("Dragon_Gap", 10))) return;
+            if (DropFireball(pct, true)) dragonT = 0;
+        }
+
+        public int dragonAgainCount;
+        bool DropFireball(double pct, bool first)
+        {
             var lead = Squad.I ? Squad.I.Leader : null;
-            if (!lead || lead.weapon == null) return;
+            if (!lead || lead.weapon == null) return false;
             var tgt = Target.Nearest(lead.transform.position, lead.weapon.range * 1.4f);
-            if (tgt == null || !(tgt is Zombie)) return;
-            dragonT = 0;
+            if (tgt == null || !(tgt is Zombie)) return false;
             dragonCount++;
-            fireSpec ??= new BulletRow { type = "fire", kind = "Missile", speed = 8, maxSpeed = 15, accel = 14, turn = 7, hitBonus = 0.2f, sprite = "Gen/fireball" };
-            Vector2 m = lead.MuzzlePos;
-            var b = Bullet.Fire(fireSpec, m, (tgt.Center - m).normalized, Stats.SquadDps() * pct / 100, 1, lead.weapon.range * 1.8f, Stats.BossMul(), -1);
+            if (!first) dragonAgainCount++;
+            fireSpec ??= new BulletRow { type = "fire", kind = "Missile", speed = 9, maxSpeed = 16, accel = 16, turn = 9, hitBonus = 0.2f, sprite = "Gen/fireball" };
+            Vector2 at = tgt.Center, from = at + new Vector2(-1.6f, 6.5f);
+            var b = Bullet.Fire(fireSpec, from, (at - from).normalized, Stats.SquadCombatDps() * pct / 100, 1, 12f, Stats.BossMul(), -1);
+            b.src = SrcProc;
             b.homing = tgt;
-            b.splash = (float)Tables.C("Dragon_Radius", 2.2) * Tactics.ExplodeRadiusMul;
+            b.splash = (float)Tables.C("Dragon_Radius", 2.2);
             b.transform.localScale = Vector3.one * 1.6f;
             AudioManager.Play(AudioManager.Sfx.BossAppear);
+            if (first && Tactics.ClockPct > 0 && Random.value * 100 < Tactics.ClockPct) dragonAgainT = Mathf.Max(0.1f, (float)Tables.C("Dragon_Again", 0.6));
+            return true;
         }
+
+        // ---------- 무한의 카피바라: Phantom_Gap 초마다 환영 카피가 Phantom_Time 초 동안 지원 사격 (리더 총 · 피해 = 리더 x Phantom %) ----------
+        public Capy phantom;
+        float phantomLeft;
+        void PhantomTick(float dt)
+        {
+            double pct = Tactics.PhantomPct;
+            var lead = Squad.I ? Squad.I.Leader : null;
+            bool can = pct > 0 && mode != Mode.Mine && !traveling && lead && lead.weapon != null;
+            if (phantom)
+            {
+                phantomLeft -= dt;
+                if (!can || phantomLeft <= 0) { EndPhantom(); return; }
+                phantom.transform.position = (Vector2)lead.transform.position + PhantomOffset;
+                return;
+            }
+            if (!can || !CanShoot) { phantomT = 0; return; }
+            phantomT += dt;
+            if (phantomT < Mathf.Max(1f, (float)Tables.C("Phantom_Gap", 15))) return;
+            phantomT = 0;
+            phantomCount++;
+            phantom = Capy.Make(-1, Squad.I.transform);
+            phantom.name = "Phantom";
+            phantom.SetWeapon(lead.weaponCode);
+            phantom.MakeGhost(pct / 100);
+            phantom.transform.position = (Vector2)lead.transform.position + PhantomOffset;
+            phantomLeft = Mathf.Max(0.5f, (float)Tables.C("Phantom_Time", 5));
+            Fx.I?.Boom(phantom.transform.position + Vector3.up * 0.5f, 0.6f);
+        }
+        void EndPhantom()
+        {
+            if (!phantom) return;
+            Fx.I?.Boom(phantom.transform.position + Vector3.up * 0.5f, 0.5f);
+            Destroy(phantom.gameObject);
+            phantom = null;
+        }
+        static Vector2 PhantomOffset => new((float)Tables.C("Phantom_X", -1.1), (float)Tables.C("Phantom_Y", 1.0));
 
         // =====================================================================
         // 좀비 도감 (15-1)
@@ -513,7 +538,7 @@ namespace KachiGun
         /// <summary>결과: 이기면 파편 (거신 = x Val2) · 처음 깬 5단계마다 다이아 + 파편 · 황금 균열 = 골드</summary>
         void EndRift(bool win)
         {
-            string title = win ? L.F("차원 균열 Lv.{0} 돌파!", riftRunLv) : L.T("시간 초과");
+            string title = win ? L.F("차원 균열 Lv.{0} 돌파!", riftRunLv) : FailTitle;
             double shards = 0;
             riftBonusGems = 0; riftBonusShards = 0; riftBonusGold = 0;
             if (win)

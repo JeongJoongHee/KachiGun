@@ -9,6 +9,7 @@
                         Rift_Zombies    : 차원 균열에 나오는 좀비 (Wave Normal/Elite/Boss)
                         Relic_Master    : 유물 12종 (Val_Lv1 → Val_Lv10 고르게 · Own_Atk_Per_Lv = 보유 효과)
                         Relic_Level     : 레벨마다 필요한 조각
+ 5) Table/Notes.xlsx Patch_Notes : 업데이트 내용 (설정 › [업데이트 내용]) — 11-20 본진 시스템.docx
  4) Config.xlsx Global_Config 줄 · Unlock.xlsx synergy/codex/rift · Zombie.xlsx 판타지 12종 MinChapter 31~86 · Speech.xlsx RiftOpen · Shop.xlsx free_relic_ad
  ※ 숫자는 기획서 값 그대로 [임시] (사용자 규칙: 시스템 먼저, 밸런스는 마지막). 이미 있는 Synergy/Codex/Rift.xlsx 는 덮어씀 → 표를 직접 고쳤으면 이 도구 먼저 고칠 것
 """
@@ -21,17 +22,17 @@ FILL = PatternFill('solid', fgColor='FFE9C46A')
 
 # ---------------------------------------------------------------- 시너지
 # (Id, 이름, 설명({0}{1} = Value1·2), Rule_Type, Types, Priority, Effect_Key, Value1, Value2)
-SYNERGY = [   # 11-20 2차(수정.docx): 값 낮춤 · 근접 제압 넉백 · 프리즘 굵기 · 융단 대형 미사일은 뺌(값 1 · 0 = 효과 없음)
-    ('syn_single3', '정밀 사격', '치명타 확률 +{0}% · 치명타 피해 +{1}%', 'Same', 'single', 100, 'Crit', 1, 10),
-    ('syn_shotgun3', '근접 제압', '산탄 +{0}발', 'Same', 'shotgun', 100, 'Pellet', 3, 1),
-    ('syn_fast3', '탄막 폭주', '공격속도 +{0}% (상한을 넘으면 공격력으로)', 'Same', 'fast', 100, 'Speed', 10, 0),
-    ('syn_pierce3', '관통 일섬', '관통 +{0} · 꿰뚫을 때마다 피해 +{1}%', 'Same', 'pierce', 100, 'Pierce', 2, 3),
-    ('syn_laser3', '프리즘 과부하', '보스 피해 +{0}%', 'Same', 'laser', 100, 'LaserBoss', 10, 1),
-    ('syn_missile3', '융단 폭격', '폭발 범위 +{0}%', 'Same', 'missile', 100, 'Missile', 10, 0),
-    ('syn_heavy', '화력 지원', '보스 피해 +{0}% · 폭발 피해 +{1}%', 'Has', 'missile|laser', 80, 'Heavy', 5, 5),
-    ('syn_hunter', '약점 포착', '치명타 확률 +{0}% · 보스전 시간 +{1}초', 'Set', 'single|pierce|laser', 70, 'Hunter', 1, 3),
-    ('syn_suppress', '제압 사격', '{0}번 쏠 때마다 앞으로 충격파 (분대 초당 피해 x{1}%)', 'Set', 'shotgun|fast|pierce', 70, 'Wave', 100, 200),
-    ('syn_tactical', '전술 분대', '공격력 +{0}% · 골드 +{1}%', 'Distinct', '', 10, 'Tactical', 10, 10),
+SYNERGY = [   # 11-20 밸런스(밸런스_검증.html 의견 "단발 치명타 피해 · 산탄 넉백 · 속사 공속 · 관통 +n · 레이저 보스 · 미사일 일반 · 화력 지원 공격력 · 약점 포착 치명 확률 · 제압 사격 확률 감속 · 전술 골드 — 각 DPS +20% 쯤")
+    ('syn_single3', '정밀 사격', '치명타 피해 +{0}% · 치명타 확률 +{1}%', 'Same', 'single', 100, 'CritDmg', 100, 13),
+    ('syn_shotgun3', '근접 제압', '넉백 x{0} · 산탄 피해 +{1}%', 'Same', 'shotgun', 100, 'Knock', 1.5, 20),
+    ('syn_fast3', '탄막 폭주', '공격속도 +{0}% (상한을 넘으면 공격력으로)', 'Same', 'fast', 100, 'Speed', 20, 0),
+    ('syn_pierce3', '관통 일섬', '관통 +{0} · 관통탄 피해 +{1}%', 'Same', 'pierce', 100, 'Pierce', 2, 20),
+    ('syn_laser3', '프리즘 과부하', '보스 피해 +{0}% · 레이저 굵기 x{1}', 'Same', 'laser', 100, 'LaserBoss', 20, 1.2),
+    ('syn_missile3', '융단 폭격', '일반 몬스터 피해 +{0}%', 'Same', 'missile', 100, 'NormalDmg', 20, 0),
+    ('syn_heavy', '화력 지원', '공격력 +{0}%', 'Has', 'missile|laser', 80, 'Atk', 20, 0),
+    ('syn_hunter', '약점 포착', '치명타 확률 +{0}%', 'Set', 'single|pierce|laser', 70, 'Crit', 40, 0),
+    ('syn_suppress', '제압 사격', '명중할 때 {0}% 확률로 감속 (감속된 적이 받는 피해 +{1}%)', 'Set', 'shotgun|fast|pierce', 70, 'Slow', 10, 20),
+    ('syn_tactical', '전술 분대', '골드 +{0}%', 'Distinct', '', 10, 'Gold', 20, 0),
 ]
 RULE_NOTE = 'Rule_Type: Same = 세 칸 모두 Types 한 종류 · Has = Types 가 모두 들어 있음(나머지 칸은 아무거나) · Set = 세 칸이 정확히 Types 세 종류 · Distinct = 세 칸이 서로 다른 종류 / 장착 3칸이 다 차야 하고, 맞는 것 중 Priority 가 가장 큰 하나만 · 11-20 2차: 세 칸 모두 SSS 등급 이상이어야 (Config Synergy_Min_Grade)'
 
@@ -42,15 +43,15 @@ CODEX = [   # (Role_Type, Tier, Kill_Target, Reward_Gems, Reward_RP)
     ('Boss', 1, 5, 30, 1), ('Boss', 2, 15, 50, 1), ('Boss', 3, 50, 80, 2), ('Boss', 4, 120, 120, 2), ('Boss', 5, 240, 200, 4),
 ]
 # (Id, Branch, 이름, 설명({0}{1}), Max_Lv, Cost_Base, Cost_Max, Val_Base, Val_Per_Lv, Val2_Base, Val2_Per_Lv, Icon)
-RESEARCH = [   # 11-20 2차(수정.docx): 최대값 = 치명타 10% · 치명 피해 200%(기본 150 + 50) · 처형 20% 이하 +10% · 번개 5% 10마리 100% · 빙결 1% (빙결된 적 +10% 피해) · 폭발 5% 10% · 보물 20/10 · 방치 4시간/10%
-    ('res_crit_rate', '화력', '치명타 훈련', '명중할 때 {0}% 확률로 치명타', 10, 3, 9, 1, 1, 0, 0),
-    ('res_crit_dmg', '화력', '치명타 증폭', '치명타 피해 +{0}% (기본 150%)', 10, 3, 9, 5, 5, 0, 0),
-    ('res_exec', '화력', '보스 처형', '보스 체력 20% 이하일 때 피해 +{0}%', 10, 3, 9, 1, 1, 0, 0),
-    ('res_chain', '특수', '연쇄 번개', '명중할 때 {0}% 확률로 주변 10마리에 번개 (공격력 100%)', 10, 3, 9, 0.5, 0.5, 0, 0),
-    ('res_frost', '특수', '빙결 탄두', '명중할 때 {0}% 확률로 빙결 (1.5초 느려짐 · 빙결된 적은 피해 +10%)', 10, 3, 9, 0.1, 0.1, 0, 0),
-    ('res_corpse', '특수', '연쇄 폭발', '처치할 때 {0}% 확률로 주변에 폭발 (그 좀비 최대 체력의 10%)', 10, 3, 9, 0.5, 0.5, 0, 0),
-    ('res_treasure', '지원', '보물 추적', '돈가방 좀비 출현 +{0}% · 돈가방 골드 +{1}%', 10, 2, 7, 2, 2, 1, 1),
-    ('res_offline', '지원', '보급 최적화', '방치 최대 시간 +{0}시간 · 방치 효율 +{1}%p', 10, 2, 7, 0.4, 0.4, 1, 1),
+RESEARCH = [   # 11-20 밸런스(검증 의견 "보스전 실질 DPS 를 10% 정도로 모두"): 최대 = 치명타 20% · 치명 피해 +60%(덤 확률 10%) · 처형 25% 이하 +60% · 번개 10% (맞은 적 + 6마리) · 빙결 5% (+12%) · 폭발 20% 15% · 보물 150/100 · 방치 4시간/20%p
+    ('res_crit_rate', '화력', '치명타 훈련', '명중할 때 {0}% 확률로 치명타', 10, 3, 9, 2, 2, 0, 0),
+    ('res_crit_dmg', '화력', '치명타 증폭', '치명타 피해 +{0}% (기본 150%) · 치명타 확률 +{1}%', 10, 3, 9, 6, 6, 1, 1),
+    ('res_exec', '화력', '보스 처형', '보스 체력 25% 이하일 때 피해 +{0}%', 10, 3, 9, 6, 6, 0, 0),
+    ('res_chain', '특수', '연쇄 번개', '명중할 때 {0}% 확률로 번개 (맞은 적 + 주변 6마리 · 공격력 100%)', 10, 3, 9, 1, 1, 0, 0),
+    ('res_frost', '특수', '빙결 탄두', '명중할 때 {0}% 확률로 빙결 (1.5초 느려짐 · 빙결된 적은 피해 +12%)', 10, 3, 9, 0.5, 0.5, 0, 0),
+    ('res_corpse', '특수', '연쇄 폭발', '처치할 때 {0}% 확률로 주변에 폭발 (그 좀비 최대 체력의 15%)', 10, 3, 9, 2, 2, 0, 0),
+    ('res_treasure', '지원', '보물 추적', '돈가방 좀비 출현 +{0}% · 돈가방 골드 +{1}%', 10, 2, 7, 15, 15, 10, 10),
+    ('res_offline', '지원', '보급 최적화', '방치 최대 시간 +{0}시간 · 방치 효율 +{1}%p', 10, 2, 7, 0.4, 0.4, 2, 2),
 ]
 
 # ---------------------------------------------------------------- 차원 균열 · 유물
@@ -65,34 +66,34 @@ RIFT_Z = [('skeleton', 'Normal', 10), ('dog', 'Normal', 10), ('vampire', 'Normal
           ('mimic', 'Normal', 6), ('centaur', 'Normal', 7), ('yetiz', 'Normal', 7), ('eyeball', 'Normal', 7),
           ('golem', 'Elite', 10), ('cyclops', 'Elite', 10), ('kraken', 'Elite', 10),
           ('minotaur', 'Boss', 1), ('wyvern', 'Boss', 1), ('dragon', 'Boss', 1)]
-# (Id, Grade, 이름, 설명({0}{1}), Weight, Effect_Key, Val_Lv1, Val_Lv10, Val2_Lv1, Val2_Lv10)
-RELICS = [
-    ('rel_hourglass', 'Rare', '황금 모래시계', '보스전 · 던전 제한 시간 +{0}초', 1, 'Time', 3, 8, 0, 0),
-    ('rel_pouch', 'Rare', '도적의 주머니', '스테이지 골드 +{0}% · 돈가방 출현 +{1}%', 1, 'Pouch', 25, 80, 50, 50),
-    ('rel_fang', 'Rare', '날카로운 송곳니', '치명타 확률 +{0}%', 1, 'Crit', 5, 15, 0, 0),
-    ('rel_boots', 'Rare', '가벼운 부츠', '분대 전진 속도 +{0}%', 1, 'Advance', 20, 50, 0, 0),
-    ('rel_keg', 'Epic', '화약통 인형', '폭발 범위 +{0}% · 폭발 피해 +{1}%', 1, 'Keg', 15, 40, 20, 60),
-    ('rel_horn', 'Epic', '광전사의 뿔', '보스 체력 50% 이하일 때 공격력 +{0}%', 1, 'Horn', 20, 60, 0, 0),
-    ('rel_crystal', 'Epic', '얼음 수정', '좀비가 나오면 2초 동안 이동 속도 -{0}%', 1, 'Crystal', 30, 50, 0, 0),
-    ('rel_clover', 'Epic', '행운의 클로버', '총알 분해 다이아 +{0}% · 합성할 때 {1}% 확률로 D 총알 하나 더', 1, 'Clover', 20, 60, 3, 12),
-    ('rel_dragon', 'Legend', '용의 심장', '8초마다 리더가 화염구 (분대 초당 피해 x{0}% 범위 피해)', 1, 'Dragon', 300, 600, 0, 0),
-    ('rel_clock', 'Legend', '차원 시계', '번개 · 빙결 · 연쇄 폭발 확률 x{0}', 1, 'Clock', 1.3, 1.8, 0, 0),
-    ('rel_crown', 'Legend', '카피바라 왕관', '분대 시너지 효과 x{0}', 1, 'Crown', 1.4, 2.0, 0, 0),
-    ('rel_mag', 'Legend', '무한의 탄창', '{0}발 쏠 때마다 총알 1발 더', 1, 'Mag', 6, 3, 0, 0),
+# (Id, Grade, 이름, 설명({0}{1}{2}), Weight, Effect_Key, Val_Lv1, Val_Lv10, Val2_Lv1, Val2_Lv10, Val3_Lv1, Val3_Lv10)
+RELICS = [   # 11-20 밸런스(검증 의견): 12종 새 효과 — 가벼운 부츠 → 단단한 방패(본진) · 무한의 탄창 → 무한의 카피바라(환영 카피)
+    ('rel_hourglass', 'Rare', '황금 모래시계', '보스전 · 던전 제한 시간 +{0}초', 1, 'Time', 3, 8, 0, 0, 0, 0),
+    ('rel_pouch', 'Rare', '도적의 주머니', '골드 획득량 +{0}% (스테이지 · 방치 · 미션)', 1, 'Pouch', 10, 40, 0, 0, 0, 0),
+    ('rel_fang', 'Rare', '날카로운 송곳니', '치명타 피해 +{0}% · 치명타 확률 +{1}%', 1, 'Fang', 20, 80, 3, 8, 0, 0),
+    ('rel_shield', 'Rare', '단단한 방패', '본진 체력 +{0}%', 1, 'Shield', 20, 80, 0, 0, 0, 0),
+    ('rel_keg', 'Epic', '화약통 인형', '일반 몬스터 피해 +{0}%', 1, 'Keg', 10, 40, 0, 0, 0, 0),
+    ('rel_horn', 'Epic', '광전사의 뿔', '보스 몬스터 피해 +{0}%', 1, 'Horn', 10, 40, 0, 0, 0, 0),
+    ('rel_crystal', 'Epic', '얼음 수정', '본진을 때린 좀비를 {0}% 확률로 3초 동안 공격 속도 -{1}%', 1, 'Crystal', 20, 60, 50, 50, 0, 0),
+    ('rel_clover', 'Epic', '행운의 클로버', '합성할 때 {0}% 확률로 D 등급 총알 하나 더', 1, 'Clover', 5, 20, 0, 0, 0, 0),
+    ('rel_dragon', 'Legend', '용의 심장', '10초마다 하늘에서 화염구 (분대 초당 피해 x{0}% 범위 피해)', 1, 'Dragon', 250, 500, 0, 0, 0, 0),
+    ('rel_clock', 'Legend', '차원 시계', '용의 심장 화염구를 {0}% 확률로 한 번 더', 1, 'Clock', 20, 60, 0, 0, 0, 0),
+    ('rel_crown', 'Legend', '카피바라 왕관', '공격력 · 공격속도 +{0}% · 치명타 확률 +{1}% · 치명타 피해 +{2}%', 1, 'Crown', 5, 15, 3, 8, 10, 40),
+    ('rel_phantom', 'Legend', '무한의 카피바라', '15초마다 환영 카피가 5초 동안 지원 사격 (리더 피해의 {0}%)', 1, 'Phantom', 100, 300, 0, 0, 0, 0),
 ]
 RELIC_NEED = [1, 2, 3, 5, 8, 12, 16, 22, 30]   # Lv2 ~ Lv10 (Lv1 = 처음 얻음)
 
 CONFIG = [   # (키, 값, 단위, 분류, 표, 설명)
     ('Crit_Base_Mul', 150, '%', '2차 전투', 'Codex.xlsx', '11-20 치명타 기본 피해 (연구 치명타 증폭 · 시너지가 더함)'),
     ('Proc_Cooldown', 0.08, '초', '2차 전투', 'Codex.xlsx', '11-20 연쇄 번개 · 연쇄 폭발 한 번 터진 뒤 다음까지 (우르르 구간에서 한꺼번에 터지지 않게)'),
-    ('Chain_Targets', 10, '마리', '2차 전투', 'Codex.xlsx', '11-20 연쇄 번개가 옮겨 가는 좀비 수'),
-    ('Chain_Mul', 1, '배', '2차 전투', 'Codex.xlsx', '11-20 연쇄 번개 피해 = 맞은 총알 피해 x 이 값'),
+    ('Chain_Targets', 6, '마리', '2차 전투', 'Codex.xlsx', '11-20 연쇄 번개: 맞은 적 + 옮겨 가는 좀비 수 (밸런스 10 → 6)'),
+    ('Chain_Mul', 1, '배', '2차 전투', 'Codex.xlsx', '11-20 연쇄 번개 피해 = 맞은 총알 피해 x 이 값 (보스 혼자여도 맞은 적은 꼭 맞음)'),
     ('Chain_Radius', 3.2, '칸', '2차 전투', 'Codex.xlsx', '11-20 연쇄 번개가 닿는 거리'),
     ('Frost_Time', 1.5, '초', '2차 전투', 'Codex.xlsx', '11-20 빙결 시간'),
     ('Frost_Slow', 40, '%', '2차 전투', 'Codex.xlsx', '11-20 빙결 이동 속도 감소 (일반)'),
     ('Frost_Boss_Slow', 15, '%', '2차 전투', 'Codex.xlsx', '11-20 빙결 이동 속도 감소 (보스)'),
-    ('Exec_Hp', 20, '%', '2차 전투', 'Codex.xlsx', '11-20 보스 처형: 보스 체력이 이 % 이하일 때'),
-    ('Corpse_Hp_Pct', 10, '%', '2차 전투', 'Codex.xlsx', '11-20 연쇄 폭발 피해 = 죽은 좀비 최대 체력 x 이 %'),
+    ('Exec_Hp', 25, '%', '2차 전투', 'Codex.xlsx', '11-20 보스 처형: 보스 체력이 이 % 이하일 때 (밸런스 20 → 25)'),
+    ('Corpse_Hp_Pct', 15, '%', '2차 전투', 'Codex.xlsx', '11-20 연쇄 폭발 피해 = 죽은 좀비 최대 체력 x 이 % (밸런스 10 → 15)'),
     ('Corpse_Radius', 1.6, '칸', '2차 전투', 'Codex.xlsx', '11-20 연쇄 폭발 범위'),
     ('Research_Reset_Gems', 100, '다이아', '2차 연구소', 'Codex.xlsx', '11-20 연구 초기화 (하루 1번 무료, 그 뒤 이 다이아)'),
     ('Rift_Tickets', 2, '회/일', '2차 균열', 'Rift.xlsx', '11-20 차원 균열 하루 무료 입장'),
@@ -102,10 +103,10 @@ CONFIG = [   # (키, 값, 단위, 분류, 표, 설명)
     ('Rift_Ch_Step', 2, '챕터', '2차 균열', 'Rift.xlsx', '11-20 균열 한 단계마다 오르는 챕터'),
     ('Rift_W1', 20, '마리', '2차 균열', 'Rift.xlsx', '11-20 웨이브 1 잡졸 수'),
     ('Rift_W2', 5, '마리', '2차 균열', 'Rift.xlsx', '11-20 웨이브 2 엘리트 수'),
-    ('Rift_Hp_Mul', 1, '배', '2차 균열', 'Rift.xlsx', '11-20 잡졸 체력 = 그 스테이지 좀비 체력 x 이 값 [임시]'),
-    ('Rift_Elite_Hp', 4, '배', '2차 균열', 'Rift.xlsx', '11-20 엘리트 체력 = 잡졸 체력 x 이 값 [임시]'),
+    ('Rift_Hp_Mul', 0.28, '배', '2차 균열', 'Rift.xlsx', '11-20 잡졸 체력 = 그 스테이지 좀비 체력 x 이 값 (밸런스 1 → 0.28: 스테이지 좀비 = 표 체력 ÷ Horde_Mul 3.5 와 맞춤)'),
+    ('Rift_Elite_Hp', 2, '배', '2차 균열', 'Rift.xlsx', '11-20 엘리트 체력 = 잡졸 체력 x 이 값 (밸런스 4 → 2)'),
     ('Rift_Elite_Scale', 1.25, '배', '2차 균열', 'Rift.xlsx', '11-20 엘리트 크기'),
-    ('Rift_Boss_Hp_Mul', 1, '배', '2차 균열', 'Rift.xlsx', '11-20 균열 보스 체력 = 친구 던전 보스와 같은 식 x 이 값 [임시]'),
+    ('Rift_Boss_Hp_Mul', 0.75, '배', '2차 균열', 'Rift.xlsx', '11-20 균열 보스 체력 = 친구 던전 보스와 같은 식 x 이 값 (밸런스 1 → 0.75)'),
     ('Rift_Wave_Gap', 0.8, '초', '2차 균열', 'Rift.xlsx', '11-20 웨이브를 다 잡은 뒤 다음 웨이브까지'),
     ('Rift_Shards', 60, '개', '2차 균열', 'Rift.xlsx', '11-20 이기면 균열의 파편 (Lv.1)'),
     ('Rift_Shards_Add', 10, '개', '2차 균열', 'Rift.xlsx', '11-20 단계마다 더 주는 파편'),
@@ -114,10 +115,10 @@ CONFIG = [   # (키, 값, 단위, 분류, 표, 설명)
     ('Rift_First_Shards', 900, '개', '2차 균열', 'Rift.xlsx', '11-20 첫 돌파 보너스 파편 (유물 10회 소환분)'),
     ('Relic_Pull_Cost', 100, '파편', '2차 유물', 'Rift.xlsx', '11-20 유물 1회 소환'),
     ('Relic_Pull10_Cost', 900, '파편', '2차 유물', 'Rift.xlsx', '11-20 유물 10회 소환'),
-    ('Relic_Pity', 100, '회', '2차 유물', 'Rift.xlsx', '11-20 이 횟수 안에 전설이 안 나오면 전설 확정 (전설이 나오면 다시 셈) · 2차 수정 30 → 100'),
-    ('Relic_Rate_Rare', 80, '%', '2차 유물', 'Rift.xlsx', '11-20 소환 확률 희귀'),
+    ('Relic_Pity', 50, '회', '2차 유물', 'Rift.xlsx', '11-20 이 횟수 안에 전설이 안 나오면 전설 확정 (전설이 나오면 다시 셈) · 밸런스 의견 100 → 50'),
+    ('Relic_Rate_Rare', 79, '%', '2차 유물', 'Rift.xlsx', '11-20 소환 확률 희귀 (밸런스 80 → 79)'),
     ('Relic_Rate_Epic', 19, '%', '2차 유물', 'Rift.xlsx', '11-20 소환 확률 영웅'),
-    ('Relic_Rate_Legend', 1, '%', '2차 유물', 'Rift.xlsx', '11-20 소환 확률 전설'),
+    ('Relic_Rate_Legend', 2, '%', '2차 유물', 'Rift.xlsx', '11-20 소환 확률 전설 (밸런스 의견 1 → 2)'),
     ('Relic_Max_Refund', 50, '파편', '2차 유물', 'Rift.xlsx', '11-20 최대 레벨 유물을 또 뽑으면 돌려주는 파편'),
     ('Relic_Own_Atk', 2, '%/Lv', '2차 유물', 'Rift.xlsx', '11-20 보유 효과: 유물 레벨 1마다 공격력 + 이 % (장착 안 해도)'),
     ('Relic_Slot3_Lv', 5, '단계', '2차 유물', 'Rift.xlsx', '11-20 유물 3번째 칸 = 균열 이 단계를 깨면'),
@@ -125,13 +126,29 @@ CONFIG = [   # (키, 값, 단위, 분류, 표, 설명)
     ('AdShards_Daily', 3, '회/일', '광고', 'Shop.xlsx', '11-20 2차 수정: 무료 유물 → 광고 보고 균열의 파편 (상점 무료 탭 · 유물 창) 하루 횟수'),
     ('AdShards_Amount', 40, '개', '광고', 'Shop.xlsx', '11-20 2차 수정: 광고 1번에 받는 균열의 파편'),
     ('Synergy_Min_Grade', 6, '등급', '2차 전투', 'Synergy.xlsx', '11-20 2차 수정: 장착 3칸이 모두 이 등급 이상이어야 시너지 (6 = SSS · 0 = 등급 상관없음)'),
-    ('Frost_Dmg_Bonus', 10, '%', '2차 전투', 'Codex.xlsx', '11-20 2차 수정: 빙결 탄두로 빙결된 적이 받는 피해 +'),
+    ('Frost_Dmg_Bonus', 12, '%', '2차 전투', 'Codex.xlsx', '11-20 빙결 탄두로 빙결된 적이 받는 피해 + (밸런스 10 → 12 · 연구 설명 글의 12% 와 같이)'),
     ('Research_Slots_Free', 1, '칸', '2차 연구소', 'Codex.xlsx', '11-20 2차 수정: 연구는 장착한 것만 효과 · 처음 열린 칸 (나머지 4칸 = 상점 패키지 research_slot_2~5)'),
     ('Sss_Bullet_Limit', 3, '회', '결제', 'Shop.xlsx', '11-20 2차 수정: SSS 등급 랜덤 총알 상품 계정당 최대 구매 수'),
-    ('Crystal_Time', 2, '초', '2차 유물', 'Rift.xlsx', '11-20 얼음 수정: 좀비가 나온 뒤 느려지는 시간'),
-    ('Wave_Min_Gap', 1.5, '초', '2차 전투', 'Synergy.xlsx', '11-20 제압 사격 충격파는 이 초에 한 번까지 (리더 연사가 빠르면 너무 자주 터지지 않게 — 기획서 기대 피해 +15~25% 안)'),
-    ('Dragon_Gap', 8, '초', '2차 유물', 'Rift.xlsx', '11-20 용의 심장: 화염구 간격'),
+    ('Crystal_Time', 3, '초', '2차 유물', 'Rift.xlsx', '11-20 얼음 수정: 본진을 때린 좀비의 공격 속도가 느려지는 시간'),
+    ('Dragon_Gap', 10, '초', '2차 유물', 'Rift.xlsx', '11-20 용의 심장: 하늘에서 화염구가 떨어지는 간격'),
     ('Dragon_Radius', 2.2, '칸', '2차 유물', 'Rift.xlsx', '11-20 용의 심장: 화염구 폭발 범위'),
+    ('Rift_Titan_Hp', 1.5, '배', '2차 균열', 'Rift.xlsx', '11-20 밸런스: 거신 균열 보스 체력 x 이 값 (웨이브 1~2 가 없어 너무 쉬웠음)'),
+    ('Dragon_Again', 0.6, '초', '2차 유물', 'Rift.xlsx', '11-20 차원 시계: 화염구 한 번 더 = 이 초 뒤'),
+    ('Phantom_Gap', 15, '초', '2차 유물', 'Rift.xlsx', '11-20 무한의 카피바라: 환영 카피가 나오는 간격'),
+    ('Phantom_Time', 5, '초', '2차 유물', 'Rift.xlsx', '11-20 무한의 카피바라: 환영 카피가 쏘는 시간'),
+    ('Phantom_X', -1.1, '칸', '2차 유물', 'Rift.xlsx', '11-20 환영 카피 자리 = 리더 + (X, Y)'),
+    ('Phantom_Y', 1.0, '칸', '2차 유물', 'Rift.xlsx', '11-20 환영 카피 자리 = 리더 + (X, Y)'),
+    ('Syn_Slow_Pct', 40, '%', '2차 전투', 'Synergy.xlsx', '11-20 제압 사격 감속: 이동 속도 - 이 %'),
+    ('Syn_Slow_Time', 2, '초', '2차 전투', 'Synergy.xlsx', '11-20 제압 사격 감속 시간'),
+    ('Base_On', 1, '0/1', '본진', 'Config.xlsx', '11-20 본진 시스템.docx: 1 = 분대 앞 덩굴 울타리 · 좀비가 때리면 본진 체력이 줄고 0 이면 스테이지 실패 (마지막으로 깬 스테이지로) · 0 = 예전'),
+    ('Base_Hp', 100, '체력', '본진', 'Config.xlsx', '11-20 본진 체력 (단단한 방패 유물 + %)'),
+    ('Base_Hit_Dmg', 1, '체력', '본진', 'Config.xlsx', '11-20 좀비 한 대 = 이 값 x 그 좀비 체력 배율(HpMul, 최소 0.5) · 보스는 안 때림'),
+    ('Base_Hit_Gap', 1.0, '초', '본진', 'Config.xlsx', '11-20 좀비가 울타리를 때리는 간격 (조금씩 흔들림)'),
+    ('Base_Gap', 1.0, '칸', '본진', 'Config.xlsx', '11-20 울타리 자리 = 맨 앞 카피바라 + 이 칸'),
+    ('Base_Reach', 1.2, '칸', '본진', 'Config.xlsx', '11-20 울타리에서 이 칸 안에 멈춘 좀비만 때림'),
+    ('Base_Regen_Delay', 3, '초', '본진', 'Config.xlsx', '11-20 이 초 동안 안 맞으면 체력이 차오름'),
+    ('Base_Regen_Pct', 2, '%/초', '본진', 'Config.xlsx', '11-20 차오르는 빠르기 (최대 체력의 %)'),
+    ('Base_Seg_Step', 0.62, '칸', '본진', 'Config.xlsx', '11-20 울타리 그림을 세로로 쌓는 간격'),
 ]
 
 UNLOCK = [   # 표 칸 순서 그대로 · 11-20 2차 수정: 15-1 · 25-1 · 45-1
@@ -192,9 +209,9 @@ def rift_xlsx():
     head(wz, ['Id', 'Wave', 'Weight', 'Note'])
     for r in RIFT_Z: wz.append(list(r) + ['Wave: Normal = 웨이브 1 잡졸 · Elite = 웨이브 2 · Boss = 웨이브 3 (단계마다 차례로)'])
     wm = wb.create_sheet('Relic_Master')
-    head(wm, ['Id', 'Grade', 'Name', 'Desc', 'Weight', 'Effect_Key', 'Val_Lv1', 'Val_Lv10', 'Val2_Lv1', 'Val2_Lv10', 'Icon', 'Note'])
-    for r in RELICS: wm.append(list(r) + [r[0], 'Grade: Rare 희귀 · Epic 영웅 · Legend 전설 (확률 = Config Relic_Rate_*) · Weight = 같은 등급 안 비중 · 효과는 Lv1 → Lv10 고르게'])
-    for c, w in zip('ABCDEFGHIJKL', (14, 8, 14, 52, 7, 10, 8, 8, 8, 9, 14, 60)): wm.column_dimensions[c].width = w
+    head(wm, ['Id', 'Grade', 'Name', 'Desc', 'Weight', 'Effect_Key', 'Val_Lv1', 'Val_Lv10', 'Val2_Lv1', 'Val2_Lv10', 'Val3_Lv1', 'Val3_Lv10', 'Icon', 'Note'])
+    for r in RELICS: wm.append(list(r) + [r[0], 'Grade: Rare 희귀 · Epic 영웅 · Legend 전설 (확률 = Config Relic_Rate_*) · Weight = 같은 등급 안 비중 · 효과는 Lv1 → Lv10 고르게 · Desc {0}{1}{2} = Val · Val2 · Val3'])
+    for c, w in zip('ABCDEFGHIJKLMN', (14, 8, 14, 52, 7, 10, 8, 8, 8, 9, 8, 9, 14, 60)): wm.column_dimensions[c].width = w
     wl = wb.create_sheet('Relic_Level')
     head(wl, ['Lv', 'Need_Pieces', 'Cum_Pieces'])
     cum = 0
@@ -207,7 +224,7 @@ def config():
     p = os.path.join(T, 'Config.xlsx')
     wb = openpyxl.load_workbook(p); ws = wb['Global_Config']
     for r in range(ws.max_row, 1, -1):   # 2차 수정에서 없어진 줄
-        if ws.cell(r, 1).value in ('AdRelic_Daily',): ws.delete_rows(r)
+        if ws.cell(r, 1).value in ('AdRelic_Daily', 'Wave_Min_Gap'): ws.delete_rows(r)   # 11-20 밸런스: 제압 사격 충격파 없어짐
     have = {ws.cell(r, 1).value: r for r in range(2, ws.max_row + 1)}
     for row in CONFIG:
         if row[0] not in have: ws.append(list(row)); continue
@@ -266,7 +283,7 @@ def shop():
         [13, 'research_slot_3', 'IAP_Research', '연구 슬롯 3번째', '전술 연구소 장착 칸 +1 (영구)', 'KRW', 3900, 0, 'ResSlot:3', '11-20 2차 수정', ptab, ptabn],
         [14, 'research_slot_4', 'IAP_Research', '연구 슬롯 4번째', '전술 연구소 장착 칸 +1 (영구)', 'KRW', 4900, 0, 'ResSlot:4', '11-20 2차 수정', ptab, ptabn],
         [15, 'research_slot_5', 'IAP_Research', '연구 슬롯 5번째', '전술 연구소 장착 칸 +1 (영구)', 'KRW', 5900, 0, 'ResSlot:5', '11-20 2차 수정', ptab, ptabn],
-        [16, 'sss_random_bullet', 'IAP_Bullet', 'SSS 등급 랜덤 총알', 'SSS 등급 총알 1개 (종류 랜덤) · 최대 3번', 'KRW', 1900, 0, 'BulletRand:6', '11-20 2차 수정 · 계정당 Sss_Bullet_Limit 번', ptab, ptabn],
+        [16, 'sss_random_bullet', 'IAP_Bullet', 'SSS 등급 랜덤 총알', 'SSS 등급 총알 1개 (종류 랜덤) · 최대 3번', 'KRW', 2900, 0, 'BulletRand:6', '11-20 2차 수정 · 계정당 Sss_Bullet_Limit 번 · 11-20 밸런스 의견 1900 → 2900원', ptab, ptabn],
     ]
     for R in NEW:
         if R[1] in rows:
@@ -274,5 +291,26 @@ def shop():
         else: ws.append(R)
     wb.save(p); print('Shop: 무료 파편 · 연구 슬롯 4 · SSS 랜덤 총알')
 
+# ---------------------------------------------------------------- 업데이트 내용 (본진 시스템.docx: 설정 › [업데이트 내용])
+NOTES = [   # (Version, Date, 글) — 위가 새 판 · 게임은 맨 위 판을 "안 본 업데이트"로 셈 · 글은 String 표로 영어가 붙음
+    ('1.0.19', '2026-11', '본진 등장! 카피바라 앞 덩굴 울타리를 지키세요 — 무너지면 앞 스테이지로 물러나 다시 준비합니다'),
+    ('1.0.19', '2026-11', '분대 시너지 (Stage 15-1): SSS 등급 총알 3칸의 탄종 조합으로 10가지 효과'),
+    ('1.0.19', '2026-11', '좀비 도감 · 전술 연구소 (Stage 25-1): 좀비를 잡아 다이아와 연구 포인트를 모으세요'),
+    ('1.0.19', '2026-11', '차원 균열 · 유물 12종 (Stage 45-1): 매일 바뀌는 변이 · 균열의 파편으로 유물 소환'),
+    ('1.0.19', '2026-11', '새 전투 효과: 치명타 · 연쇄 번개 · 빙결 · 하늘에서 떨어지는 화염구 · 환영 카피'),
+    ('1.0.19', '2026-11', 'SS 등급 이상 단발 · 산탄 · 속사 · 관통 · 레이저 총알 공격력 상향'),
+    ('1.0.19', '2026-11', '상점: 연구 슬롯 · SSS 등급 랜덤 총알 · 무료 균열의 파편'),
+    ('1.0.19', '2026-11', '보스 체력은 화면 아래 막대로 · 업데이트 내용은 설정에서 다시 볼 수 있어요'),
+]
+
+
+def notes():
+    wb = openpyxl.Workbook(); ws = wb.active; ws.title = 'Patch_Notes'
+    head(ws, ['Version', 'Date', 'Order', 'Text', 'Note'])
+    for i, (v, d, t) in enumerate(NOTES, 1): ws.append([v, d, i, t, '위가 새 판 · 맨 위 판 = 안 본 업데이트(설정 톱니 빨간 점) · 글은 String 표로 영어'])
+    for c, w in zip('ABCDE', (9, 10, 6, 80, 50)): ws.column_dimensions[c].width = w
+    wb.save(os.path.join(T, 'Notes.xlsx')); print('Notes.xlsx', len(NOTES))
+
+
 if __name__ == '__main__':
-    synergy_xlsx(); codex_xlsx(); rift_xlsx(); config(); unlock(); zombie(); speech(); shop()
+    synergy_xlsx(); codex_xlsx(); rift_xlsx(); config(); unlock(); zombie(); speech(); shop(); notes()

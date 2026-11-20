@@ -47,6 +47,7 @@ namespace KachiGun
             ApplyTint();
             Squad.I.Rebuild();
             Squad.I.ResetPosition();
+            BaseWall.Ensure();   // 11-20 본진
             StageChanged += AudioManager.RefreshBgm;
             StageChanged?.Invoke();
             StartCoroutine(OfflineAtStart());
@@ -102,7 +103,7 @@ namespace KachiGun
         public bool AdvanceMode => AdvanceOn && mode == Mode.Stage;
         public static bool BossOnly => Tables.C("Boss_Only", 1) >= 0.5;
         public static bool TravelOn => Tables.C("Travel_On", 1) >= 0.5;
-        public static float AdvanceSpeed => Mathf.Max(0.1f, (float)Tables.C("Advance_Speed", 1.6)) * Tactics.AdvanceMul;   // 11-20 가벼운 부츠
+        public static float AdvanceSpeed => Mathf.Max(0.1f, (float)Tables.C("Advance_Speed", 1.6));
         public bool advancing;          // 분대가 걷는 중 (땅이 흐름)
         public bool traveling;          // 보스 처치 뒤 다음 맵으로 이동 중
         float travelT, travelSpeed;
@@ -389,6 +390,7 @@ namespace KachiGun
         {
             if (mode != Mode.Stage || bossPhase) return null;
             if (!S.bossFarm) return L.T("아직 보스를 만날 때가 아닙니다");
+            if (FarmRetryNext) { S.bossFarm = false; AdvanceStage(); return null; }   // 11-20 본진이 무너져 물러났던 것 → 그 다음 스테이지로
             S.bossFarm = false;
             StartBoss();
             return null;
@@ -500,6 +502,7 @@ namespace KachiGun
             bossPhase = false; boss = null; upgradeHint = false;
             S.bestEver = matchBest ? idx : Math.Max(S.bestEver, idx);
             spawnT = 0;
+            RefillBase();
             ApplyTint();
             Squad.I.ResetPosition();
             S.Save();
@@ -520,6 +523,7 @@ namespace KachiGun
             boss = null;
             S.statStages++;
             S.bestEver = Math.Max(S.bestEver, S.stage);
+            RefillBase();   // 11-20 본진 체력 가득
             bool newChapter = S.stage / 5 != before / 5;
             string biome = L.T(Tables.Chapter(S.Chapter).biome);
             string banner = "Stage " + SaveData.StageName(S.stage) + (newChapter && biome.Length > 0 ? "\n<size=34>" + biome + "</size>" : "");
@@ -562,19 +566,19 @@ namespace KachiGun
         // =====================================================================
         /// <summary>bossMul = 쏜 카피바라의 보스 피해 배율 (보급품 + 슬롯 강화)</summary>
         /// <summary>11-20 src = 피해 종류 (Src* — 차원 균열 중갑 변이 · 연쇄 번개/폭발이 또 번개를 부르지 않게)</summary>
-        public const int SrcBullet = 0, SrcPierce = 1, SrcLaser = 2, SrcExplode = 3, SrcProc = 4;
+        public const int SrcBullet = 0, SrcPierce = 1, SrcLaser = 2, SrcExplode = 3, SrcProc = 4, SrcMissile = 5;   // 11-20 검증 C-1: 미사일 폭발 = SrcMissile (드럼통 · 연쇄 폭발 = SrcExplode)
 
         public void Damage(Target t, double dmg, Vector2 from, double bossMul = 1, bool knock = true, int src = SrcBullet)
         {
             if (mode == Mode.Mine) { t.Hit(1, from, knock); return; }     // 광산 = 고정 피해 1 (11-20 치명타 · 연구 효과 없음)
-            // 11-20 2차 업데이트: 치명타 → 보스(처형 · 광전사의 뿔) → 폭발 → 균열 중갑 → 맞음 → 번개 · 빙결 (GameManager2.cs)
+            // 11-20 2차 업데이트: 치명타 → 보스(처형 · 프리즘 · 광전사의 뿔) / 일반(융단 폭격 · 화약통) → 빙결 · 감속 → 균열 중갑 → 맞음 → 번개 · 빙결 · 감속 (GameManager2.cs)
             double baseDmg = dmg;
             bool crit = src != SrcProc && Tactics.CritChance > 0 && Random.value * 100 < Tactics.CritChance;
             if (crit) dmg *= Tactics.CritMul;
             var z = t as Zombie;
-            if (z != null && z.isBoss) dmg *= bossMul * BossPhaseMul(z);
+            if (z != null) dmg *= z.isBoss ? bossMul * BossPhaseMul(z) * Tactics.BossDmgMul : Tactics.NormalDmgMul;
             if (z != null && z.Frozen) dmg *= 1 + Tactics.FrostDmgPct / 100;   // 11-20 2차 수정: 빙결된 적 +10%
-            if (src == SrcExplode) dmg *= Tactics.ExplodeDmgMul;
+            if (z != null && z.Slowed && Tactics.SlowDmgPct > 0) dmg *= 1 + Tactics.SlowDmgPct / 100;   // 11-20 제압 사격: 감속된 적 +%
             if (mode == Mode.Rift) dmg *= ArmorMul(src, crit);
             Fx.critHit = crit;
             t.Hit(dmg, from, knock);
@@ -592,7 +596,7 @@ namespace KachiGun
                 if (mode == Mode.Rift) { RiftKilled(); return; }
                 if (mode == Mode.Stage)
                 {
-                    double g = z.gold * Stats.GoldMul * Tactics.PouchGoldMul * (z.row != null && z.row.role == "보물" ? Tactics.TreasureGoldMul : 1);   // 11-20 도적의 주머니 · 보물 추적
+                    double g = z.gold * Stats.GoldMul * (z.row != null && z.row.role == "보물" ? Tactics.TreasureGoldMul : 1);   // 11-20 보물 추적 (도적의 주머니는 GoldMul 에 — 방치 · 미션도)
                     Fx.I?.Money(z.Center, g, z.isBoss ? 5 : 2);
                     if (z.isBoss) { Speech.SayBoss("BossDie", z); S.statBossKills++; AdvanceStage(true); return; }
                     if (!bossPhase && !S.bossFarm) S.kills++;   // 반복 사냥 중엔 골드만
@@ -771,7 +775,6 @@ namespace KachiGun
                 S.inv[i] = -1; n++;
             }
             if (n == 0) return 0;
-            sum *= Tactics.CloverSalvage;   // 11-20 행운의 클로버
             S.gems += sum;
             S.SaveSoon();
             AudioManager.Play(AudioManager.Sfx.Coin);
@@ -785,7 +788,7 @@ namespace KachiGun
         {
             int c = S.inv[invIdx];
             if (c < 0) return "";
-            double g = Tables.Grade(Tables.GradeOf(c)).salvage * Tactics.CloverSalvage;   // 11-20 행운의 클로버
+            double g = Tables.Grade(Tables.GradeOf(c)).salvage;
             S.inv[invIdx] = -1;
             S.gems += g;
             S.SaveSoon();
@@ -1319,6 +1322,7 @@ namespace KachiGun
             dungeonOver = false;
             bossPhase = false; boss = null;
             Squad.I.ResetPosition();
+            RefillBase();   // 11-20 본진
             ApplyTint();
             StageChanged?.Invoke();
         }
@@ -1362,20 +1366,20 @@ namespace KachiGun
             dungeonOver = true;
             double reward = 0;
             string title;
-            if (mode == Mode.Challenge) { title = win ? L.F("도전 {0} 성공!", dungeonChapter) : L.T("시간 초과"); if (win) reward = Tables.Challenge(dungeonChapter).reward; }
+            if (mode == Mode.Challenge) { title = win ? L.F("도전 {0} 성공!", dungeonChapter) : FailTitle; if (win) reward = Tables.Challenge(dungeonChapter).reward; }
             else if (mode == Mode.Mine) { title = L.T("채굴 끝!"); reward = Math.Round(dungeonGems, 1); }
             else if (mode == Mode.Rift) { EndRift(win); return; }   // 11-20 GameManager2.cs
             else if (mode == Mode.Friend)
             {
                 // 11-18 이기면 카드를 여기서 정해 결과 창에 보여 주고, [받기] 때 넣음 · 지면 티켓은 돌아오지 않음 (기획 6번)
-                title = win ? L.F("친구 던전 Lv.{0} 성공!", friendRunLv) : L.T("시간 초과");
+                title = win ? L.F("친구 던전 Lv.{0} 성공!", friendRunLv) : FailTitle;
                 friendReward.Clear();
                 if (win) friendReward.AddRange(RollFriendCards(friendRunLv));
                 AudioManager.Play(win ? AudioManager.Sfx.Victory : AudioManager.Sfx.Fail);
                 HUD.I?.ShowFriendResult(title, win, friendReward);
                 return;
             }
-            else { title = win ? L.T("보스 처치!") : L.T("시간 초과"); if (win) reward = Tables.BossRaid(S.bossLv).reward; }
+            else { title = win ? L.T("보스 처치!") : FailTitle; if (win) reward = Tables.BossRaid(S.bossLv).reward; }
             AudioManager.Play(win ? AudioManager.Sfx.Victory : AudioManager.Sfx.Fail);
             HUD.I?.ShowResult(title, win, reward);
         }
@@ -1387,6 +1391,12 @@ namespace KachiGun
             {
                 if (win) GiveFriendCards(friendReward, friendRunLv);
                 friendReward.Clear();
+                // 11-20 밸런스 의견 "친구 던전을 못 깨면 이전 단계 선택": 지면 바로 앞 단계를 골라 둠 (던전 창 화살표로 다시 바꿀 수 있음)
+                if (!win && friendRunLv > 1)
+                {
+                    FriendSelect(friendRunLv - 1);
+                    HUD.I?.Toast(L.F("다음 입장은 Lv.{0} 으로 골라 두었어요 (던전 창 화살표로 바꿀 수 있어요)", friendRunLv - 1));
+                }
             }
             else if (mode == Mode.Rift) ClaimRift(reward, win);   // 11-20 파편 (광고 = 배율) · 첫 돌파 보너스
             else if (win || mode == Mode.Mine)
@@ -1404,6 +1414,7 @@ namespace KachiGun
             mode = Mode.Stage;
             dungeonOver = false;
             Squad.I.ResetPosition();
+            RefillBase();
             ApplyTint();
             S.Save();
             StageChanged?.Invoke();

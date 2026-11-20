@@ -46,8 +46,6 @@ namespace KachiGun
         public static float LeaderMul => Tables.P("Leader_Scale_Mul", 1.12f);
         public static float ScaleOf(int slot) => Scale * (slot == 0 ? LeaderMul : 1f);
 
-        int shots, missiles;   // 11-20 무한의 탄창 · 융단 폭격 (몇 발째)
-
         public static Capy Make(int slot, Transform parent)
         {
             var go = new GameObject("Capy" + slot);
@@ -278,41 +276,44 @@ namespace KachiGun
             double bm = Stats.BossMul(slot);
             var spec = Tables.Bullet(weapon.type);          // Bullet_Spec: 속도·판정·사거리 더하기·흔들림
             float range = weapon.range + spec.rangeBonus, jit = spec.jitter;
-            // 11-20 2차 업데이트: 시너지(산탄 +발 · 관통 +수 · 폭발 범위 · 대형 미사일 · 레이저 굵게) · 무한의 탄창 · 제압 사격(리더 발사 수)
-            int count = weapon.count + (weapon.type == "shotgun" ? Tactics.ExtraPellets : 0);
+            // 11-20 2차 업데이트: 관통 일섬 +관통 · 프리즘 과부하 레이저 굵기 (밸런스 11-20: 산탄 +발 · 대형 미사일 · 무한의 탄창 · 제압 사격 충격파는 없어짐)
+            int count = weapon.count;
             int pierce = weapon.pierce + (weapon.type == "pierce" ? Tactics.ExtraPierce : 0);
-            double pstep = weapon.type == "pierce" ? Tactics.PierceStep : 0;
-            int mag = Tactics.MagEvery;
-            bool extra = mag > 0 && ++shots % mag == 0;
-            if (slot == 0) GameManager.I.CountShot();
+            dmg *= dmgMul;   // 무한의 카피바라 환영 = 리더 피해의 n%
             switch (weapon.type)
             {
                 case "laser":
                     Fx.I.Beam(m, dir, range, weapon.grade, Tactics.BeamThick);
                     Bullet.LaserHit(m, dir, range, dmg, spec.hitBonus, bm);
-                    if (extra) { var d2 = Rot(dir, 4f); Fx.I.Beam(m, d2, range, weapon.grade, Tactics.BeamThick); Bullet.LaserHit(m, d2, range, dmg, spec.hitBonus, bm); }
                     break;
                 case "missile":
-                    int big = Tactics.BigMissileEvery;
-                    for (int i = 0; i < count + (extra ? 1 : 0); i++)
+                    for (int i = 0; i < count; i++)
                     {
-                        float a = count == 1 ? 0 : Mathf.Lerp(-weapon.spread / 2, weapon.spread / 2, Mathf.Min(i, count - 1) / (float)(count - 1));
-                        if (i >= count) a += 6f;
+                        float a = count == 1 ? 0 : Mathf.Lerp(-weapon.spread / 2, weapon.spread / 2, i / (float)(count - 1));
                         var b = Bullet.Fire(spec, m, Rot(dir, a + Random.Range(-jit, jit)), dmg, 1, range, bm, weapon.grade);
-                        b.homing = target; b.splash = weapon.splash * Tactics.ExplodeRadiusMul;
-                        if (big > 0 && ++missiles % big == 0) { b.dmg *= 2; b.splash *= 1.3f; b.transform.localScale = Vector3.one * 1.6f; }   // 융단 폭격 대형 미사일
+                        b.homing = target; b.splash = weapon.splash;
                     }
                     break;
                 default:   // single · fast · shotgun · pierce
-                    for (int i = 0; i < count + (extra ? 1 : 0); i++)
+                    for (int i = 0; i < count; i++)
                     {
-                        float a = count == 1 ? 0 : Mathf.Lerp(-weapon.spread / 2, weapon.spread / 2, Mathf.Min(i, count - 1) / (float)(count - 1));
-                        if (i >= count) a += count == 1 ? 3f : 0f;   // 탄창 추가 1발
-                        var b = Bullet.Fire(spec, m, Rot(dir, a + Random.Range(-jit, jit)), dmg, pierce, range, bm, weapon.grade);
-                        b.pierceStep = pstep;
+                        float a = count == 1 ? 0 : Mathf.Lerp(-weapon.spread / 2, weapon.spread / 2, i / (float)(count - 1));
+                        Bullet.Fire(spec, m, Rot(dir, a + Random.Range(-jit, jit)), dmg, pierce, range, bm, weapon.grade);
                     }
                     break;
             }
+        }
+
+        /// <summary>11-20 무한의 카피바라: 환영 카피 (반투명 · 그림자 없음). 피해 = 리더 피해 x mul</summary>
+        public double dmgMul = 1;
+        public void MakeGhost(double mul)
+        {
+            dmgMul = mul;
+            var c = new Color(0.78f, 0.86f, 1f, 0.6f);
+            sr.color = c; gunSr.color = c;
+            if (rig) rig.sr.color = c;
+            if (angrySr) angrySr.color = c;
+            if (shadow) shadow.enabled = false;
         }
 
         static Vector2 Rot(Vector2 v, float deg)

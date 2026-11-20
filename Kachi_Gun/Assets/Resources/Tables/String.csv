@@ -93,10 +93,10 @@
 비밀던전,Secret Dungeon,Game/GameManager.cs
 보스 던전 Lv.{0},Boss Dungeon Lv.{0},Game/GameManager.cs
 도전 {0} 성공!,Challenge {0} cleared!,Game/GameManager.cs
-시간 초과,Time's up,Game/GameManager.cs
 채굴 끝!,Mining done!,Game/GameManager.cs
 친구 던전 Lv.{0} 성공!,Friend Dungeon Lv.{0} cleared!,Game/GameManager.cs
 보스 처치!,Boss defeated!,Game/GameManager.cs
+다음 입장은 Lv.{0} 으로 골라 두었어요 (던전 창 화살표로 바꿀 수 있어요),Next entry is set to Lv.{0} (change it with the arrows in the dungeon window),Game/GameManager.cs
 세이브를 읽지 못해 예비 세이브로 불러왔습니다,Couldn't read your save - loaded the backup save,Game/GameManager.cs
 처형!,Execute!,Game/GameManager2.cs
 행운의 클로버! D 등급 총알 +1,Lucky Clover! +1 D-grade bullet,Game/GameManager2.cs
@@ -116,6 +116,11 @@
 균열 보스!,Rift Boss!,Game/GameManager2.cs
 웨이브 {0}/{1},Wave {0}/{1},Game/GameManager2.cs
 차원 균열 Lv.{0} 돌파!,Dimension Rift Lv.{0} cleared!,Game/GameManager2.cs
+본진 붕괴!,Base Destroyed!,Game/GameManagerBase.cs
+시간 초과,Time's up,Game/GameManagerBase.cs
+본진이 무너졌다!,The base fell!,Game/GameManagerBase.cs
+Stage {0} 에서 강화 후 다시 도전,Upgrade at Stage {0} and try again,Game/GameManagerBase.cs
+다시 시작,Starting over,Game/GameManagerBase.cs
 클라우드 저장,Cloud Save,UI/CloudPopups.cs
 지금 저장,Save Now,UI/CloudPopups.cs
 불러오기,Load,UI/CloudPopups.cs
@@ -191,7 +196,9 @@
 남은 좀비 {0},Zombies left {0},UI/HUD.cs
 도전 {0},Challenge {0},UI/HUD.cs
 보스! {0}초,BOSS! {0}s,UI/HUD.cs
+반복 사냥 중 — 강화 후 다시 도전!,Farming — upgrade and try again!,UI/HUD.cs
 반복 사냥 중 — 강화 후 보스 도전!,"Farming — upgrade, then fight the boss!",UI/HUD.cs
+다음 스테이지 도전,Next Stage,UI/HUD.cs
 1회 구매,One time,UI/HUD.cs
 단 1번!,Only once!,UI/HUD.cs
 {0} 총알 지급,Get {0} Ammo,UI/HUD.cs
@@ -241,6 +248,7 @@
 화면 진동,Screen Shake,UI/MenuPopups.cs
 저장했습니다 (기기 안),Saved (on this device),UI/MenuPopups.cs
 쿠폰,Coupon,UI/MenuPopups.cs
+업데이트 내용,Update Notes,UI/MenuPopups.cs
 게임 종료,Quit Game,UI/MenuPopups.cs
 켜짐,On,UI/MenuPopups.cs
 꺼짐,Off,UI/MenuPopups.cs
@@ -248,6 +256,7 @@
 쿠폰 번호,Coupon code,UI/MenuPopups.cs
 사용,Use,UI/MenuPopups.cs
 쿠폰 보상: {0},Coupon reward: {0},UI/MenuPopups.cs
+아직 업데이트 내용이 없습니다,No update notes yet,UI/NotesPopup.cs
 확인,OK,UI/Popup.cs
 시작,Start,UI/Popup.cs
 {0}초 안에 좀비 {1}마리를 모두 처치!,Defeat all {1} zombies within {0}s!,UI/Popup.cs
@@ -288,7 +297,6 @@
 지금: {0} — 세 칸 모두 {1} 등급 이상이면 켜짐,Now: {0} — activates when all 3 are {1} grade or higher,UI/Update2Popups.cs
 지금: 없음,Active: none,UI/Update2Popups.cs
 장착 3칸 탄종 조합 · {0} 등급 이상 3칸 · 여러 개가 맞으면 위쪽 하나만,Based on your 3 equipped types · all {0}+ grade · only the top match applies,UI/Update2Popups.cs
-카피바라 왕관 x{0},Capybara Crown x{0},UI/Update2Popups.cs
 차원 균열 Lv.{0} 을 깨면 열립니다,Unlocks after clearing Dimension Rift Lv.{0},UI/Update2Popups.cs
 아래 유물을 눌러 장착하세요,Tap a relic below to equip it,UI/Update2Popups.cs
 전설 확정까지 {0}회,Legendary guaranteed in {0},UI/Update2Popups.cs
@@ -724,39 +732,38 @@ Stage 45-1 에서 열립니다,Unlocks at Stage 45-1,Unlock_Roadmap.Lock_Toast_M
 젖소,Cow,Friend_List.Name
 당나귀,Donkey,Friend_List.Name
 정밀 사격,Precision Fire,Bullet_Synergy.Name
-치명타 확률 +{0}% · 치명타 피해 +{1}%,Crit chance +{0}% · Crit DMG +{1}%,Bullet_Synergy.Desc
+치명타 피해 +{0}% · 치명타 확률 +{1}%,Crit damage +{0}% · Crit chance +{1}%,Bullet_Synergy.Desc
 근접 제압,Close Suppression,Bullet_Synergy.Name
-산탄 +{0}발,+{0} pellets,Bullet_Synergy.Desc
+넉백 x{0} · 산탄 피해 +{1}%,Knockback x{0} · Shotgun damage +{1}%,Bullet_Synergy.Desc
 탄막 폭주,Bullet Storm,Bullet_Synergy.Name
 공격속도 +{0}% (상한을 넘으면 공격력으로),Attack speed +{0}% (overflow becomes ATK),Bullet_Synergy.Desc
 관통 일섬,Piercing Flash,Bullet_Synergy.Name
-관통 +{0} · 꿰뚫을 때마다 피해 +{1}%,Pierce +{0} · +{1}% DMG per pierce,Bullet_Synergy.Desc
+관통 +{0} · 관통탄 피해 +{1}%,Pierce +{0} · Piercing damage +{1}%,Bullet_Synergy.Desc
 프리즘 과부하,Prism Overload,Bullet_Synergy.Name
-보스 피해 +{0}%,Boss DMG +{0}%,Bullet_Synergy.Desc
+보스 피해 +{0}% · 레이저 굵기 x{1},Boss damage +{0}% · Laser width x{1},Bullet_Synergy.Desc
 융단 폭격,Carpet Bombing,Bullet_Synergy.Name
-폭발 범위 +{0}%,Blast radius +{0}%,Bullet_Synergy.Desc
+일반 몬스터 피해 +{0}%,Damage to normal monsters +{0}%,Bullet_Synergy.Desc
 화력 지원,Fire Support,Bullet_Synergy.Name
-보스 피해 +{0}% · 폭발 피해 +{1}%,Boss DMG +{0}% · Blast DMG +{1}%,Bullet_Synergy.Desc
 약점 포착,Weak Spot,Bullet_Synergy.Name
-치명타 확률 +{0}% · 보스전 시간 +{1}초,Crit chance +{0}% · Boss time +{1}s,Bullet_Synergy.Desc
+치명타 확률 +{0}%,Crit chance +{0}%,Bullet_Synergy.Desc
 제압 사격,Suppressing Fire,Bullet_Synergy.Name
-{0}번 쏠 때마다 앞으로 충격파 (분대 초당 피해 x{1}%),Shockwave every {0} shots (squad DPS x{1}%),Bullet_Synergy.Desc
+명중할 때 {0}% 확률로 감속 (감속된 적이 받는 피해 +{1}%),{0}% chance on hit to slow (slowed enemies take +{1}% damage),Bullet_Synergy.Desc
 전술 분대,Tactical Squad,Bullet_Synergy.Name
-공격력 +{0}% · 골드 +{1}%,ATK +{0}% · Gold +{1}%,Bullet_Synergy.Desc
+골드 +{0}%,Gold +{0}%,Bullet_Synergy.Desc
 치명타 훈련,Crit Training,Research_Tree.Name
 명중할 때 {0}% 확률로 치명타,{0}% chance to crit on hit,Research_Tree.Desc
 화력,Firepower,Research_Tree.Branch
 치명타 증폭,Crit Amplifier,Research_Tree.Name
-치명타 피해 +{0}% (기본 150%),Crit DMG +{0}% (base 150%),Research_Tree.Desc
+치명타 피해 +{0}% (기본 150%) · 치명타 확률 +{1}%,Crit damage +{0}% (base 150%) · Crit chance +{1}%,Research_Tree.Desc
 보스 처형,Boss Execution,Research_Tree.Name
-보스 체력 20% 이하일 때 피해 +{0}%,+{0}% DMG when the boss is below 20% HP,Research_Tree.Desc
+보스 체력 25% 이하일 때 피해 +{0}%,Damage +{0}% when the boss is below 25% HP,Research_Tree.Desc
 연쇄 번개,Chain Lightning,Research_Tree.Name
-명중할 때 {0}% 확률로 주변 10마리에 번개 (공격력 100%),{0}% chance on hit to zap 10 nearby (100% ATK),Research_Tree.Desc
+명중할 때 {0}% 확률로 번개 (맞은 적 + 주변 6마리 · 공격력 100%),{0}% chance on hit for lightning (target + 6 nearby · 100% damage),Research_Tree.Desc
 특수,Special,Research_Tree.Branch
 빙결 탄두,Frost Rounds,Research_Tree.Name
-명중할 때 {0}% 확률로 빙결 (1.5초 느려짐 · 빙결된 적은 피해 +10%),{0}% chance on hit to freeze (slowed 1.5s · frozen enemies take +10% DMG),Research_Tree.Desc
+명중할 때 {0}% 확률로 빙결 (1.5초 느려짐 · 빙결된 적은 피해 +12%),{0}% chance on hit to freeze (slowed 1.5s · frozen enemies take +12% damage),Research_Tree.Desc
 연쇄 폭발,Chain Blast,Research_Tree.Name
-처치할 때 {0}% 확률로 주변에 폭발 (그 좀비 최대 체력의 10%),{0}% chance on kill to explode (10% of its max HP),Research_Tree.Desc
+처치할 때 {0}% 확률로 주변에 폭발 (그 좀비 최대 체력의 15%),{0}% chance on kill to explode (15% of its max HP),Research_Tree.Desc
 보물 추적,Treasure Tracking,Research_Tree.Name
 돈가방 좀비 출현 +{0}% · 돈가방 골드 +{1}%,Money Bag zombies +{0}% · their gold +{1}%,Research_Tree.Desc
 지원,Support,Research_Tree.Branch
@@ -765,27 +772,25 @@ Stage 45-1 에서 열립니다,Unlocks at Stage 45-1,Unlock_Roadmap.Lock_Toast_M
 황금 모래시계,Golden Hourglass,Relic_Master.Name
 보스전 · 던전 제한 시간 +{0}초,Boss · dungeon time +{0}s,Relic_Master.Desc
 도적의 주머니,Thief's Pouch,Relic_Master.Name
-스테이지 골드 +{0}% · 돈가방 출현 +{1}%,Stage gold +{0}% · Money Bags +{1}%,Relic_Master.Desc
+골드 획득량 +{0}% (스테이지 · 방치 · 미션),Gold gain +{0}% (stages · idle · missions),Relic_Master.Desc
 날카로운 송곳니,Sharp Fang,Relic_Master.Name
-치명타 확률 +{0}%,Crit chance +{0}%,Relic_Master.Desc
-가벼운 부츠,Light Boots,Relic_Master.Name
-분대 전진 속도 +{0}%,Squad advance speed +{0}%,Relic_Master.Desc
+단단한 방패,Sturdy Shield,Relic_Master.Name
+본진 체력 +{0}%,Base HP +{0}%,Relic_Master.Desc
 화약통 인형,Powder Keg Doll,Relic_Master.Name
-폭발 범위 +{0}% · 폭발 피해 +{1}%,Blast radius +{0}% · Blast DMG +{1}%,Relic_Master.Desc
 광전사의 뿔,Berserker's Horn,Relic_Master.Name
-보스 체력 50% 이하일 때 공격력 +{0}%,ATK +{0}% when the boss is below 50% HP,Relic_Master.Desc
+보스 몬스터 피해 +{0}%,Damage to bosses +{0}%,Relic_Master.Desc
 얼음 수정,Ice Crystal,Relic_Master.Name
-좀비가 나오면 2초 동안 이동 속도 -{0}%,New zombies are slowed by {0}% for 2s,Relic_Master.Desc
+본진을 때린 좀비를 {0}% 확률로 3초 동안 공격 속도 -{1}%,Zombies hitting the base: {0}% chance of -{1}% attack speed for 3s,Relic_Master.Desc
 행운의 클로버,Lucky Clover,Relic_Master.Name
-총알 분해 다이아 +{0}% · 합성할 때 {1}% 확률로 D 총알 하나 더,Salvage gems +{0}% · {1}% chance of a bonus D bullet when merging,Relic_Master.Desc
+합성할 때 {0}% 확률로 D 등급 총알 하나 더,{0}% chance of an extra D bullet when merging,Relic_Master.Desc
 용의 심장,Dragon Heart,Relic_Master.Name
-8초마다 리더가 화염구 (분대 초당 피해 x{0}% 범위 피해),Leader casts a fireball every 8s (squad DPS x{0}% area DMG),Relic_Master.Desc
+10초마다 하늘에서 화염구 (분대 초당 피해 x{0}% 범위 피해),Every 10s a fireball falls from the sky (squad DPS x{0}% area damage),Relic_Master.Desc
 차원 시계,Dimension Clock,Relic_Master.Name
-번개 · 빙결 · 연쇄 폭발 확률 x{0},Lightning · Frost · Chain Blast chance x{0},Relic_Master.Desc
+용의 심장 화염구를 {0}% 확률로 한 번 더,{0}% chance for Dragon Heart to drop another fireball,Relic_Master.Desc
 카피바라 왕관,Capybara Crown,Relic_Master.Name
-분대 시너지 효과 x{0},Squad Synergy effect x{0},Relic_Master.Desc
-무한의 탄창,Infinite Magazine,Relic_Master.Name
-{0}발 쏠 때마다 총알 1발 더,+1 bullet every {0} shots,Relic_Master.Desc
+공격력 · 공격속도 +{0}% · 치명타 확률 +{1}% · 치명타 피해 +{2}%,ATK · Attack speed +{0}% · Crit chance +{1}% · Crit damage +{2}%,Relic_Master.Desc
+무한의 카피바라,Infinite Capybara,Relic_Master.Name
+15초마다 환영 카피가 5초 동안 지원 사격 (리더 피해의 {0}%),Every 15s a phantom capy gives 5s of support fire ({0}% of leader damage),Relic_Master.Desc
 군단 균열,Legion Rift,Rift_Affix.Name
 웨이브 마릿수 x{0} · 한 마리 체력 x{1},Wave size x{0} · HP each x{1},Rift_Affix.Desc
 미사일 · 산탄 · 연쇄 폭발,Missiles · Shotguns · Chain Blast,Rift_Affix.Good_For
@@ -801,6 +806,41 @@ Stage 45-1 에서 열립니다,Unlocks at Stage 45-1,Unlock_Roadmap.Lock_Toast_M
 황금 균열,Golden Rift,Rift_Affix.Name
 돈가방 좀비가 {0}% 섞임 · 이기면 골드 보너스 (좀비 {1}마리분),{0}% Money Bag zombies · win for bonus gold ({1} kills worth),Rift_Affix.Desc
 도적의 주머니 · 보물 추적,Thief's Pouch · Treasure Tracking,Rift_Affix.Good_For
+본진 등장! 카피바라 앞 덩굴 울타리를 지키세요 — 무너지면 앞 스테이지로 물러나 다시 준비합니다,New: the Base! Defend the vine fence in front of the capybaras — if it falls you step back a stage to regroup,Patch_Notes.Text
+분대 시너지 (Stage 15-1): SSS 등급 총알 3칸의 탄종 조합으로 10가지 효과,Squad Synergy (Stage 15-1): 10 effects from the bullet types of 3 SSS+ bullets,Patch_Notes.Text
+좀비 도감 · 전술 연구소 (Stage 25-1): 좀비를 잡아 다이아와 연구 포인트를 모으세요,Zombie Codex · Tactics Lab (Stage 25-1): defeat zombies for gems and research points,Patch_Notes.Text
+차원 균열 · 유물 12종 (Stage 45-1): 매일 바뀌는 변이 · 균열의 파편으로 유물 소환,Dimension Rift · 12 Relics (Stage 45-1): daily mutations · summon relics with rift shards,Patch_Notes.Text
+새 전투 효과: 치명타 · 연쇄 번개 · 빙결 · 하늘에서 떨어지는 화염구 · 환영 카피,New combat effects: crits · chain lightning · freeze · falling fireballs · phantom capy,Patch_Notes.Text
+SS 등급 이상 단발 · 산탄 · 속사 · 관통 · 레이저 총알 공격력 상향,SS+ single · shotgun · rapid · piercing · laser bullets deal more damage,Patch_Notes.Text
+상점: 연구 슬롯 · SSS 등급 랜덤 총알 · 무료 균열의 파편,Shop: research slots · random SSS bullet · free rift shards,Patch_Notes.Text
+보스 체력은 화면 아래 막대로 · 업데이트 내용은 설정에서 다시 볼 수 있어요,Boss HP bar moved to the bottom · Update notes are in Settings,Patch_Notes.Text
+카피바라 왕관 x{0},Capybara Crown x{0},(지금은 안 씀) UI/Update2Popups.cs
+치명타 확률 +{0}% · 치명타 피해 +{1}%,Crit chance +{0}% · Crit DMG +{1}%,(지금은 안 씀) Bullet_Synergy.Desc
+산탄 +{0}발,+{0} pellets,(지금은 안 씀) Bullet_Synergy.Desc
+관통 +{0} · 꿰뚫을 때마다 피해 +{1}%,Pierce +{0} · +{1}% DMG per pierce,(지금은 안 씀) Bullet_Synergy.Desc
+보스 피해 +{0}%,Boss DMG +{0}%,(지금은 안 씀) Bullet_Synergy.Desc
+폭발 범위 +{0}%,Blast radius +{0}%,(지금은 안 씀) Bullet_Synergy.Desc
+보스 피해 +{0}% · 폭발 피해 +{1}%,Boss DMG +{0}% · Blast DMG +{1}%,(지금은 안 씀) Bullet_Synergy.Desc
+치명타 확률 +{0}% · 보스전 시간 +{1}초,Crit chance +{0}% · Boss time +{1}s,(지금은 안 씀) Bullet_Synergy.Desc
+{0}번 쏠 때마다 앞으로 충격파 (분대 초당 피해 x{1}%),Shockwave every {0} shots (squad DPS x{1}%),(지금은 안 씀) Bullet_Synergy.Desc
+공격력 +{0}% · 골드 +{1}%,ATK +{0}% · Gold +{1}%,(지금은 안 씀) Bullet_Synergy.Desc
+치명타 피해 +{0}% (기본 150%),Crit DMG +{0}% (base 150%),(지금은 안 씀) Research_Tree.Desc
+보스 체력 20% 이하일 때 피해 +{0}%,+{0}% DMG when the boss is below 20% HP,(지금은 안 씀) Research_Tree.Desc
+명중할 때 {0}% 확률로 주변 10마리에 번개 (공격력 100%),{0}% chance on hit to zap 10 nearby (100% ATK),(지금은 안 씀) Research_Tree.Desc
+명중할 때 {0}% 확률로 빙결 (1.5초 느려짐 · 빙결된 적은 피해 +10%),{0}% chance on hit to freeze (slowed 1.5s · frozen enemies take +10% DMG),(지금은 안 씀) Research_Tree.Desc
+처치할 때 {0}% 확률로 주변에 폭발 (그 좀비 최대 체력의 10%),{0}% chance on kill to explode (10% of its max HP),(지금은 안 씀) Research_Tree.Desc
+스테이지 골드 +{0}% · 돈가방 출현 +{1}%,Stage gold +{0}% · Money Bags +{1}%,(지금은 안 씀) Relic_Master.Desc
+가벼운 부츠,Light Boots,(지금은 안 씀) Relic_Master.Name
+분대 전진 속도 +{0}%,Squad advance speed +{0}%,(지금은 안 씀) Relic_Master.Desc
+폭발 범위 +{0}% · 폭발 피해 +{1}%,Blast radius +{0}% · Blast DMG +{1}%,(지금은 안 씀) Relic_Master.Desc
+보스 체력 50% 이하일 때 공격력 +{0}%,ATK +{0}% when the boss is below 50% HP,(지금은 안 씀) Relic_Master.Desc
+좀비가 나오면 2초 동안 이동 속도 -{0}%,New zombies are slowed by {0}% for 2s,(지금은 안 씀) Relic_Master.Desc
+총알 분해 다이아 +{0}% · 합성할 때 {1}% 확률로 D 총알 하나 더,Salvage gems +{0}% · {1}% chance of a bonus D bullet when merging,(지금은 안 씀) Relic_Master.Desc
+8초마다 리더가 화염구 (분대 초당 피해 x{0}% 범위 피해),Leader casts a fireball every 8s (squad DPS x{0}% area DMG),(지금은 안 씀) Relic_Master.Desc
+번개 · 빙결 · 연쇄 폭발 확률 x{0},Lightning · Frost · Chain Blast chance x{0},(지금은 안 씀) Relic_Master.Desc
+분대 시너지 효과 x{0},Squad Synergy effect x{0},(지금은 안 씀) Relic_Master.Desc
+무한의 탄창,Infinite Magazine,(지금은 안 씀) Relic_Master.Name
+{0}발 쏠 때마다 총알 1발 더,+1 bullet every {0} shots,(지금은 안 씀) Relic_Master.Desc
  에서 열립니다,,(지금은 안 씀) UI/MenuPopups.cs
 장착 3칸의 탄종 조합 · 여러 개가 맞으면 위쪽 하나만,Based on your 3 equipped ammo types · only the top match applies,(지금은 안 씀) UI/Update2Popups.cs
 보유 효과 (장착 안 해도): 공격력 +{0}%,Owned bonus (even unequipped): ATK +{0}%,(지금은 안 씀) UI/Update2Popups.cs
@@ -817,7 +857,6 @@ Stage 30-1 에서 열립니다,Unlocks at Stage 30-1,(지금은 안 씀) Unlock_
 보스 체력 15% 이하일 때 피해 +{0}%,+{0}% DMG when the boss is below 15% HP,(지금은 안 씀) Research_Tree.Desc
 명중할 때 {0}% 확률로 주변 3마리에 번개 (공격력 80%),{0}% chance on hit to zap 3 nearby (80% ATK),(지금은 안 씀) Research_Tree.Desc
 명중할 때 {0}% 확률로 1.5초 동안 이동 속도 -40% (보스 -15%),{0}% chance on hit to slow by 40% for 1.5s (boss 15%),(지금은 안 씀) Research_Tree.Desc
-처치할 때 {0}% 확률로 주변에 폭발 (그 좀비 최대 체력의 15%),{0}% chance on kill to explode (15% of its max HP),(지금은 안 씀) Research_Tree.Desc
 친구,Friends,(지금은 안 씀) UI/HUD.cs
 광고 1편 · D 등급 총알 5개 · 하루 3번,1 ad · 5 D-grade bullets · 3 per day,(지금은 안 씀) Shop_Products.Description
 코스튬이 열렸습니다!,Costumes unlocked!,(지금은 안 씀) Unlock_Roadmap.Unlock_Banner_Message

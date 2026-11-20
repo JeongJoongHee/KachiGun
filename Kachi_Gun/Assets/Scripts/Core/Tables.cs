@@ -63,7 +63,9 @@ namespace KachiGun
     /// <summary>일일 균열 변이 (Rift.xlsx Rift_Affix)</summary>
     public class AffixRow { public string id, name, desc, good; public double v1, v2; }
     /// <summary>유물 (Rift.xlsx Relic_Master): 효과 Lv1 → Lv10 고르게</summary>
-    public class RelicRow { public int index; public string id, grade, name, desc, key, icon; public double weight, v1, v10, w1, w10; }
+    public class RelicRow { public int index; public string id, grade, name, desc, key, icon; public double weight, v1, v10, w1, w10, x1, x10; }   // x = Val3 (11-20 밸런스: 왕관 치명타 피해)
+    /// <summary>11-20 본진 시스템.docx: 업데이트 내용 (Notes.xlsx Patch_Notes) — 같은 Version 줄을 Order 순으로 묶어 한 판</summary>
+    public class PatchNoteRow { public string ver, date, text; public int order; }
 
     /// <summary>
     /// 기획 표 (원본 = Kachi_Gun/Table/*.xlsx → [카치건 → 표 변환] 또는 재생할 때 자동으로 Resources/Tables/*.csv).
@@ -102,6 +104,7 @@ namespace KachiGun
         public static readonly List<ResearchRow> Research = new();
         public static readonly List<AffixRow> Affixes = new();
         public static readonly List<RelicRow> Relics = new();
+        public static readonly List<PatchNoteRow> PatchNotes = new();   // 11-20 업데이트 내용
         public static readonly List<(string id, string wave, double weight)> RiftZombies = new();
         static readonly List<int> relicNeed = new();    // [lv-1] = 그 레벨이 되는 데 드는 조각 (Lv1 = 0)
 
@@ -301,11 +304,13 @@ namespace KachiGun
                 Relics.Add(new RelicRow
                 {
                     index = Relics.Count, id = r.S("Id"), grade = r.S("Grade"), name = r.S("Name"), desc = r.S("Desc"), key = r.S("Effect_Key"), icon = r.S("Icon"),
-                    weight = Math.Max(0, r.D("Weight", 1)), v1 = r.D("Val_Lv1"), v10 = r.D("Val_Lv10"), w1 = r.D("Val2_Lv1"), w10 = r.D("Val2_Lv10")
+                    weight = Math.Max(0, r.D("Weight", 1)), v1 = r.D("Val_Lv1"), v10 = r.D("Val_Lv10"), w1 = r.D("Val2_Lv1"), w10 = r.D("Val2_Lv10"), x1 = r.D("Val3_Lv1"), x10 = r.D("Val3_Lv10")
                 });
             var rl = Read("Relic_Level");
             rl.Sort((a, b) => a.I("Lv").CompareTo(b.I("Lv")));
             foreach (var r in rl) relicNeed.Add(Math.Max(0, r.I("Need_Pieces")));
+            foreach (var r in Read("Patch_Notes"))
+                if (r.S("Text").Length > 0) PatchNotes.Add(new PatchNoteRow { ver = r.S("Version"), date = r.S("Date"), text = r.S("Text"), order = r.I("Order") });
         }
 
         // =====================================================================
@@ -325,6 +330,9 @@ namespace KachiGun
         public static int RelicNeed(int lv) { Load(); return relicNeed.Count == 0 ? lv : relicNeed[Mathf.Clamp(lv - 1, 0, relicNeed.Count - 1)]; }
         public static double RelicVal(RelicRow r, int lv) => lv <= 0 ? 0 : r.v1 + (r.v10 - r.v1) * (lv - 1) / Math.Max(1, RelicMaxLv - 1);
         public static double RelicVal2(RelicRow r, int lv) => lv <= 0 ? 0 : r.w1 + (r.w10 - r.w1) * (lv - 1) / Math.Max(1, RelicMaxLv - 1);
+        public static double RelicVal3(RelicRow r, int lv) => lv <= 0 ? 0 : r.x1 + (r.x10 - r.x1) * (lv - 1) / Math.Max(1, RelicMaxLv - 1);
+        /// <summary>업데이트 내용의 가장 새 판 번호 (표 맨 위 판 · 없으면 "")</summary>
+        public static string LatestNotes { get { Load(); return PatchNotes.Count > 0 ? PatchNotes[0].ver : ""; } }
         /// <summary>균열 단계(1부터) → 맞먹는 스테이지 번호 (Lv.1 = 30-1)</summary>
         public static int RiftStage(int lv) => Math.Max(0, (Ci("Rift_Ch_Base") + Ci("Rift_Ch_Step") * Math.Max(1, lv) - 1) * 5);
         /// <summary>균열 보스 체력 = 그 스테이지 좀비 체력 x 그 챕터 보스 배율 x Rift_Boss_Hp_Mul (친구 던전과 같은 식)</summary>

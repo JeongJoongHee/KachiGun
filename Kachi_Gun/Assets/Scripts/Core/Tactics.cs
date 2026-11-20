@@ -5,7 +5,7 @@ namespace KachiGun
 {
     /// <summary>
     /// 11-20 2차 업데이트 (업데이트/2차 업데이트/2차_업데이트_기획서.md): 분대 탄종 시너지 · 전술 연구소 · 유물 효과를 합친 전투 값.
-    ///   시너지 = 장착 3칸 탄종 조합 (Bullet_Synergy, Priority 가장 큰 하나 · 8-1 부터) — 카피바라 왕관(Crown)이 수치를 키움
+    ///   시너지 = 장착 3칸 탄종 조합 (Bullet_Synergy, Priority 가장 큰 하나 · 15-1 부터)
     ///   연구 = 도감에서 모은 연구 포인트로 올린 레벨 (Research_Tree)
     ///   유물 = 장착 칸(2~4)에 낀 유물의 고유 효과 (Relic_Master) + 가진 유물 레벨 합 x Relic_Own_Atk (보유 효과, 장착 안 해도)
     /// 값은 모두 % 또는 배율. 쓰는 곳: Stats(공격력·공속·골드·보스) · GameManager.Damage(치명타·처형·번개·빙결) · Capy.Fire(산탄·관통·미사일·탄창)
@@ -73,28 +73,20 @@ namespace KachiGun
             }
         }
 
-        /// <summary>시너지 증폭 (카피바라 왕관 · 없으면 1)</summary>
-        public static double Crown { get { double v = Relic("Crown"); return v > 0 ? v : 1; } }
-
-        /// <summary>켜진 시너지 효과 값 (key 가 다르면 0). 왕관 배율을 곱함 — 횟수(Wave 의 몇 번 · Missile 의 몇 발마다)와 레이저 굵기는 그대로</summary>
+        /// <summary>켜진 시너지 효과 값 (key 가 다르면 0) — 11-20 밸런스: 왕관이 시너지를 키우던 것은 없앰 (왕관 = 공격력·공속·치명타)</summary>
         public static double Syn(string key, int which)
         {
             var r = Active;
             if (r == null || r.key != key) return 0;
-            double v = which == 1 ? r.v1 : r.v2;
-            bool fixedVal = (key == "Wave" && which == 1) || ((key == "Missile" || key == "LaserBoss") && which == 2);
-            if (key == "Pellet" && which == 2) return 1 + (v - 1) * Crown;   // 넉백 배율은 늘어난 몫만
-            return fixedVal ? v : v * Crown;
+            return which == 1 ? r.v1 : r.v2;
         }
 
-        /// <summary>시너지 설명 글 (왕관 배율 반영 · 지금 언어)</summary>
+        /// <summary>시너지 설명 글 (지금 언어)</summary>
         public static string SynText(SynergyRow r, bool withCrown = true)
         {
             if (r == null) return "";
-            double c = withCrown ? Crown : 1;
-            bool f1 = r.key == "Wave", f2 = r.key == "Missile" || r.key == "LaserBoss";
-            double v1 = f1 ? r.v1 : r.v1 * c, v2 = r.key == "Pellet" ? 1 + (r.v2 - 1) * c : f2 ? r.v2 : r.v2 * c;
-            if (r.key == "Pellet" || r.key == "Pierce") v1 = Math.Round(v1);
+            double v1 = r.v1, v2 = r.v2;
+            if (r.key == "Pierce") v1 = Math.Round(v1);
             return L.F(r.desc, v1.ToString("0.#"), v2.ToString("0.##"));
         }
 
@@ -125,6 +117,7 @@ namespace KachiGun
         /// <summary>장착(열린 칸)한 유물 중 그 효과(Effect_Key)의 값 (없으면 0)</summary>
         public static double Relic(string key) { var r = Equipped(key, out int lv); return r == null ? 0 : Tables.RelicVal(r, lv); }
         public static double Relic2(string key) { var r = Equipped(key, out int lv); return r == null ? 0 : Tables.RelicVal2(r, lv); }
+        public static double Relic3(string key) { var r = Equipped(key, out int lv); return r == null ? 0 : Tables.RelicVal3(r, lv); }
         static RelicRow Equipped(string key, out int lv)
         {
             lv = 0;
@@ -146,48 +139,53 @@ namespace KachiGun
         public static double RelicOwnAtk { get { int n = 0; foreach (var l in S.relicLv) n += Math.Max(0, l); return n * Tables.C("Relic_Own_Atk", 2); } }
 
         // =====================================================================
-        // 합친 값
+        // 합친 값 — 11-20 밸런스(밸런스_검증.html 의견): 시너지 10종 = 각자 DPS +20% 쯤 · 연구 = 보스전 DPS +10% 쯤 · 유물 12종 새 효과
+        //   공격력·보스·일반 몬스터 피해는 서로 독립 곱 (다른 % 와 더해서 묽어지지 않게 — 검증 C-4)
         // =====================================================================
-        /// <summary>치명타 확률 (%)</summary>
-        public static double CritChance => Math.Min(100, Res("res_crit_rate") + Relic("Crit") + Syn("Crit", 1) + Syn("Hunter", 1));
+        /// <summary>치명타 확률 (%): 연구 치명타 훈련 · 치명타 증폭(덤) · 정밀 사격(덤) · 약점 포착 · 송곳니(덤) · 왕관</summary>
+        public static double CritChance => Math.Min(100, Res("res_crit_rate") + Res2("res_crit_dmg") + Syn("CritDmg", 2) + Syn("Crit", 1) + Relic2("Fang") + Relic2("Crown"));
         /// <summary>치명타 피해 배율 (1.5 = 150%)</summary>
-        public static double CritMul => (Tables.C("Crit_Base_Mul", 150) + Res("res_crit_dmg") + Syn("Crit", 2)) / 100.0;
+        public static double CritMul => (Tables.C("Crit_Base_Mul", 150) + Res("res_crit_dmg") + Syn("CritDmg", 1) + Relic("Fang") + Relic3("Crown")) / 100.0;
         /// <summary>치명타를 평균 낸 피해 배율 (방치 보상 · 분대 초당 피해)</summary>
         public static double ExpectedCritMul => 1 + CritChance / 100.0 * Math.Max(0, CritMul - 1);
-        /// <summary>번개 · 빙결 · 연쇄 폭발 확률 배율 (차원 시계)</summary>
-        public static double ProcMul { get { double v = Relic("Clock"); return v > 0 ? v : 1; } }
-        public static double ChainChance => Res("res_chain") * ProcMul;
-        public static double FrostChance => Res("res_frost") * ProcMul;
-        public static double CorpseChance => Res("res_corpse") * ProcMul;
+        public static double ChainChance => Res("res_chain");
+        public static double FrostChance => Res("res_frost");
+        public static double CorpseChance => Res("res_corpse");
         public static double ExecPct => Res("res_exec");
         /// <summary>빙결 탄두로 빙결된 적이 받는 피해 + (%, 연구를 장착했을 때만)</summary>
         public static double FrostDmgPct => ResOn("res_frost") && ResLv("res_frost") > 0 ? Tables.C("Frost_Dmg_Bonus", 10) : 0;
-        public static double HornPct => Relic("Horn");
-        public static double AtkPct => RelicOwnAtk + Syn("Tactical", 1);
-        public static double GoldPct => Syn("Tactical", 2);
-        public static double SpdPct => Syn("Speed", 1);
-        public static double BossPct => Syn("LaserBoss", 1) + Syn("Heavy", 1);
+        /// <summary>공격력 배율 (유물 보유 · 화력 지원 · 왕관 — 서로 곱)</summary>
+        public static double AtkMul => (1 + RelicOwnAtk / 100) * (1 + Syn("Atk", 1) / 100) * (1 + Relic("Crown") / 100);
+        public static double SpdMul => (1 + Syn("Speed", 1) / 100) * (1 + Relic("Crown") / 100);
+        /// <summary>골드 배율 (전술 분대 · 도적의 주머니 — 스테이지 · 방치 · 미션 모두. 검증 C-3)</summary>
+        public static double GoldMul => (1 + Syn("Gold", 1) / 100) * (1 + Relic("Pouch") / 100);
+        /// <summary>보스에게 주는 피해 배율 (프리즘 과부하 · 광전사의 뿔)</summary>
+        public static double BossDmgMul => (1 + Syn("LaserBoss", 1) / 100) * (1 + Relic("Horn") / 100);
+        /// <summary>일반 몬스터(보스 아님)에게 주는 피해 배율 (융단 폭격 · 화약통 인형)</summary>
+        public static double NormalDmgMul => (1 + Syn("NormalDmg", 1) / 100) * (1 + Relic("Keg") / 100);
+        /// <summary>탄종 피해 배율 (근접 제압 = 산탄 · 관통 일섬 = 관통)</summary>
+        public static double TypeDmgMul(string type) => type == "shotgun" ? 1 + Syn("Knock", 2) / 100 : type == "pierce" ? 1 + Syn("Pierce", 2) / 100 : 1;
         /// <summary>보스전 · 던전 제한 시간 더하기 (초)</summary>
-        public static float TimeBonus => (float)(Relic("Time") + Syn("Hunter", 2));
-        public static int ExtraPellets => (int)Math.Round(Syn("Pellet", 1));
-        public static float KnockMul { get { double v = Syn("Pellet", 2); return v > 0 ? (float)v : 1f; } }
+        public static float TimeBonus => (float)Relic("Time");
+        public static float KnockMul { get { double v = Syn("Knock", 1); return v > 0 ? (float)v : 1f; } }
         public static int ExtraPierce => (int)Math.Round(Syn("Pierce", 1));
-        public static double PierceStep => Syn("Pierce", 2) / 100.0;
         public static float BeamThick { get { double v = Syn("LaserBoss", 2); return v > 0 ? (float)v : 1f; } }
-        public static float ExplodeRadiusMul => (float)(1 + (Syn("Missile", 1) + Relic("Keg")) / 100.0);
-        public static double ExplodeDmgMul => 1 + (Syn("Heavy", 2) + Relic2("Keg")) / 100.0;
-        public static int BigMissileEvery => (int)Math.Round(Syn("Missile", 2));
-        public static int WaveEvery => (int)Math.Round(Syn("Wave", 1));
-        public static double WavePct => Syn("Wave", 2);
-        public static int MagEvery { get { double v = Relic("Mag"); return v > 0 ? Math.Max(1, (int)Math.Round(v)) : 0; } }
-        public static double TreasureWeightMul => 1 + (Res("res_treasure") + Relic2("Pouch")) / 100.0;
+        /// <summary>제압 사격: 명중할 때 감속 확률 (%) · 감속된 적이 받는 피해 + (%)</summary>
+        public static double SlowChance => Syn("Slow", 1);
+        public static double SlowDmgPct => Syn("Slow", 2);
+        public static double TreasureWeightMul => 1 + Res("res_treasure") / 100.0;
         public static double TreasureGoldMul => 1 + Res2("res_treasure") / 100.0;
-        public static double PouchGoldMul => 1 + Relic("Pouch") / 100.0;
-        public static float AdvanceMul => (float)(1 + Relic("Advance") / 100.0);
-        public static double CrystalSlow => Relic("Crystal");
-        public static double CloverSalvage => 1 + Relic("Clover") / 100.0;
-        public static double CloverMerge => Relic2("Clover");
+        /// <summary>단단한 방패: 본진 체력 + (%)</summary>
+        public static double ShieldPct => Relic("Shield");
+        /// <summary>얼음 수정: 본진을 때린 좀비가 확률(%)로 Crystal_Time 초 동안 공격 속도 - Val2 %</summary>
+        public static double CrystalChance => Relic("Crystal");
+        public static double CrystalSlow => Relic2("Crystal");
+        public static double CloverMerge => Relic("Clover");
         public static double DragonPct => Relic("Dragon");
+        /// <summary>차원 시계: 용의 심장을 한 번 더 쓸 확률 (%)</summary>
+        public static double ClockPct => Relic("Clock");
+        /// <summary>무한의 카피바라: 환영 카피 피해 (리더 총 피해의 %)</summary>
+        public static double PhantomPct => Relic("Phantom");
         public static double OfflineHours => Res("res_offline");
         public static double OfflineRatePct => Res2("res_offline");
     }

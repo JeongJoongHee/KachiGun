@@ -26,7 +26,8 @@ TABLE_COLS = [
     ('Unlock_Roadmap', ['Lock_Toast_Message', 'Unlock_Banner_Message']), ('Mine_Ore_Spec', ['Name_KR']),
     ('Speech_Lines', ['Text']),
     ('Friend_List', ['Name']),
-    ('Bullet_Synergy', ['Name', 'Desc']), ('Research_Tree', ['Name', 'Desc', 'Branch']), ('Relic_Master', ['Name', 'Desc']), ('Rift_Affix', ['Name', 'Desc', 'Good_For']),   # 11-20 2차 업데이트   # 11-18 카피친구 이름   # 11-14 말풍선 대사 (speech_add_1111.py 가 넣은 줄이 '안 씀'으로 밀리지 않게)
+    ('Bullet_Synergy', ['Name', 'Desc']), ('Research_Tree', ['Name', 'Desc', 'Branch']), ('Relic_Master', ['Name', 'Desc']), ('Rift_Affix', ['Name', 'Desc', 'Good_For']),
+    ('Patch_Notes', ['Text']),   # 11-20 업데이트 내용   # 11-20 2차 업데이트   # 11-18 카피친구 이름   # 11-14 말풍선 대사 (speech_add_1111.py 가 넣은 줄이 '안 씀'으로 밀리지 않게)
 ]
 # 코드에 있어도 번역하지 않는 것 (출시 전에 지울 테스트 버튼 등)
 SKIP = {'[테스트용 — 에디터에서만 보임]', '다이아 +1000', '골드 x100', '다음 스테이지', '처음부터', '세이브를 지우고 처음부터 시작할까요?',
@@ -336,6 +337,47 @@ EN.update({
     '명중할 때 {0}% 확률로 주변 10마리에 번개 (공격력 100%)': '{0}% chance on hit to zap 10 nearby (100% ATK)',
     '명중할 때 {0}% 확률로 빙결 (1.5초 느려짐 · 빙결된 적은 피해 +10%)': '{0}% chance on hit to freeze (slowed 1.5s · frozen enemies take +10% DMG)',
     '처치할 때 {0}% 확률로 주변에 폭발 (그 좀비 최대 체력의 10%)': '{0}% chance on kill to explode (10% of its max HP)',
+})
+
+# 11-20 본진 시스템 · 밸런스 (밸런스_검증.html 의견) · 업데이트 내용
+EN.update({
+    '다음 입장은 Lv.{0} 으로 골라 두었어요 (던전 창 화살표로 바꿀 수 있어요)': 'Next entry is set to Lv.{0} (change it with the arrows in the dungeon window)',
+    '본진 붕괴!': 'Base Destroyed!', '본진이 무너졌다!': 'The base fell!',
+    'Stage {0} 에서 강화 후 다시 도전': 'Upgrade at Stage {0} and try again', '다시 시작': 'Starting over',
+    '반복 사냥 중 — 강화 후 다시 도전!': 'Farming — upgrade and try again!', '다음 스테이지 도전': 'Next Stage',
+    '업데이트 내용': 'Update Notes', '아직 업데이트 내용이 없습니다': 'No update notes yet',
+    '치명타 피해 +{0}% · 치명타 확률 +{1}%': 'Crit damage +{0}% · Crit chance +{1}%',
+    '넉백 x{0} · 산탄 피해 +{1}%': 'Knockback x{0} · Shotgun damage +{1}%',
+    '관통 +{0} · 관통탄 피해 +{1}%': 'Pierce +{0} · Piercing damage +{1}%',
+    '보스 피해 +{0}% · 레이저 굵기 x{1}': 'Boss damage +{0}% · Laser width x{1}',
+    '일반 몬스터 피해 +{0}%': 'Damage to normal monsters +{0}%',
+    '명중할 때 {0}% 확률로 감속 (감속된 적이 받는 피해 +{1}%)': '{0}% chance on hit to slow (slowed enemies take +{1}% damage)',
+    '골드 +{0}%': 'Gold +{0}%',
+    '치명타 피해 +{0}% (기본 150%) · 치명타 확률 +{1}%': 'Crit damage +{0}% (base 150%) · Crit chance +{1}%',
+    '보스 체력 25% 이하일 때 피해 +{0}%': 'Damage +{0}% when the boss is below 25% HP',
+    '명중할 때 {0}% 확률로 번개 (맞은 적 + 주변 6마리 · 공격력 100%)': '{0}% chance on hit for lightning (target + 6 nearby · 100% damage)',
+    '명중할 때 {0}% 확률로 빙결 (1.5초 느려짐 · 빙결된 적은 피해 +12%)': '{0}% chance on hit to freeze (slowed 1.5s · frozen enemies take +12% damage)',
+    '처치할 때 {0}% 확률로 주변에 폭발 (그 좀비 최대 체력의 15%)': '{0}% chance on kill to explode nearby (15% of its max HP)',
+    '돈가방 좀비 출현 +{0}% · 돈가방 골드 +{1}%': 'Money bag zombies +{0}% · Money bag gold +{1}%',
+    '방치 최대 시간 +{0}시간 · 방치 효율 +{1}%p': 'Idle max time +{0}h · Idle efficiency +{1}%p',
+    '골드 획득량 +{0}% (스테이지 · 방치 · 미션)': 'Gold gain +{0}% (stages · idle · missions)',
+    '단단한 방패': 'Sturdy Shield', '본진 체력 +{0}%': 'Base HP +{0}%',
+    '보스 몬스터 피해 +{0}%': 'Damage to bosses +{0}%',
+    '본진을 때린 좀비를 {0}% 확률로 3초 동안 공격 속도 -{1}%': 'Zombies hitting the base: {0}% chance of -{1}% attack speed for 3s',
+    '합성할 때 {0}% 확률로 D 등급 총알 하나 더': '{0}% chance of an extra D bullet when merging',
+    '10초마다 하늘에서 화염구 (분대 초당 피해 x{0}% 범위 피해)': 'Every 10s a fireball falls from the sky (squad DPS x{0}% area damage)',
+    '용의 심장 화염구를 {0}% 확률로 한 번 더': '{0}% chance for Dragon Heart to drop another fireball',
+    '공격력 · 공격속도 +{0}% · 치명타 확률 +{1}% · 치명타 피해 +{2}%': 'ATK · Attack speed +{0}% · Crit chance +{1}% · Crit damage +{2}%',
+    '무한의 카피바라': 'Infinite Capybara',
+    '15초마다 환영 카피가 5초 동안 지원 사격 (리더 피해의 {0}%)': 'Every 15s a phantom capy gives 5s of support fire ({0}% of leader damage)',
+    '본진 등장! 카피바라 앞 덩굴 울타리를 지키세요 — 무너지면 앞 스테이지로 물러나 다시 준비합니다': 'New: the Base! Defend the vine fence in front of the capybaras — if it falls you step back a stage to regroup',
+    '분대 시너지 (Stage 15-1): SSS 등급 총알 3칸의 탄종 조합으로 10가지 효과': 'Squad Synergy (Stage 15-1): 10 effects from the bullet types of 3 SSS+ bullets',
+    '좀비 도감 · 전술 연구소 (Stage 25-1): 좀비를 잡아 다이아와 연구 포인트를 모으세요': 'Zombie Codex · Tactics Lab (Stage 25-1): defeat zombies for gems and research points',
+    '차원 균열 · 유물 12종 (Stage 45-1): 매일 바뀌는 변이 · 균열의 파편으로 유물 소환': 'Dimension Rift · 12 Relics (Stage 45-1): daily mutations · summon relics with rift shards',
+    '새 전투 효과: 치명타 · 연쇄 번개 · 빙결 · 하늘에서 떨어지는 화염구 · 환영 카피': 'New combat effects: crits · chain lightning · freeze · falling fireballs · phantom capy',
+    'SS 등급 이상 단발 · 산탄 · 속사 · 관통 · 레이저 총알 공격력 상향': 'SS+ single · shotgun · rapid · piercing · laser bullets deal more damage',
+    '상점: 연구 슬롯 · SSS 등급 랜덤 총알 · 무료 균열의 파편': 'Shop: research slots · random SSS bullet · free rift shards',
+    '보스 체력은 화면 아래 막대로 · 업데이트 내용은 설정에서 다시 볼 수 있어요': 'Boss HP bar moved to the bottom · Update notes are in Settings',
 })
 
 

@@ -56,47 +56,50 @@ class U2(FB.FP):
         return lv
 
     def equipped(s):
+        """장착 칸(2~4)에 이득이 큰 유물 — 11-20 밸런스 새 효과 (화력에 닿는 것만 셈: 송곳니 · 화약통 · 뿔 · 용 · 시계 · 왕관 · 환영)"""
         n = 2 + (s.rift >= 5) + (s.rift >= 15)
         cand = []
-        for r in REL:
-            lv = s.rlv(r['Id'])
-            if lv <= 0: continue
-            k = r['Effect_Key']; v = lvl(r, lv)
-            gain = {'Mag': 1 / max(1, round(v)), 'Dragon': v / 100 / 8, 'Crit': v / 100 * 0.5, 'Crown': 0.10 * (v - 1), 'Horn': 0.25 * v / 100}.get(k, 0)
-            cand.append((gain, k, v))
+        lv = {r['Effect_Key']: s.rlv(r['Id']) for r in REL}
+        val = {r['Effect_Key']: (lvl(r, lv[r['Effect_Key']]), lvl(r, lv[r['Effect_Key']], 2)) for r in REL}
+        for k, l in lv.items():
+            if l <= 0: continue
+            v, w = val[k]
+            gain = {'Fang': w / 100 * (0.5 + v / 100), 'Keg': v / 100 * 0.8, 'Horn': v / 100 * 0.2, 'Dragon': v / 100 / B.cfg('Dragon_Gap', 10),
+                    'Crown': (1 + v / 100) ** 2 * (1 + w / 100 * 0.5) - 1, 'Phantom': v / 100 * B.cfg('Phantom_Time', 5) / B.cfg('Phantom_Gap', 15) / 3}.get(k, 0)
+            if k == 'Clock' and lv.get('Dragon', 0) > 0: gain = val['Dragon'][0] / 100 / B.cfg('Dragon_Gap', 10) * v / 100
+            cand.append((gain, k, v, w))
         cand.sort(reverse=True)
-        return {k: v for g, k, v in cand[:n] if g > 0}
+        return {k: (v, w) for g, k, v, w in cand[:n] if g > 0}
 
     def res_gain(s, k, boss):
-        v = rval(RES[k], s.res[k]) / 100
+        r = RES[k]; v = rval(r, s.res[k]) / 100
         if k == 'res_crit_rate': return v * 0.5
-        if k == 'res_crit_dmg': return 0          # 치명타 확률이 거의 없어 혼자서는 이득 작음 (같이 끼면 아래에서 셈)
-        if k == 'res_chain': return 0 if boss else v * 1.0 * 10
-        if k == 'res_exec': return 0.2 * v if boss else 0
-        if k == 'res_corpse': return 0 if boss else v * 0.1 * 2
-        if k == 'res_frost': return v * 1.5 * 0.1
+        if k == 'res_crit_dmg': return (r['Val2_Base'] + r['Val2_Per_Lv'] * (s.res[k] - 1)) / 100 * (0.5 + v) if s.res[k] > 0 else 0
+        if k == 'res_chain': return v * B.cfg('Chain_Mul', 1) * (1 if boss else 1 + 0.5 * B.cfg('Chain_Targets', 6))
+        if k == 'res_exec': ex = B.cfg('Exec_Hp', 25) / 100; return (1 / ((1 - ex) + ex / (1 + v)) - 1) if boss else 0
+        if k == 'res_corpse': return 0 if boss else v * B.cfg('Corpse_Hp_Pct', 15) / 100 * 2
+        if k == 'res_frost': return min(1.0, v * 40 * B.cfg('Frost_Time', 1.5)) * B.cfg('Frost_Dmg_Bonus', 12) / 100
         return 0
 
     def eq_res(s, boss):
         g = sorted(((s.res_gain(k, boss), k) for k in RES if s.res[k] > 0), reverse=True)
-        return [k for _, k in g[:s.rslots]] + (['res_crit_dmg'] if s.rslots >= 2 and s.res['res_crit_dmg'] > 0 else [])
+        return [k for _, k in g[:s.rslots]]
 
     def u2mul(s, boss=False):
         if not s.on: return 1.0
         m = 1.0
         eq = s.equipped() if s.stage >= UNL['rift'] else {}
         if s.stage >= UNL['synergy'] and all(g >= MING for g in s.slot):
-            m *= 1 + 0.10 * eq.get('Crown', 1)
-        m *= 1 + 0.02 * sum(s.rlv(r['Id']) for r in REL)
-        er = s.eq_res(boss)[:s.rslots]
-        cc = (rval(RES['res_crit_rate'], s.res['res_crit_rate']) if 'res_crit_rate' in er else 0) + eq.get('Crit', 0)
-        cm = 150 + (rval(RES['res_crit_dmg'], s.res['res_crit_dmg']) if 'res_crit_dmg' in er else 0)
-        m *= 1 + min(100, cc) / 100 * (cm / 100 - 1)
-        for k in er:
-            if k not in ('res_crit_rate', 'res_crit_dmg'): m *= 1 + s.res_gain(k, boss)
-        m *= 1 + 1 / max(1, round(eq['Mag'])) if 'Mag' in eq else 1
-        m *= 1 + eq.get('Dragon', 0) / 100 / 8
-        if boss: m *= 1 + eq.get('Horn', 0) / 100 * 0.5
+            m *= 1.20                     # 11-20 밸런스: 시너지 10종 = 각자 DPS +20% 쯤
+        m *= 1 + B.cfg('Relic_Own_Atk', 2) / 100 * sum(s.rlv(r['Id']) for r in REL)
+        for k in s.eq_res(boss): m *= 1 + s.res_gain(k, boss)
+        for k, (v, w) in eq.items():
+            if k == 'Horn' and not boss: continue
+            if k == 'Keg' and boss: continue
+            g = {'Fang': w / 100 * (0.5 + v / 100), 'Keg': v / 100, 'Horn': v / 100, 'Dragon': v / 100 / B.cfg('Dragon_Gap', 10),
+                 'Crown': (1 + v / 100) ** 2 * (1 + w / 100 * 0.5) - 1, 'Phantom': v / 100 * B.cfg('Phantom_Time', 5) / B.cfg('Phantom_Gap', 15) / 3}.get(k, 0)
+            if k == 'Clock' and 'Dragon' in eq: g = eq['Dragon'][0] / 100 / B.cfg('Dragon_Gap', 10) * v / 100
+            m *= 1 + g
         return m
 
     def dps(s, boss=False): return super().dps(boss) * s.u2mul(boss)
@@ -129,17 +132,18 @@ class U2(FB.FP):
                 if s.rp < best[1]: break
                 s.rp -= best[1]; s.res[best[0]] += 1
         if s.stage >= UNL['rift']:
-            runs = 2 + (3 if s.ads else 0)
+            runs = int(B.cfg('Rift_Tickets', 2)) + (int(B.cfg('Rift_Ad_Daily', 3)) if s.ads else 0)
             for _ in range(runs):
                 L = s.rift + 1
                 idx = (int(B.cfg('Rift_Ch_Base', 43)) + 2 * L - 1) * 5
                 hp = s.stage_row(idx)['Base_Zombie_HP']; br = s.stage_row(idx // 5 * 5 + 4)
-                need = 20 * hp + 5 * hp * B.cfg('Rift_Elite_Hp', 4) + hp * (br['Boss_HP'] / br['Base_Zombie_HP'])
+                rh = B.cfg('Rift_Hp_Mul', 1)
+                need = 20 * hp * rh + 5 * hp * rh * B.cfg('Rift_Elite_Hp', 4) + hp * (br['Boss_HP'] / br['Base_Zombie_HP']) * B.cfg('Rift_Boss_Hp_Mul', 1)
                 if s.dps(False) * 60 * 0.85 >= need:
                     s.rift = L
                     if L % 5 == 0: s.shards += 900; s.gems += 300
                 else: L = s.rift
-                if L > 0: s.shards += (60 + 10 * (L - 1)) * (2 if s.ads else 1)
+                if L > 0: s.shards += (B.cfg('Rift_Shards', 60) + B.cfg('Rift_Shards_Add', 10) * (L - 1)) * (2 if s.ads else 1)
             if s.ads: s.shards += B.cfg('AdShards_Daily', 3) * B.cfg('AdShards_Amount', 40)
             pulls = int(s.shards // 100); s.shards -= pulls * 100
             for r in REL:

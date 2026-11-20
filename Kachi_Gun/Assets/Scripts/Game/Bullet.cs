@@ -44,7 +44,7 @@ namespace KachiGun
             b.gameObject.SetActive(true);
             var k = KindOf(spec.kind);
             b.kind = k; b.grade = grade; b.dmg = dmg; b.pierceLeft = pierce; b.dir = dir.normalized; b.homing = null; b.splash = 0; b.bossMul = bossMul;
-            b.src = k == Kind.Drill ? GameManager.SrcPierce : k == Kind.Missile ? GameManager.SrcExplode : GameManager.SrcBullet; b.pierceStep = 0; b.hits = 0;
+            b.src = k == Kind.Drill ? GameManager.SrcPierce : k == Kind.Missile ? GameManager.SrcMissile : GameManager.SrcBullet; b.pierceStep = 0; b.hits = 0;   // 11-20 검증 C-1: 미사일 = SrcMissile (번개 · 빙결이 걸림)
             b.speed = Mathf.Max(0.5f, spec.speed); b.maxSpeed = Mathf.Max(b.speed, spec.maxSpeed); b.accel = spec.accel; b.turn = spec.turn; b.hitBonus = spec.hitBonus;
             string path = string.IsNullOrEmpty(spec.sprite) ? "Bullet/bullet_basic" : spec.sprite;
             b.hitSet.Clear();
@@ -143,7 +143,7 @@ namespace KachiGun
             hitBuf.Clear(); hitBuf.AddRange(Target.All);
             foreach (var t in hitBuf)
                 if (t.Alive && (t.Center - c).magnitude <= splash + t.radius)
-                    GameManager.I.Damage(t, dmg, c, bossMul, false, GameManager.SrcExplode);   // 11-04 요청_02: 미사일은 넉백 없음
+                    GameManager.I.Damage(t, dmg, c, bossMul, false, src);   // 11-04 요청_02: 미사일은 넉백 없음 · 11-20 피해 종류 = 쏜 쪽이 정함 (화염구 = SrcProc)
         }
 
         void Recycle()

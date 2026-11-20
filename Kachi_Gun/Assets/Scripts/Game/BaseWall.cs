@@ -1,0 +1,156 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace KachiGun
+{
+    /// <summary>
+    /// 11-20 본진 시스템 (업데이트/2차 업데이트/본진 시스템.docx): 카피바라 앞줄에 나무 덩굴 울타리(배리어) · 본진 체력.
+    ///   좀비(보스 제외)가 울타리까지 오면 멈춰서 Base_Hit_Gap 초마다 때림 → 본진 체력이 줄어듦 (한 대 = Base_Hit_Dmg x 좀비 체력 배율)
+    ///   본진 체력이 0 → 스테이지 실패: 마지막으로 깬 스테이지로 물러나 반복 사냥 (GameManager.BaseBroken) · 던전이면 그 판 실패
+    ///   Base_Regen_Delay 초 동안 안 맞으면 초마다 Base_Regen_Pct % 씩 차오름 · 스테이지가 바뀌면 가득
+    ///   단단한 방패(유물) = 체력 + % · 얼음 수정(유물) = 때린 좀비를 확률로 Crystal_Time 초 동안 공격 속도 감소
+    /// 그림: Art/Gen/barrier.png (tools/update2_icons.py) 를 흙 띠 높이만큼 세로로 쌓음 · 체력 막대는 울타리 위
+    /// Config Base_On 0 = 예전 (좀비가 분대 앞에서 멈춰 꿈틀대기만)
+    /// </summary>
+    public class BaseWall : MonoBehaviour
+    {
+        public static BaseWall I;
+        public static bool On => Tables.C("Base_On", 1) >= 0.5;
+        public double hp, maxHp;
+        float lastHitT = -99f, shakeT;
+        readonly List<SpriteRenderer> segs = new();
+        readonly List<float> segX = new();
+        HpBar bar;
+        Transform root;
+        bool shown;
+        public int hits;   // 시험용: 맞은 수
+
+        public static BaseWall Ensure()
+        {
+            if (!I) { var go = new GameObject("BaseWall"); I = go.AddComponent<BaseWall>(); }
+            return I;
+        }
+
+        void Awake() { I = this; }
+
+        /// <summary>최대 체력 = Base_Hp x (1 + 단단한 방패 %)</summary>
+        public static double MaxHp => Tables.C("Base_Hp", 100) * (1 + Tactics.ShieldPct / 100);
+        public void Refill() { maxHp = MaxHp; hp = maxHp; lastHitT = -99f; UpdateBar(); }
+
+        /// <summary>울타리 앞면 x (분대 맨 앞 카피바라 + Base_Gap)</summary>
+        public static float FrontX
+        {
+            get
+            {
+                var sq = Squad.I;
+                float front = Field.I ? Field.I.Home.x : 0f;
+                if (sq != null && sq.cats.Count > 0) { front = float.MinValue; foreach (var c in sq.cats) front = Mathf.Max(front, c.transform.position.x); }
+                return front + (float)Tables.C("Base_Gap", 1.0);
+            }
+        }
+
+        /// <summary>지금 울타리가 있는 판인지 (광산 · 이동 연출 · 꺼짐 = 없음)</summary>
+        public static bool Active
+        {
+            get
+            {
+                var gm = GameManager.I;
+                return On && gm != null && gm.mode != GameManager.Mode.Mine && !gm.traveling && Field.I != null;
+            }
+        }
+
+        /// <summary>좀비 한 대 (보스는 안 때림). false = 맞을 수 없음</summary>
+        public bool Hit(Zombie z, double dmg)
+        {
+            if (!Active || hp <= 0) return false;
+            hits++;
+            if (GameManager.Demo || GameManager.HoldFire || Invincible) return true;   // 시험 촬영 · 사격 멈춤 중엔 체력이 안 줆
+            hp -= dmg;
+            lastHitT = Time.time;
+            shakeT = 0.18f;
+            UpdateBar();
+            if (hp <= 0)
+            {
+                hp = 0;
+                GameManager.I.BaseBroken();
+            }
+            return true;
+        }
+        /// <summary>시험용: 체력이 줄지 않음</summary>
+        public static bool Invincible;
+
+        void Update()
+        {
+            bool act = Active;
+            if (act != shown) Show(act);
+            if (!act) return;
+            float dt = Time.deltaTime;
+            if (maxHp <= 0) Refill();
+            double m = MaxHp;
+            if (System.Math.Abs(m - maxHp) > 1e-6) { hp = hp / maxHp * m; maxHp = m; UpdateBar(); }   // 방패를 끼고 빼면 비율 그대로
+            // 안 맞은 지 Base_Regen_Delay 초 → 초마다 Base_Regen_Pct %
+            if (hp < maxHp && Time.time - lastHitT > Tables.C("Base_Regen_Delay", 3))
+            {
+                hp = System.Math.Min(maxHp, hp + maxHp * Tables.C("Base_Regen_Pct", 2) / 100 * dt);
+                UpdateBar();
+            }
+            Place(dt);
+        }
+
+        void Show(bool on)
+        {
+            shown = on;
+            if (on && root == null) Build();
+            if (root) root.gameObject.SetActive(on);
+            if (on) Place(0);
+        }
+
+        void Build()
+        {
+            root = new GameObject("Wall").transform;
+            root.SetParent(transform, false);
+            var sp = Art.Get("Gen/barrier", 190f, new Vector2(0.5f, 0.06f));
+            float top = Field.I.RoadTop + 0.55f, bottom = Field.I.RoadBottom - 0.35f;
+            float step = Mathf.Max(0.3f, (float)Tables.C("Base_Seg_Step", 0.62));
+            int n = Mathf.Max(2, Mathf.CeilToInt((top - bottom) / step) + 1);
+            for (int i = 0; i < n; i++)
+            {
+                var g = new GameObject("Seg" + i);
+                g.transform.SetParent(root, false);
+                var s = g.AddComponent<SpriteRenderer>();
+                s.sprite = sp;
+                s.flipX = i % 2 == 1;
+                float y = top - i * step;
+                float x = Mathf.Sin(i * 1.7f) * 0.07f;
+                g.transform.localPosition = new Vector3(x, y, 0);
+                segs.Add(s); segX.Add(x);
+            }
+            bar = HpBar.Make(root, top + 1.25f, 1.3f, false);
+            Refill();
+        }
+
+        void Place(float dt)
+        {
+            if (!root) return;
+            float x = FrontX - 0.15f;
+            float k = 0;
+            if (shakeT > 0) { shakeT -= dt; k = Mathf.Sin(Time.time * 70f) * 0.05f * Mathf.Clamp01(shakeT / 0.18f); }
+            root.position = new Vector3(x + k, 0, 0);
+            for (int i = 0; i < segs.Count; i++)
+                segs[i].sortingOrder = Mathf.RoundToInt(-(segs[i].transform.position.y) * 100f) - 2;
+            if (bar) bar.SetOrder(32000);
+        }
+
+        void UpdateBar()
+        {
+            if (bar == null) return;
+            float r = maxHp > 0 ? (float)(hp / maxHp) : 1f;
+            bar.Set(r);
+            bar.gameObject.SetActive(r < 0.999f);   // 가득이면 막대를 숨겨 화면을 덜 어지럽게
+        }
+
+        /// <summary>시험용: 울타리 칸 수</summary>
+        public int SegCount => segs.Count;
+        public bool Shown => shown;
+    }
+}

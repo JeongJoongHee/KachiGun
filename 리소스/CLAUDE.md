@@ -1,6 +1,15 @@
 # 카치건 (좀비 키우기) — 세로 방치형 분대 슈팅, Unity 6000.0.84f1 · 2D URP
 
-## ▶ 재개 메모 (2026-11-20 저녁 — **2차 업데이트 + 2차 수정 반영**(수정.docx · 기획서 의견) · 사용자 확인 대기 · 빌드 전 · push 는 사용자 몫)
+## ▶ 재개 메모 (2026-11-20 밤 — **본진 시스템 + 밸런스 의견 반영** · Unity 열려 있어 컴파일만 · **시험·캡처 대기(Unity 닫으면)** · push 는 사용자 몫)
+- 근거: `업데이트/2차 업데이트/본진 시스템.docx` · `밸런스_검증.html`(사용자 체크 12 · 의견 12, 키 kachigun-balance-1120) · `밸런스_적용_수치표.html`(체크 0 = 숫자 참고) → 결과 `본진_밸런스_적용.html` (키 **kachigun-base-1120**, 결정 r-pace · r-base · r-iap)
+- 해석: 수치표 ↔ 의견 다르면 의견 · 체크 안 한 #13~16 안 함 · "50스테이지" = 50챕터 · 시너지 SSS 3칸 · 연구 무료 1칸 그대로
+- 본진: Game/BaseWall.cs(울타리 Art/Gen/barrier.png · 체력 막대) · Game/GameManagerBase.cs(무너지면 바로 앞 스테이지 반복 사냥 · [다음 스테이지 도전] = FarmRetryNext · 던전 = "본진 붕괴!") · Zombie.AttackTick · Config Base_*(Base_On 0 = 예전) · 시험 중 BaseWall.Invincible
+- 업데이트 내용: UI/NotesPopup.cs · 설정 [업데이트 내용] · 톱니 빨간 점 · 표 Table/Notes.xlsx Patch_Notes · 본 기록 iapOnce "notes:판"
+- 밸런스: 표 도구 `tools/update2_1120.py`(시너지·연구·유물 새 효과 · Config) + **`tools/balance_1120.py`**(무기 0.6 · 강화 B4/B5 · 50챕터~ 체력 x1.5 · 도전, 원본 Table/_backup_1120, 환경 변수 OTHER_RATIO · B4 · B5 · HP_EXTRA) · 측정 150챕터 광고 다 봄 243 → 150일 · 안 봄 790 → 558일 (다른 안 B/C/D 는 문서 표)
+- 유물 rel_boots → rel_shield(단단한 방패) · rel_mag → rel_phantom(무한의 카피바라) · 그림 tools/update2_icons.py(PowerShell)
+- 다음: Unity 닫으면 `bash tools/unity_batch.sh KachiGun.EditorTools.PlayTest.Run --play` → 실패 줄 고침 → 캡처(22p · 23a~d)를 문서에 · 그 뒤 사용자 결정 → 19번(1.0.19) AAB
+
+## 지난 재개 메모 (2026-11-20 저녁 — **2차 업데이트 + 2차 수정 반영**(수정.docx · 기획서 의견) · 사용자 확인 대기 · 빌드 전 · push 는 사용자 몫)
 - 기획: `업데이트/2차 업데이트/2차_업데이트_기획서.md` + 사용자 수정 `수정.docx` + 기획서 HTML 의견 칸 → 결과 문서 `2차_업데이트_적용.html` (키 **kachigun-update2-1120b** — 기획서 HTML 이 1120 을 써서 바꿈, `python tools/todo_checks.py 2차_업데이트_적용.html`)
 - 지금 규칙: 해금 15-1 · 25-1 · 45-1 / 시너지 = SSS 이상 3칸 · 값 낮춤 · [총알|시너지|유물] 탭 / 연구 = 장착 칸 5(처음 1 · 상점 연구 슬롯 2,900~5,900원) · 연구 전부 ≈ 300일 / 유물 80·19·1% · 천장 100 / 무료 파편 40 x 3 / 균열 광고 3 · Lv.1 = 45챕터 / 판타지 45~100 / 보스 체력 = 화면 아래 막대 / SSS 랜덤 총알 1,900원 x3
 - 표 = `tools/update2_1120.py` → `tools/strings_collect.py` · 그림 = `tools/update2_icons.py`(PowerShell) · 밸런스 `tools/update2_balance.py`(--tune-res)
