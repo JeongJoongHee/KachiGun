@@ -11,12 +11,14 @@ namespace KachiGun.EditorTools
     public class CheatWindow : EditorWindow
     {
         double goldInput = 1000000, gemInput = 1000;
+        int chapterInput = 30;
+        bool matchBest;
 
         [MenuItem("카치건/치트 창")]
         public static void Open()
         {
             var w = GetWindow<CheatWindow>("치트");
-            w.minSize = new Vector2(300, 330);
+            w.minSize = new Vector2(300, 430);
         }
 
         void OnInspectorUpdate() { if (Application.isPlaying) Repaint(); }
@@ -25,6 +27,22 @@ namespace KachiGun.EditorTools
         {
             var s = SaveData.Cur;
             EditorGUILayout.HelpBox(Application.isPlaying ? "재생 중 — 누르면 바로 반영" : "재생 전 — 세이브에 저장돼 다음 재생부터 반영", MessageType.None);
+
+            // ---------- 11-20 챕터 점프 ----------
+            GUILayout.Label($"챕터  지금 {s.Chapter} ({SaveData.StageName(s.stage)}) · 가 본 최고 {SaveData.StageName(s.bestEver)}", EditorStyles.boldLabel);
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                chapterInput = Mathf.Max(1, EditorGUILayout.IntField(chapterInput, GUILayout.Width(60)));
+                if (GUILayout.Button("이 챕터로")) JumpChapter(chapterInput);
+                if (GUILayout.Button("-1")) JumpChapter(s.Chapter - 1);
+                if (GUILayout.Button("+1")) JumpChapter(s.Chapter + 1);
+                if (GUILayout.Button("+5")) JumpChapter(s.Chapter + 5);
+                if (GUILayout.Button("+10")) JumpChapter(s.Chapter + 10);
+            }
+            matchBest = EditorGUILayout.ToggleLeft("해금도 이 챕터에 맞춤 (뒤로 가면 기능이 다시 잠김)", matchBest);
+            GUILayout.Label("   15-1 시너지 · 25-1 도감·연구소 · 45-1 차원 균열·유물", EditorStyles.miniLabel);
+
+            EditorGUILayout.Space(8);
 
             // ---------- 골드 ----------
             GUILayout.Label($"골드  {Num.F(s.gold)}", EditorStyles.boldLabel);
@@ -73,6 +91,18 @@ namespace KachiGun.EditorTools
                 if (GUILayout.Button("보스 +1")) { s.bossTickets++; Apply(false); }
                 if (GUILayout.Button("보스 +10")) { s.bossTickets += 10; Apply(false); }
             }
+        }
+
+        void JumpChapter(int ch)
+        {
+            ch = Mathf.Max(1, ch);
+            chapterInput = ch;
+            var s = SaveData.Cur;
+            if (Application.isPlaying && GameManager.I != null) { GameManager.I.CheatJumpChapter(ch, matchBest); return; }
+            int idx = (ch - 1) * 5;
+            s.stage = idx; s.kills = 0; s.bossFarm = false;
+            s.bestEver = matchBest ? idx : System.Math.Max(s.bestEver, idx);
+            s.Save();
         }
 
         static void AddGold(double v)

@@ -29,6 +29,12 @@ namespace KachiGun.EditorTools
             foreach (var r in Tables.Relics) art &= Resources.Load<Texture2D>("Art/Relic/" + r.icon) != null;
             foreach (var r in Tables.Research) art &= Resources.Load<Texture2D>("Art/Research/" + r.icon) != null;
             Check(art, "그림: 유물 12 · 연구 8 · 파편 · 화염구");
+            // 11-20 치트 창 챕터 점프
+            GM.CheatJumpChapter(45, true); yield return Wait(0.3f);
+            Check(S.stage == 220 && S.bestEver == 220 && S.kills == 0 && !S.bossFarm && GM.mode == GameManager.Mode.Stage && GM.RiftOpen, $"치트 챕터 점프 45 → {SaveData.StageName(S.stage)} · 균열 열림");
+            GM.CheatJumpChapter(3, true); yield return Wait(0.2f);
+            Check(S.stage == 10 && S.bestEver == 10 && !GM.RiftOpen, "치트 챕터 점프 3 (해금도 맞춤) → 3-1 · 균열 다시 잠김");
+            S.stage = stage0; S.bestEver = be0; GM.ApplyTint(); GM.Notify(); yield return Wait(0.2f);
 
             // ---------- 시너지 (15-1 · 세 칸 모두 SSS 이상) ----------
             SynergyRow M(string a, string b, string c, int g = 6) => Tactics.Match(new List<int> { Tables.Code(g, a), Tables.Code(g, b), Tables.Code(g, c) });

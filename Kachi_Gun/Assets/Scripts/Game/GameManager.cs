@@ -488,6 +488,26 @@ namespace KachiGun
 
         public void AdvanceStage() => AdvanceStage(false);
 
+        /// <summary>11-20 치트(카치건 > 치트 창에서만 부름 — 게임 화면엔 버튼 없음): 그 챕터의 첫 스테이지로 바로 이동.
+        /// matchBest = 해금 기준(bestEver)도 그 스테이지로 맞춤 (뒤로 가면 기능이 다시 잠김) · false = 더 멀리 간 기록만 늘림</summary>
+        public void CheatJumpChapter(int chapter, bool matchBest)
+        {
+            if (mode != Mode.Stage) ExitDungeon();
+            EndTravel();
+            ClearTargets();
+            int idx = Math.Max(0, (chapter - 1) * 5);
+            S.stage = idx; S.kills = 0; S.bossFarm = false;
+            bossPhase = false; boss = null; upgradeHint = false;
+            S.bestEver = matchBest ? idx : Math.Max(S.bestEver, idx);
+            spawnT = 0;
+            ApplyTint();
+            Squad.I.ResetPosition();
+            S.Save();
+            HUD.I?.Banner("Stage " + SaveData.StageName(idx) + "\n<size=34>" + L.T(Tables.Chapter(S.Chapter).biome) + "</size>", Color.white);
+            StageChanged?.Invoke();
+            Notify();
+        }
+
         /// <summary>fromBoss = 보스를 잡고 넘어감 (11-15 Travel_On 이면 다음 맵 이동 연출)</summary>
         public void AdvanceStage(bool fromBoss)
         {
