@@ -10,7 +10,8 @@ namespace KachiGun
         public string tier, type, label;
         public int code;             // Skin/Supply 번호 · 총알 코드 · 친구 번호
         public double amount;
-        public bool dup;             // 이미 가졌거나 아직 안 열려서 다이아로 대신 받음
+        public double baseAmount;    // 표의 양 (골드는 amount 가 실제 골드로 바뀜 — 그림 크기(주머니/상자)는 이것으로)
+        public bool dup;            // 이미 가졌거나 아직 안 열려서 다이아로 대신 받음
         public bool NewSkin => type == "Skin" && !dup;
     }
 
@@ -278,7 +279,7 @@ namespace KachiGun
 
         EventPrize EventGive(string tier, string type, int id, double amount, double dup, string name)
         {
-            var p = new EventPrize { tier = tier, type = type, code = id, amount = amount, label = L.T(name) };
+            var p = new EventPrize { tier = tier, type = type, code = id, amount = amount, baseAmount = amount, label = L.T(name) };
             switch (type)
             {
                 case "Skin":

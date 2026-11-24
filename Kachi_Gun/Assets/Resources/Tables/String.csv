@@ -268,6 +268,8 @@ Stage {0} 에서 강화 후 다시 도전,Upgrade at Stage {0} and try again,Gam
 반복 사냥 중 — 강화 후 다시 도전!,Farming — upgrade and try again!,UI/HUD.cs
 반복 사냥 중 — 강화 후 보스 도전!,"Farming — upgrade, then fight the boss!",UI/HUD.cs
 다음 스테이지 도전,Next Stage,UI/HUD.cs
+{0} 랜덤 총알,Random {0} Ammo,UI/HUD.cs
+{0}번 남음,{0} left,UI/HUD.cs
 1회 구매,One time,UI/HUD.cs
 단 1번!,Only once!,UI/HUD.cs
 {0} 총알 지급,Get {0} Ammo,UI/HUD.cs
@@ -292,7 +294,6 @@ Stage {0} 에서 강화 후 다시 도전,Upgrade at Stage {0} and try again,Gam
 다음 달,Next month,UI/MenuPopups.cs
 구매 완료,Purchased,UI/MenuPopups.cs
 보유 중,Owned,UI/MenuPopups.cs
-{0}번 남음,{0} left,UI/MenuPopups.cs
 상품,Items,UI/MenuPopups.cs
 배,x,UI/MenuPopups.cs
 첫 구매 {0}배,First Buy x{0},UI/MenuPopups.cs

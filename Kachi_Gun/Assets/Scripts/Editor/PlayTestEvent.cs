@@ -34,15 +34,15 @@ namespace KachiGun.EditorTools
             string miles = ""; foreach (var m in Tables.EventMiles) miles += $"{m.pulls}:{m.type}{m.rewardId} ";
             Check(miles.Trim() == "30:Bullet30 70:Bullet40 150:Bullet50 250:Bullet54 300:Skin18 300:Supply26", "누적 보상: 30 A 기본 · 70 S 기본 · 150 SS 기본 · 250 SS 레이저 · 300 산타 + 상자 — " + miles);
             bool art = Art.HasSkinArt(18) && Art.FaceAngry(18) != null && SupplyPopup.Icon(box) != null && Resources.Load<TextAsset>("Art/Rig/c_18") != null;
-            foreach (var n in new[] { "icon_event", "event_coin", "event_banner", "gacha_machine", "gacha_handle", "gacha_balls", "capsule_common", "capsule_rare", "capsule_jackpot", "capsule_common_top", "capsule_rare_bot", "capsule_jackpot_top" })
+            foreach (var n in new[] { "reward_gold_s", "reward_gold_l", "reward_gem_s", "reward_gem_l", "reward_shard", "reward_cards", "reward_card", "reward_ammo", "reward_medal", "icon_event", "event_coin", "event_banner", "gacha_machine", "gacha_handle", "gacha_balls", "capsule_common", "capsule_rare", "capsule_jackpot", "capsule_common_top", "capsule_rare_bot", "capsule_jackpot_top" })
                 art &= Resources.Load<Texture2D>("Art/Event/" + n) != null;
-            Check(art, "그림: 산타(몸 · 총 · 화난 얼굴 · 뼈대) · 선물 상자 · 뽑기통 · 캡슐");
+            Check(art, "그림: 산타(몸 · 총 · 화난 얼굴 · 뼈대) · 선물 상자 · 뽑기통 · 캡슐 · 보상 아이콘 9장(11-24 퀄업)");
 
             // ---------- 기간 ----------
             S.bestEver = Mathf.Max(S.bestEver, 220); GM.Notify();   // 던전 전부 열림
             S.eventId = ""; S.eventSettled = false;
             GameManager.EventClockOverride = start - 1; GM.EventTick(); HUD.I.Refresh();
-            var row = HUD.I.root.Find("EventRow");
+            var row = HUD.I.root.Find("EventBtn");   // 11-24 상품 칸을 뺀 뒤엔 이벤트 아이콘으로
             Check(!GM.EventOn && S.eventId == "" && row && !row.gameObject.activeSelf, "시작 1초 전: 이벤트 없음 · 아이콘 없음");
             GameManager.EventClockOverride = start; GM.EventTick(); HUD.I.Refresh();
             Check(GM.EventOn && S.eventId == e.id && GM.EventOpenDays == 1 && GM.EventDaysLeft == 21 && row.gameObject.activeSelf, $"시작 순간: 이벤트 열림 · D-{GM.EventDaysLeft} · 1일차");
@@ -54,17 +54,47 @@ namespace KachiGun.EditorTools
             var mission = HUD.I.root.Find("Mission") as RectTransform;
             Rect Wr(Transform t) { var c = new Vector3[4]; ((RectTransform)t).GetWorldCorners(c); return Rect.MinMaxRect(c[0].x, c[0].y, c[2].x, c[2].y); }
             var evBtn = HUD.I.root.Find("EventBtn"); var auto = HUD.I.root.Find("AutoUpgrade");
-            var evR = Wr(evBtn); var p0 = Wr(row.Find("EventPrize0")); var p1 = Wr(row.Find("EventPrize1"));
+            var evR = Wr(evBtn);
             Check(auto && evR.yMax < Wr(auto).yMin && Mathf.Abs(evR.center.x - Wr(auto).center.x) < 0.2f * evR.width, "HUD: 이벤트 아이콘 = 자동강화 아래");
-            Check(mission && p0.yMax < Wr(mission).yMin && Mathf.Abs(p0.xMin - Wr(mission).xMin) < 1f && Mathf.Abs(p1.y - p0.y) < 0.5f && p1.xMin > p0.xMax, "HUD: 이벤트 상품 2칸 = 미션 아래 가로");
-            var starter = HUD.I.root.Find("Starter/Pulse/StarterBtn"); var bomb = HUD.I.root.Find("GemBomb/GemBombBtn");
-            if (starter && starter.gameObject.activeInHierarchy && bomb && bomb.gameObject.activeInHierarchy)
+            Check(!HUD.I.root.Find("EventRow") && !HUD.I.root.Find("EventPrize0"), "HUD: 미션 아래 산타 · 선물 상자 칸 없음 (11-24 사용자 \"아이콘 제거\")");
+
+            // 11-24 SSS 랜덤 총알 아이콘: 990원 → 폭탄 → SSS 순서로 미션 오른쪽 한 줄 · [보스 도전] 버튼과 안 겹침 · 누르면 구매 · 3번 사면 숨김
             {
-                var sr0 = Wr(starter); var br0 = Wr(bomb); var mr0 = Wr(mission);
-                Check(Mathf.Abs(sr0.center.y - mr0.center.y) < 0.2f * mr0.height && Mathf.Abs(br0.center.y - mr0.center.y) < 0.2f * mr0.height && sr0.xMin > mr0.xMax && br0.xMin > sr0.xMax, "HUD: 990원 · 다이아 폭탄 = 미션 오른쪽 가로");
+                var sssRow = Tables.Shop.Find(x => x.id == HUD.SssId);
+                var on0 = new List<string>(S.iapOnce); long seen0 = S.starterSeenAt; bool farm0 = S.bossFarm; bool phase0 = GM.bossPhase;
+                S.iapOnce.RemoveAll(x => x == "starter_ss_missile" || x == "buy:" + HUD.SssId || x.StartsWith("bomb:"));
+                S.starterSeenAt = SaveData.Now; S.bossFarm = false; GM.bossPhase = false; HUD.I.Refresh();
+                var stB = HUD.I.root.Find("Starter/Pulse/StarterBtn"); var bmB = HUD.I.root.Find("GemBomb/GemBombBtn");
+                var ssRoot = HUD.I.root.Find("SssBullet"); var ssB = ssRoot ? ssRoot.Find("SssBtn") : null;
+                bool all3 = stB && stB.gameObject.activeInHierarchy && bmB && bmB.gameObject.activeInHierarchy && ssB && ssB.gameObject.activeInHierarchy;
+                string capT = "", priceT = "";
+                if (ssRoot) foreach (var t in ssRoot.GetComponentsInChildren<Text>(true)) { if (t.text.Contains(L.T("랜덤 총알"))) capT = t.text; if (t.text.EndsWith(L.T("원")) || t.text.Contains("KRW")) priceT = t.text; }
+                if (all3)
+                {
+                    var mr = Wr(mission); var sr = Wr(stB); var br = Wr(bmB); var xr = Wr(ssB);
+                    bool row1 = Mathf.Abs(xr.center.y - mr.center.y) < 0.2f * mr.height && Mathf.Abs(br.center.y - mr.center.y) < 0.2f * mr.height;
+                    Check(row1 && sr.xMin > mr.xMax && br.xMin > sr.xMax && xr.xMin > br.xMax,
+                        $"HUD: SSS 랜덤 총알 = 다이아 폭탄 오른쪽 같은 줄 · 글 \"{capT}\" · 가격 {priceT}");
+                }
+                else Check(false, $"HUD: 990원 · 폭탄 · SSS 셋 다 보여야 함 (990원 {stB && stB.gameObject.activeInHierarchy} · 폭탄 {bmB && bmB.gameObject.activeInHierarchy} · SSS {ssB && ssB.gameObject.activeInHierarchy})");
+                Check(capT == L.F("{0} 랜덤 총알", "SSS") && priceT == ShopPopup.KrwText("2900"), $"SSS 아이콘 글: \"{capT}\" / \"{priceT}\" (상점 줄 sss_random_bullet 과 같은 2,900원)");
+                yield return Wait(0.2f);
+                Capture("50_event_hud");
+                // 반복 사냥 중: [보스 도전] 버튼이 나와도 SSS 판 · 글이 겹치지 않음
+                S.bossFarm = true; HUD.I.Refresh(); yield return null; HUD.I.Refresh();
+                var bossB = (Button)typeof(HUD).GetField("bossBtn", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(HUD.I);
+                bool clear = bossB && bossB.gameObject.activeInHierarchy && ssB && !Wr(ssB).Overlaps(Wr(bossB.transform)) && !Wr(stB).Overlaps(Wr(bossB.transform)) && !Wr(bmB).Overlaps(Wr(bossB.transform));
+                Check(clear, $"반복 사냥 중 [보스 도전] 버튼과 990원 · 폭탄 · SSS 판이 안 겹침 (보스 도전 아래 {(bossB ? Wr(bossB.transform).yMin : 0):0.00} · SSS 위 {(ssB ? Wr(ssB).yMax : 0):0.00})");
+                yield return Wait(0.2f);
+                Capture("50b_event_hud_bossfarm");
+                S.bossFarm = false; HUD.I.Refresh();
+                // 누르면 구매 (배치 시험 = 바로 지급) · 3번 사면 홈 아이콘이 사라짐
+                int inv0 = 0; foreach (var c in S.inv) if (c >= 0 && Tables.GradeOf(c) == 6) inv0++; foreach (var c in S.slots) if (c >= 0 && Tables.GradeOf(c) == 6) inv0++;
+                for (int k = 0; k < 3; k++) { var b = HUD.I.root.Find("SssBullet/SssBtn"); if (b && b.gameObject.activeInHierarchy) b.GetComponent<Button>().onClick.Invoke(); HUD.I.Refresh(); }
+                int inv1 = 0; foreach (var c in S.inv) if (c >= 0 && Tables.GradeOf(c) == 6) inv1++; foreach (var c in S.slots) if (c >= 0 && Tables.GradeOf(c) == 6) inv1++; foreach (var c in S.pendingBullets) if (Tables.GradeOf(c) == 6) inv1++;
+                Check(inv1 - inv0 == 3 && Iap.RandLeft(sssRow) == 0 && !HUD.I.root.Find("SssBullet").gameObject.activeSelf, $"SSS 아이콘 3번 누름 → SSS 총알 +{inv1 - inv0} · 남은 횟수 {Iap.RandLeft(sssRow)} · 아이콘 숨김");
+                S.iapOnce.Clear(); S.iapOnce.AddRange(on0); S.starterSeenAt = seen0; S.bossFarm = farm0; GM.bossPhase = phase0; HUD.I.Refresh();
             }
-            yield return Wait(0.2f);
-            Capture("50_event_hud");
 
             // ---------- 미션: 매일 한 일차씩 열림 · 앞을 다 깨지 않아도 넘어감 · 던전은 3 x 일차 누적 ----------
             int iLogin = 0, iKill = 1, iMine = 2, iBoss = 3, iFriend = 4;
@@ -158,6 +188,17 @@ namespace KachiGun.EditorTools
             yield return WaitUntil(() => pop.ResultOpen, 3f);
             Check(pop.ResultOpen && pop.ResultCells == 10 && S.eventCoins == 0 && S.eventPulls == 11, "10회 뽑기 + 화면 눌러 건너뛰기 → 결과 10칸");
             yield return Wait(0.15f);
+            {   // 11-24 보상 아이콘 퀄업: 결과 칸 그림이 옛 그림(동전 · 다이아 한 알 · 권총)이 아니라 새 보상 그림 · 총알은 메달 위에
+                int oldPic = 0, newPic = 0;
+                foreach (var im in pop.GetComponentsInChildren<Image>(true))
+                {
+                    if (im.name != "Pic" || !im.sprite) continue;
+                    string sn = im.sprite.name;
+                    if (sn == "UI/icon_money" || sn == "UI/icon_gem" || sn == "UI/icon_pistol" || sn == "Relic/shard" || sn == "Friend/friend_card") oldPic++;
+                    if (sn.StartsWith("Event/reward_")) newPic++;
+                }
+                Check(oldPic == 0 && newPic >= 8, $"10회 결과 칸 그림 = 새 보상 아이콘 {newPic}개 · 옛 아이콘 {oldPic}개");
+            }
             Capture("55_event_result10");
             pop.CloseResult(); yield return null;
 
@@ -235,7 +276,7 @@ namespace KachiGun.EditorTools
             S.gems = 0;
             GameManager.EventClockOverride = end;
             GM.EventTick(); HUD.I.Refresh();
-            Check(!GM.EventOn && S.eventSettled && S.eventCoins == 0 && S.gems == 9 * 30 && !row.gameObject.activeSelf && !evBtn.gameObject.activeSelf, $"끝: 코인 7 + 안 받은 미션 2 = 다이아 {S.gems} · 아이콘 숨김");
+            Check(!GM.EventOn && S.eventSettled && S.eventCoins == 0 && S.gems == 9 * 30 && !evBtn.gameObject.activeSelf, $"끝: 코인 7 + 안 받은 미션 2 = 다이아 {S.gems} · 아이콘 숨김");
             Check(S.eventMile.Contains(70) && S.inv.Contains(40), "끝: 달성하고 안 받은 70회 보상도 지급");
             cp = HUD.I.Get<ConfirmPopup>();
             Check(cp && cp.gameObject.activeSelf, "끝: 정산 안내 창");

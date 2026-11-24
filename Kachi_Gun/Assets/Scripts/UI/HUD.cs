@@ -26,8 +26,12 @@ namespace KachiGun
         Text autoState;
         GameObject missionDot;
         // 11-24 이벤트 1차: [이벤트] = 자동강화 아래 · 상품 2칸 = 미션 아래 가로 (사용자 의견)
-        RectTransform eventRow, eventBtnRoot;
-        GameObject eventDot, eventSkinCheck, eventSupplyCheck;
+        RectTransform eventBtnRoot;
+        GameObject eventDot;
+        RectTransform sssRoot;   // 11-24 SSS 랜덤 총알 아이콘 (다이아 폭탄 오른쪽)
+        Text sssPrice, sssLeft;
+        Image sssGlow;
+        public const string SssId = "sss_random_bullet";
         Text eventDays;
         // 11-13 SS급 미사일탄 990원 바로 사기 (미션 아래) — 리본 "단 1번!" · 금색 판 + 미사일 + SS · 별 딱지 "1회 구매" · "SS 총알 지급" · 가격
         RectTransform starterRoot, starterPulse, starterRibbon, starterBurst;
@@ -170,6 +174,7 @@ namespace KachiGun
             // 누르면 바로 구매(폰 = 구글 결제창 · 에디터 = 가짜 결제 확인 창). 사면 · 결제가 꺼진 폰이면 숨김 (RefreshStarter)
             BuildStarter();
             BuildBomb();
+            BuildSss();
             BuildEventRow();
 
             // 자동강화 (오른쪽 맨 아래 = 절전모드 밑). 10-30: 안 가졌으면 구매(auto_upgrade), 가졌으면 켜기/끄기.
@@ -609,6 +614,7 @@ namespace KachiGun
             missionDot.SetActive(GM.AnyMissionReady);
             RefreshStarter();
             RefreshBomb();
+            RefreshSss();
             RefreshEventRow();
             ecoBtn.gameObject.SetActive(GM.Unlocked("eco") && GM.mode == GameManager.Mode.Stage);
             buffAtk.gameObject.SetActive(buffOpen);
@@ -673,7 +679,7 @@ namespace KachiGun
             if (autoBtn.gameObject.activeSelf != show) autoBtn.gameObject.SetActive(show);
         }
 
-        /// <summary>11-24 이벤트: [이벤트 D-N] = 자동강화 아래 · 상품 2칸 = 미션 아래 가로 — 어느 것을 눌러도 이벤트 창</summary>
+        /// <summary>11-24 이벤트: [이벤트 D-N] = 자동강화 아래 → 이벤트 창. (미션 아래 산타 · 선물 상자 칸은 사용자 "아이콘 제거"로 뺌)</summary>
         void BuildEventRow()
         {
             var b = UIKit.TileBtn(root, Art.Get("Event/icon_event"), new Vector2(88, 94), 0.8f, () => EventPopup.OpenTab(0), "EventBtn");
@@ -685,43 +691,78 @@ namespace KachiGun
             var dot = UIKit.KitImg(b.transform, "badge", new Vector2(34, 34), "Dot");
             dot.rectTransform.Place(1, 1, new Vector2(8, 8), new Vector2(34, 34), new Vector2(1, 1));
             eventDot = dot.gameObject;
-            eventRow = UIKit.Rect(root, "EventRow").Place(0, 1, new Vector2(24, -530), new Vector2(230, 130), new Vector2(0, 1));
-            eventSkinCheck = EventPrizeTile(0, Art.Char(Art.ArtSkin(18))[4], L.T("산타클로스"));
-            var sup = Tables.Supplies.Find(x => x.IsEvent);
-            eventSupplyCheck = EventPrizeTile(1, sup != null ? SupplyPopup.Icon(sup) : Art.Get("Event/event_coin"), L.T("선물 상자"));
-            eventRow.gameObject.SetActive(false);
             eventBtnRoot.gameObject.SetActive(false);
-        }
-
-        GameObject EventPrizeTile(int i, Sprite icon, string label)
-        {
-            var t = UIKit.TileBtn(eventRow, icon, new Vector2(88, 94), 0.82f, () => EventPopup.OpenTab(0), "EventPrize" + i);
-            ((RectTransform)t.transform).Place(0, 1, new Vector2(i * 112, 0), new Vector2(88, 94), new Vector2(0, 1));
-            var l = UIKit.Fit(UIKit.Label(t.transform, label, 24, Color.white, TextAnchor.MiddleCenter, 2), 14);
-            l.rectTransform.Place(0.5f, 0, new Vector2(0, -10), new Vector2(112, 32), new Vector2(0.5f, 0.5f));
-            var ck = UIKit.KitImg(t.transform, "i_check_w", new Vector2(44, 44), "Check");
-            ck.color = new Color(0.5f, 0.88f, 0.38f);
-            ck.raycastTarget = false;
-            ck.rectTransform.Place(1, 1, new Vector2(6, 6), new Vector2(44, 44), new Vector2(1, 1));
-            ck.gameObject.SetActive(false);
-            return ck.gameObject;
         }
 
         /// <summary>스테이지 화면 + 미션 열림 + 이벤트 기간 (던전 안에선 숨김)</summary>
         void RefreshEventRow()
         {
-            if (!eventRow) return;
+            if (!eventBtnRoot) return;
             bool show = GM.mode == GameManager.Mode.Stage && GM.MenuOpen && GM.EventOn;
-            if (eventRow.gameObject.activeSelf != show) eventRow.gameObject.SetActive(show);
             if (eventBtnRoot.gameObject.activeSelf != show) eventBtnRoot.gameObject.SetActive(show);
             if (!show) return;
             string d = "D-" + GM.EventDaysLeft;
             if (eventDays.text != d) eventDays.text = d;
             eventDot.SetActive(GM.EventDot);
-            eventSkinCheck.SetActive(S.skins.Contains(18));
-            var sup = Tables.Supplies.Find(x => x.IsEvent);
-            eventSupplyCheck.SetActive(sup != null && S.supplies.Contains(sup.id));
         }
+
+        /// <summary>11-24 사용자 "다이아 폭탄 옆에 SS 총알 지급처럼 SSS 랜덤 총알 / 2900원 아이콘": 상점의 sss_random_bullet(계정당 Sss_Bullet_Limit 번)을
+        /// 홈 화면에서 바로 구매. 990원 · 폭탄 다음 칸 (보이는 것만 세어 왼쪽부터). 리본 없이 별 딱지 "N번 남음" —
+        /// 3번째 칸일 때 리본이 있으면 [보스 도전] 버튼(반복 사냥 중)과 겹쳐서. 움직이지 않는 그림이라 따로 Canvas 없음</summary>
+        void BuildSss()
+        {
+            sssRoot = UIKit.Rect(root, "SssBullet").Place(0, 1, new Vector2(SideX0, SideMidY + 88 * SideScale), new Vector2(150, 196), new Vector2(0, 1));
+            sssRoot.localScale = Vector3.one * SideScale;
+            var glow = sssGlow = UIKit.Img(sssRoot, Art.Glow, new Vector2(210, 210), "Glow");
+            glow.raycastTarget = false; glow.preserveAspect = false;
+            glow.color = new Color(0.85f, 0.7f, 1f, 0.75f);   // 보랏빛 (SSS)
+            glow.rectTransform.Place(0, 1, new Vector2(75, -88), new Vector2(210, 210), new Vector2(0.5f, 0.5f));
+            var btn = UIKit.KitBtn(sssRoot, "tile_gold", new Vector2(104, 114), null, 0, () => Iap.Buy(SssId), "SssBtn");
+            ((RectTransform)btn.transform).Place(0, 1, new Vector2(75, -88), new Vector2(104, 114), new Vector2(0.5f, 0.5f));
+            var ic = UIKit.Img(btn.transform, Art.Get("Event/reward_ammo"), new Vector2(84, 84), "Icon");
+            ic.rectTransform.Place(0.5f, 0.5f, new Vector2(0, 2), new Vector2(84, 84), new Vector2(0.5f, 0.5f));
+            ic.raycastTarget = false;
+            var row = Tables.Shop.Find(x => x.id == SssId);
+            int g = row != null && Iap.RandGradeOf(row) >= 0 ? Iap.RandGradeOf(row) : 6;
+            var gt = UIKit.Label(btn.transform, Tables.GradeName(g), 28, Tables.GradeColor(g), TextAnchor.MiddleLeft, 4);
+            gt.rectTransform.Place(0, 1, new Vector2(4, -10), new Vector2(80, 34), new Vector2(0, 1));
+            gt.raycastTarget = false;
+            var burst = UIKit.KitImg(btn.transform, "burst_red", new Vector2(60, 60), "Burst").rectTransform;
+            burst.Place(1, 0.5f, new Vector2(4, -26), new Vector2(60, 60), new Vector2(0.5f, 0.5f));
+            burst.localRotation = Quaternion.Euler(0, 0, -12);
+            burst.GetComponent<Image>().raycastTarget = false;
+            sssLeft = UIKit.Fit(UIKit.Label(burst, "", 18, Color.white, TextAnchor.MiddleCenter, 2.5f), 11);
+            sssLeft.rectTransform.Place(0.5f, 0.5f, new Vector2(0, 2), new Vector2(50, 30), new Vector2(0.5f, 0.5f));
+            sssLeft.raycastTarget = false;
+            // 아래 "SSS 랜덤 총알" · 가격 (990원 아이콘과 같은 두 줄)
+            var cap = UIKit.Fit(UIKit.Label(sssRoot, L.F("{0} 랜덤 총알", Tables.GradeName(g)), 24, Color.white, TextAnchor.MiddleCenter, 3), 14);
+            cap.rectTransform.Place(0, 1, new Vector2(75, -164), new Vector2(160, 30), new Vector2(0.5f, 0.5f));
+            cap.raycastTarget = false;
+            sssPrice = UIKit.Fit(UIKit.Label(sssRoot, "", 28, UIKit.Gold, TextAnchor.MiddleCenter, 3), 18);
+            sssPrice.rectTransform.Place(0, 1, new Vector2(75, -191), new Vector2(160, 32), new Vector2(0.5f, 0.5f));
+            sssPrice.raycastTarget = false;
+            sssRoot.gameObject.SetActive(false);
+        }
+
+        /// <summary>SSS 아이콘: 스테이지 화면 + 상점 열림 + 팔 수 있음 + 산 횟수가 남음 (다 사면 숨김 · 상점 줄은 "구매 완료")</summary>
+        void RefreshSss()
+        {
+            if (!sssRoot) return;
+            var row = Tables.Shop.Find(x => x.id == SssId);
+            bool show = row != null && GM.mode == GameManager.Mode.Stage && GM.Unlocked("shop") && Iap.CanSell(row) && Iap.RandLeft(row) > 0;
+            if (sssRoot.gameObject.activeSelf != show) sssRoot.gameObject.SetActive(show);
+            if (!show) return;
+            int slot = (starterRoot && starterRoot.gameObject.activeSelf ? 1 : 0) + (bombRoot && bombRoot.gameObject.activeSelf ? 1 : 0);
+            // 3번째 칸은 [보스 도전] 버튼 바로 아래 — 그 버튼이 보이는 동안만 판 윗변이 버튼 밑에 오게 조금 내림
+            bool bossShown = GM.mode == GameManager.Mode.Stage && GM.BossFarm && !GM.bossPhase;
+            var pos = new Vector2(SideX0 + SideStep * slot, SideMidY + 88 * SideScale - (slot >= 2 && bossShown ? SssDrop : 0));
+            if (sssRoot.anchoredPosition != pos) sssRoot.anchoredPosition = pos;
+            bool glowOn = !(slot >= 2 && bossShown);   // 빛이 [보스 도전] 버튼 위로 번지지 않게
+            if (sssGlow.enabled != glowOn) sssGlow.enabled = glowOn;
+            string pt = Iap.PriceText(row); if (sssPrice.text != pt) sssPrice.text = pt;
+            string lt = L.F("{0}번 남음", Iap.RandLeft(row)); if (sssLeft.text != lt) sssLeft.text = lt;
+        }
+        const float SssDrop = 14f;
 
         /// <summary>11-13 SS급 미사일탄 아이콘 (사용자 "단 1번 · 1회 구매 · SS 총알 지급 · 노출될 때 강조를 강하게").
         /// 글자는 그림에 굽지 않고 얹음(영어 화면). 매 프레임 움직이므로 따로 Canvas (위 화면 전체를 다시 모으지 않게)</summary>

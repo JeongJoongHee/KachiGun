@@ -200,7 +200,7 @@ namespace KachiGun
             tag.raycastTarget = false;
             var tt = UIKit.Fit(UIKit.Label(tag.transform, L.T("대박") + " " + Pct(row), 24, Color.white, TextAnchor.MiddleCenter, 2), 16);
             tt.rectTransform.Place(0.5f, 0.5f, new Vector2(0, 4), new Vector2(136, 32), new Vector2(0.5f, 0.5f));
-            if (row != null) PrizePic(card.rectTransform, row.type, row.rewardId, new Vector2(0, 8), 138);
+            if (row != null) PrizePic(card.rectTransform, row.type, row.rewardId, new Vector2(0, 8), 138, false, row.amount);
             var nm = UIKit.Fit(UIKit.Label(card.transform, L.T(type == "Skin" ? "산타클로스" : "선물 상자"), 26, UIKit.Ink, TextAnchor.MiddleCenter, 0), 16);
             nm.rectTransform.Place(0.5f, 0, new Vector2(0, 8), new Vector2(176, 36), new Vector2(0.5f, 0));
         }
@@ -218,12 +218,12 @@ namespace KachiGun
             c.btn.onClick.AddListener(() => TapMile(pulls));
             if (rows.Count > 1)
             {
-                PrizePic(f.rectTransform, rows[0].type, rows[0].rewardId, new Vector2(-24, 12), 74);
-                PrizePic(f.rectTransform, rows[1].type, rows[1].rewardId, new Vector2(24, -14), 66);
+                PrizePic(f.rectTransform, rows[0].type, rows[0].rewardId, new Vector2(-24, 12), 74, false, rows[0].amount);
+                PrizePic(f.rectTransform, rows[1].type, rows[1].rewardId, new Vector2(24, -14), 66, false, rows[1].amount);
             }
             else if (rows.Count == 1)
             {
-                PrizePic(f.rectTransform, rows[0].type, rows[0].rewardId, Vector2.zero, 84);
+                PrizePic(f.rectTransform, rows[0].type, rows[0].rewardId, Vector2.zero, 92, false, rows[0].amount);
                 string g = Tables.GradeName(Tables.GradeOf(rows[0].rewardId));
                 var gt = UIKit.Label(f.transform, g, 26, Tables.GradeColor(Tables.GradeOf(rows[0].rewardId)), TextAnchor.MiddleLeft, 3);
                 gt.rectTransform.Place(0, 1, new Vector2(8, -4), new Vector2(70, 32), new Vector2(0, 1));
@@ -709,7 +709,7 @@ namespace KachiGun
             var col = TierColor(p.tier);
             glow.color = new Color(col.r, col.g, col.b, 0.75f);
             glow.rectTransform.Place(0.5f, 1, new Vector2(0, -ic * 0.56f), new Vector2(ic * 1.5f, ic * 1.5f), new Vector2(0.5f, 0.5f));
-            PrizePic(c, p.type, p.code, new Vector2(0, h * 0.5f - ic * 0.56f), ic, p.dup);
+            PrizePic(c, p.type, p.code, new Vector2(0, h * 0.5f - ic * 0.56f), ic, p.dup, p.baseAmount);
             var nm = UIKit.Fit(UIKit.Label(c, p.label, h > 450 ? 46 : 36, UIKit.Ink, TextAnchor.MiddleCenter, 0), 22);
             nm.rectTransform.Place(0.5f, 0, new Vector2(0, h * 0.2f), new Vector2(h * 0.95f, 66), new Vector2(0.5f, 0.5f));
             string sub = p.dup ? L.T("이미 있어서 다이아로 받았어요") : p.type == "Skin" ? L.T("컬렉션 코스튬에 등록되었습니다") : p.type == "Supply" ? L.T("컬렉션 보급품에 등록되었습니다") : "";
@@ -743,7 +743,7 @@ namespace KachiGun
                     g.color = new Color(tc.r, tc.g, tc.b, 0.7f);
                     g.rectTransform.Place(0.5f, 1, new Vector2(0, -88), new Vector2(190, 190), new Vector2(0.5f, 0.5f));
                 }
-                PrizePic(cell.rectTransform, p.type, p.code, new Vector2(0, 62), 136, p.dup);
+                PrizePic(cell.rectTransform, p.type, p.code, new Vector2(0, 62), 136, p.dup, p.baseAmount);
                 var t = UIKit.Label(cell.transform, p.label, 26, UIKit.Ink, TextAnchor.MiddleCenter, 0);
                 t.horizontalOverflow = HorizontalWrapMode.Wrap;
                 t.resizeTextForBestFit = true; t.resizeTextMinSize = 16; t.resizeTextMaxSize = 26;
@@ -755,10 +755,40 @@ namespace KachiGun
         // =====================================================================
         // 상품 그림
         // =====================================================================
-        /// <summary>상품 그림을 parent 가운데 기준 pos 에 size 크기로. dup = 다이아로 대신 받은 칸</summary>
-        public static void PrizePic(RectTransform parent, string type, int id, Vector2 pos, float size, bool dup = false)
+        /// <summary>11-24 보상 그림 크기 단계: 다이아 100 이상 = 주머니 · 골드(처치 수) 500 이상 = 상자</summary>
+        public static bool Big(string type, double amount) => type == "Gems" ? amount >= 100 : type == "GoldKills" && amount >= 500;
+
+        /// <summary>상품 그림을 parent 가운데 기준 pos 에 size 크기로. dup = 다이아로 대신 받은 칸 · amount = 표의 양 (그림 단계).
+        /// 11-24 사용자 "보상 아이콘 이미지 퀄업": 골드 주머니/상자 · 다이아 3알/주머니 · 파편 무더기 · 친구 카드 · 탄약 상자(랜덤 총알) ·
+        /// 정해진 총알 = 등급 색 메달 위에 총알 그림 (tools/event_rewards_art.py)</summary>
+        public static void PrizePic(RectTransform parent, string type, int id, Vector2 pos, float size, bool dup = false, double amount = 0)
         {
-            if (dup) type = "Gems";
+            if (dup) { type = "Gems"; amount = 1000; }
+            if (type == "Bullet" || type == "FriendCards" && Tables.Friends.Exists(x => x.id == id))
+            {
+                // 바탕(메달 · 카드 판) + 그 위에 총알 · 친구 얼굴
+                bool bul = type == "Bullet";
+                var bg = UIKit.Img(parent, Art.Get(bul ? "Event/reward_medal" : "Event/reward_card"), new Vector2(size, size), "Pic");
+                bg.preserveAspect = true; bg.raycastTarget = false;
+                bg.rectTransform.Place(0.5f, 0.5f, pos, new Vector2(size, size), new Vector2(0.5f, 0.5f));
+                if (bul) bg.color = Color.Lerp(Tables.GradeColor(Tables.GradeOf(id)), Color.white, 0.4f);
+                var top = UIKit.Img(bg.transform, bul ? WeaponPopup.TypeIcon(Tables.TypeOf(id)) : FriendIcon(id), new Vector2(size * 0.58f, size * 0.58f), "Top");
+                top.preserveAspect = true; top.raycastTarget = false;
+                top.rectTransform.Place(0.5f, 0.5f, bul ? Vector2.zero : new Vector2(-size * 0.04f, 0), new Vector2(size * 0.58f, size * 0.58f), new Vector2(0.5f, 0.5f));
+                if (!bul) top.rectTransform.localRotation = Quaternion.Euler(0, 0, 4);   // 앞 카드 기울기
+                return;
+            }
+            if (type == "RandBullet")
+            {
+                // 탄약 상자 + 왼쪽 위 등급 글자 (id = 등급)
+                var box = UIKit.Img(parent, Art.Get("Event/reward_ammo"), new Vector2(size, size), "Pic");
+                box.preserveAspect = true; box.raycastTarget = false;
+                box.rectTransform.Place(0.5f, 0.5f, pos, new Vector2(size, size), new Vector2(0.5f, 0.5f));
+                var gt = UIKit.Label(box.transform, Tables.GradeName(id), Mathf.RoundToInt(size * 0.3f), Tables.GradeColor(id), TextAnchor.MiddleLeft, 3);
+                gt.rectTransform.Place(0, 1, new Vector2(size * 0.02f, -size * 0.02f), new Vector2(size * 0.7f, size * 0.34f), new Vector2(0, 1));
+                gt.raycastTarget = false;
+                return;
+            }
             if (type == "Skin")
             {
                 int art = Art.ArtSkin(id);
@@ -771,12 +801,10 @@ namespace KachiGun
             Sprite s = type switch
             {
                 "Supply" => SupplyIcon(id),
-                "Gems" => Art.Get("UI/icon_gem"),
-                "RiftShards" => Art.Get("Relic/shard"),
-                "GoldKills" => Art.Get("UI/icon_money"),
-                "FriendCards" => FriendIcon(id),
-                "RandBullet" => Art.Get("UI/icon_pistol"),
-                "Bullet" => WeaponPopup.TypeIcon(Tables.TypeOf(id)),
+                "Gems" => Art.Get(Big(type, amount) ? "Event/reward_gem_l" : "Event/reward_gem_s"),
+                "RiftShards" => Art.Get("Event/reward_shard"),
+                "GoldKills" => Art.Get(Big(type, amount) ? "Event/reward_gold_l" : "Event/reward_gold_s"),
+                "FriendCards" => Art.Get("Event/reward_cards"),
                 _ => Art.Get("Event/event_coin"),
             };
             var im = UIKit.Img(parent, s, new Vector2(size, size), "Pic");
