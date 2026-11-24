@@ -36,6 +36,10 @@ SKIP = {'[테스트용 — 에디터에서만 보임]', '다이아 +1000', '골�
 
 EN = {
     # ---------- 이벤트 1차 (11-24) ----------
+    'D등급 랜덤 총알': 'Random D Ammo', '{0}일차는 {1}일 뒤에 열려요': 'Day {0} opens in {1} day(s)',
+    '앞 일차를 다 깨지 않아도 매일 다음 일차가 열려요': 'A new day opens daily, even if earlier days are unfinished',
+    '14일차까지 모두 열렸어요': 'All 14 days are open', '내일 접속': 'Tomorrow', '내일 접속하면 달성돼요': 'Log in tomorrow to complete',
+    '열린 일차 {0} / {1} · 받은 미션 코인 {2} / {3}': 'Days open {0} / {1} · Mission coins {2} / {3}',
     '이벤트에서만 얻을 수 있습니다': 'Only available from the event',
     '이벤트 기간이 아닙니다': 'The event is not active',
     '코인': 'Coin',

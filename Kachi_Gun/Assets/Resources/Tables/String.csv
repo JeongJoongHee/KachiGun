@@ -177,19 +177,22 @@ Stage {0} 에서 강화 후 다시 도전,Upgrade at Stage {0} and try again,Gam
 선물 상자,Gift Box,UI/EventPopup.cs
 {0}회,{0}x,UI/EventPopup.cs
 {0}회 뽑기,Pull x{0},UI/EventPopup.cs
+{0}일차는 {1}일 뒤에 열려요,Day {0} opens in {1} day(s),UI/EventPopup.cs
 산타 뽑기 대축제 · 남은 기간 D-{0},Santa Capsule Festival · D-{0},UI/EventPopup.cs
 광고 무료 코인 ({0}/{1}),Free Ad Coin ({0}/{1}),UI/EventPopup.cs
 다이아 교환 ({0}),Gem Exchange ({0}),UI/EventPopup.cs
 {0}일 완료,Day {0} OK,UI/EventPopup.cs
 {0}일,Day {0},UI/EventPopup.cs
-모든 일차를 끝냈습니다!,All days completed!,UI/EventPopup.cs
-{0}일차 미션 5개를 모두 받으면 다음 일차가 열려요,Claim all 5 Day {0} missions to open the next day,UI/EventPopup.cs
-{0} {1}회,{0} x{1},UI/EventPopup.cs
+앞 일차를 다 깨지 않아도 매일 다음 일차가 열려요,"A new day opens daily, even if earlier days are unfinished",UI/EventPopup.cs
+14일차까지 모두 열렸어요,All 14 days are open,UI/EventPopup.cs
 좀비 {0}마리 잡기,Defeat {0} zombies,UI/EventPopup.cs
+{0} {1}회,{0} x{1},UI/EventPopup.cs
 완료,Done,UI/EventPopup.cs
 받기,Claim,UI/EventPopup.cs
+내일 접속,Tomorrow,UI/EventPopup.cs
 바로가기,Go,UI/EventPopup.cs
-지금 {0}일차 · 받은 미션 코인 {1} / {2},Day {0} · Mission coins {1} / {2},UI/EventPopup.cs
+열린 일차 {0} / {1} · 받은 미션 코인 {2} / {3},Days open {0} / {1} · Mission coins {2} / {3},UI/EventPopup.cs
+내일 접속하면 달성돼요,Log in tomorrow to complete,UI/EventPopup.cs
 전투에서 좀비를 잡아 주세요,Defeat zombies in battle,UI/EventPopup.cs
 누적 {0}회 보상!,{0} Pulls Reward!,UI/EventPopup.cs
 {0}회 보상,{0} pulls reward,UI/EventPopup.cs
@@ -932,7 +935,7 @@ Stage 35-1 에서 열립니다,Unlocks at Stage 35-1,Unlock_Roadmap.Lock_Toast_M
 C등급 랜덤 총알,Random C Ammo,Event_Gacha_Pool.Name
 다이아 (소),Gems (S),Event_Gacha_Pool.Name
 카피친구 랜덤 카드,Random Capy Friend Card,Event_Gacha_Pool.Name
-B등급 랜덤 총알,Random B Ammo,Event_Gacha_Pool.Name
+D등급 랜덤 총알,Random D Ammo,Event_Gacha_Pool.Name
 골드 상자,Gold Chest,Event_Gacha_Pool.Name
 골드 주머니,Gold Pouch,Event_Gacha_Pool.Name
 A등급 기본 무기,A Basic Weapon,Event_Milestone.Name
@@ -948,6 +951,10 @@ SS 등급 이상 단발 · 산탄 · 속사 · 관통 · 레이저 총알 공격
 상점: 연구 슬롯 · SSS 등급 랜덤 총알 · 무료 균열의 파편,Shop: research slots · random SSS bullet · free rift shards,Patch_Notes.Text
 던전 소탕: 모든 광고 제거 패키지 보유 시 비밀던전 · 보스 · 친구 던전을 바로 소탕할 수 있어요,"Dungeon Sweep: instant sweep for Secret, Boss and Friend dungeons with Remove All Ads",Patch_Notes.Text
 보스 체력은 화면 아래 막대로 · 업데이트 내용은 설정에서 다시 볼 수 있어요,Boss HP bar moved to the bottom · Update notes are in Settings,Patch_Notes.Text
+모든 일차를 끝냈습니다!,All days completed!,(지금은 안 씀) UI/EventPopup.cs
+{0}일차 미션 5개를 모두 받으면 다음 일차가 열려요,Claim all 5 Day {0} missions to open the next day,(지금은 안 씀) UI/EventPopup.cs
+지금 {0}일차 · 받은 미션 코인 {1} / {2},Day {0} · Mission coins {1} / {2},(지금은 안 씀) UI/EventPopup.cs
+B등급 랜덤 총알,Random B Ammo,(지금은 안 씀) Event_Gacha_Pool.Name
 광고 없이 바로 보상 + 다이아 1000,"Rewards without ads + 1,000 gems",(지금은 안 씀) Shop_Products.Description
 차원 균열 · 유물 12종 (Stage 45-1): 매일 바뀌는 변이 · 균열의 파편으로 유물 소환,Dimension Rift · 12 Relics (Stage 45-1): daily mutations · summon relics with rift shards,(지금은 안 씀) Patch_Notes.Text
 Stage 45-1 에서 열립니다,Unlocks at Stage 45-1,(지금은 안 씀) Unlock_Roadmap.Lock_Toast_Message

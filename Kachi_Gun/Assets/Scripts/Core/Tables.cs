@@ -68,8 +68,8 @@ namespace KachiGun
     /// <summary>11-20 본진 시스템.docx: 업데이트 내용 (Notes.xlsx Patch_Notes) — 같은 Version 줄을 Order 순으로 묶어 한 판</summary>
     public class PatchNoteRow { public string ver, date, text; public int order; }
     // 11-24 이벤트 1차 (Event.xlsx — tools/event_1st_tables.py)
-    /// <summary>이벤트 규칙: 시작 ≤ 지금 &lt; 끝 (한국 시간 고정) · gemLimit 0 = 교환 제한 없음 · dayGate 1 = 하루에 한 일차씩</summary>
-    public class EventConfig { public string id, title; public bool on; public long startUnix, endUnix; public int missionDays, dayGate, pity, adDaily, gemCost, gemLimit, expireGems; }
+    /// <summary>이벤트 규칙: 시작 ≤ 지금 &lt; 끝 (한국 시간 고정) · gemLimit 0 = 교환 제한 없음</summary>
+    public class EventConfig { public string id, title; public bool on; public long startUnix, endUnix; public int missionDays, pity, adDaily, gemCost, gemLimit, expireGems; }
     public class EventMissionRow { public int order, target, coin; public string id, name, type; }
     public class EventPoolRow { public string id, tier, name, type; public int rewardId; public double amount, weight, dupGems; }
     public class EventMileRow { public int pulls, rewardId; public string name, type; public double amount, dupGems; }
@@ -334,7 +334,7 @@ namespace KachiGun
                 Event = new EventConfig
                 {
                     id = cf[0].S("Event_Id"), title = cf[0].S("Title"), on = cf[0].I("Enabled") == 1, startUnix = st, endUnix = en,
-                    missionDays = Math.Max(1, cf[0].I("Total_Mission_Days", 14)), dayGate = cf[0].I("Day_Gate"), pity = Math.Max(1, cf[0].I("Pity_Target", 300)),
+                    missionDays = Math.Max(1, cf[0].I("Total_Mission_Days", 14)), pity = Math.Max(1, cf[0].I("Pity_Target", 300)),
                     adDaily = Math.Max(0, cf[0].I("Ad_Coin_Daily")), gemCost = Math.Max(1, cf[0].I("Diamond_Coin_Cost", 100)),
                     gemLimit = Math.Max(0, cf[0].I("Diamond_Coin_Limit")), expireGems = Math.Max(0, cf[0].I("Expire_Gem_Per_Coin"))
                 };

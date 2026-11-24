@@ -1,2 +1,2 @@
-﻿Event_Id,Title,Enabled,Start_KST,End_KST,Total_Mission_Days,Day_Gate,Pity_Target,Ad_Coin_Daily,Diamond_Coin_Cost,Diamond_Coin_Limit,Expire_Gem_Per_Coin
-xmas_2026,크리스마스 이벤트,1,2026-11-27 00:00,2026-12-18 00:00,14,0,300,1,100,250,30
+﻿Event_Id,Title,Enabled,Start_KST,End_KST,Total_Mission_Days,Pity_Target,Ad_Coin_Daily,Diamond_Coin_Cost,Diamond_Coin_Limit,Expire_Gem_Per_Coin
+xmas_2026,크리스마스 이벤트,1,2026-11-26 00:00,2026-12-17 00:00,14,300,1,100,300,30

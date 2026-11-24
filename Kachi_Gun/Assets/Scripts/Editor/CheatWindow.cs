@@ -91,6 +91,30 @@ namespace KachiGun.EditorTools
                 if (GUILayout.Button("보스 +1")) { s.bossTickets++; Apply(false); }
                 if (GUILayout.Button("보스 +10")) { s.bossTickets += 10; Apply(false); }
             }
+
+            EditorGUILayout.Space(8);
+
+            // ---------- 11-24 이벤트 미리 보기 (시작 전에도 에디터에서만 보임) ----------
+            GUILayout.Label($"이벤트  코인 {s.eventCoins} · 누적 뽑기 {s.eventPulls}", EditorStyles.boldLabel);
+            bool pv = EditorGUILayout.ToggleLeft("시작 전 미리 보기 (에디터 전용)", GameManager.EventPreviewOn);
+            if (pv != GameManager.EventPreviewOn) { GameManager.EventPreviewOn = pv; EventApply(); }
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                GUILayout.Label($"이벤트 {GameManager.EventPreviewDay}일째", GUILayout.Width(90));
+                if (GUILayout.Button("-1")) { GameManager.EventPreviewDay--; EventApply(); }
+                if (GUILayout.Button("+1")) { GameManager.EventPreviewDay++; EventApply(); }
+            }
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                if (GUILayout.Button("코인 +10")) { s.eventCoins += 10; Apply(false); }
+                if (GUILayout.Button("코인 +100")) { s.eventCoins += 100; Apply(false); }
+                if (GUILayout.Button("이벤트 창") && Application.isPlaying && GameManager.I != null && GameManager.I.EventOn) EventPopup.OpenTab(0);
+            }
+        }
+
+        static void EventApply()
+        {
+            if (Application.isPlaying && GameManager.I != null) { GameManager.I.EventTick(); HUD.I?.Refresh(); }
         }
 
         void JumpChapter(int ch)

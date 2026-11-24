@@ -16,7 +16,7 @@ namespace KachiGun
 
     /// <summary>
     /// 11-24 이벤트 1차: 크리스마스 산타 뽑기 (이벤트/이벤트_1차_기획서 + 사용자 의견).
-    /// 11-27 00:00 ~ 12-18 00:00 (한국 시간) · 미션 14일차(하루 5개 = 코인 5) · 코인 1개 = 뽑기 1번 · 누적 30/70/150/250/300 보상 ·
+    /// 11-26 00:00 ~ 12-17 00:00 (한국 시간) · 미션 14일차(매일 한 일차씩 열림 · 앞 일차를 다 깨지 않아도 넘어감 · 일차당 5개 = 코인 5) · 코인 1개 = 뽑기 1번 · 누적 30/70/150/250/300 보상 ·
     /// 광고 코인 하루 1개 · 다이아 100 = 코인 1개 · 끝나면 안 쓴 코인 1개 = 다이아 30 (받지 않은 미션 · 누적 보상도 같이 넣어 줌).
     /// 값은 전부 Table/Event.xlsx
     /// </summary>
@@ -26,7 +26,53 @@ namespace KachiGun
 
         /// <summary>시험용 시계 (0 = 실제 시각)</summary>
         public static long EventClockOverride;
-        public static long EventNow => EventClockOverride > 0 ? EventClockOverride : SaveData.Now;
+        // 11-24 에디터 미리 보기: 시작 전이라도 Unity 재생에서 이벤트가 보이게 (치트 창에서 끄기 · 일차 바꾸기). 빌드에서는 늘 꺼짐
+        const string PreviewKey = "KachiGun.EventPreview", PreviewDayKey = "KachiGun.EventPreviewDay";
+        public static bool EventPreviewOn
+        {
+            get
+            {
+#if UNITY_EDITOR
+                return !Application.isBatchMode && UnityEditor.EditorPrefs.GetBool(PreviewKey, true);
+#else
+                return false;
+#endif
+            }
+            set
+            {
+#if UNITY_EDITOR
+                UnityEditor.EditorPrefs.SetBool(PreviewKey, value);
+#endif
+            }
+        }
+        public static int EventPreviewDay
+        {
+            get
+            {
+#if UNITY_EDITOR
+                return Mathf.Clamp(UnityEditor.EditorPrefs.GetInt(PreviewDayKey, 1), 1, EventTotalDays);
+#else
+                return 1;
+#endif
+            }
+            set
+            {
+#if UNITY_EDITOR
+                UnityEditor.EditorPrefs.SetInt(PreviewDayKey, Mathf.Clamp(value, 1, EventTotalDays));
+#endif
+            }
+        }
+        public static bool EventPreviewing => Tables.Event != null && SaveData.Now < Tables.Event.startUnix && EventPreviewOn;
+        public static int EventTotalDays => Tables.Event == null ? 21 : (int)((Tables.Event.endUnix - Tables.Event.startUnix) / 86400);
+        public static long EventNow
+        {
+            get
+            {
+                if (EventClockOverride > 0) return EventClockOverride;
+                if (EventPreviewing) return Tables.Event.startUnix + (EventPreviewDay - 1) * 86400L + 3600;
+                return SaveData.Now;
+            }
+        }
         static EventConfig Ev => Tables.Event;
 
         /// <summary>이벤트 진행 중 (기간 안 · 정산 전)</summary>
@@ -43,13 +89,15 @@ namespace KachiGun
 
         /// <summary>남은 날 (D-21 ~ D-1, 시작 뒤 24시간마다 하나 줄어듦)</summary>
         public int EventDaysLeft => Ev == null ? 0 : (int)Math.Max(0, Math.Ceiling((Ev.endUnix - EventNow) / 86400.0));
-        public bool EventAllDaysDone => Ev != null && S.eventDayIdx > Ev.missionDays;
-        public int EventShownDay => Ev == null ? 1 : Math.Min(S.eventDayIdx, Ev.missionDays);
+        /// <summary>이벤트 시작 뒤 몇 번째 날 (1~)</summary>
+        int EventDayNo => Ev == null ? 1 : (int)Math.Max(0, (EventNow - Ev.startUnix) / 86400) + 1;
+        /// <summary>지금까지 열린 미션 일차 — 앞 일차를 다 깨지 않아도 날이 지나면 열림 (사용자 의견)</summary>
+        public int EventOpenDays => Ev == null ? 1 : Mathf.Clamp(EventDayNo, 1, Ev.missionDays);
 
         /// <summary>컬렉션에 이벤트 칸을 보일지: 진행 중이거나 이미 가짐 (사용자 의견 "끝난 뒤엔 이전 모양으로")</summary>
         public bool EventShowInCollection(bool owned) => owned || EventOn;
 
-        /// <summary>켤 때 · 10초마다: 처음 참여 칸 만들기 · 끝났으면 정산 · 날이 바뀌면 다음 일차(Day_Gate 1)</summary>
+        /// <summary>켤 때 · 10초마다: 처음 참여 칸 만들기 · 끝났으면 정산 · 오늘 접속 세기</summary>
         public void EventTick()
         {
             var e = Ev;
@@ -58,7 +106,7 @@ namespace KachiGun
             if (!EventOn) { EventShowNotice(); return; }
             if (S.eventId != e.id) EventBegin();
             RefreshEventAd();
-            EventAdvance();
+            EventMarkLogin();
             EventShowNotice();
         }
 
@@ -68,56 +116,82 @@ namespace KachiGun
             // 지난 이벤트를 정산하지 못하고 넘어온 세이브: 코인만 다이아로
             if (!string.IsNullOrEmpty(S.eventId) && !S.eventSettled && S.eventCoins > 0) S.gems += S.eventCoins * e.expireGems;
             S.eventId = e.id;
-            S.eventCoins = 0; S.eventPulls = 0; S.eventAdUsed = 0; S.eventGemCoins = 0;
+            S.eventCoins = 0; S.eventPulls = 0; S.eventAdUsed = 0; S.eventGemCoins = 0; S.eventLoginDay = 0;
             S.eventAdDay = SaveData.Today;
             S.eventSettled = false;
             S.eventMile.Clear();
-            EventOpenDay(1);
+            for (int i = 0; i < S.eventProg.Count; i++) S.eventProg[i] = 0;
+            for (int d = 0; d < S.eventClaimed.Count; d++) S.eventClaimed[d] = 0;
             S.SaveSoon();
         }
 
-        void EventOpenDay(int day)
+        /// <summary>접속 미션 = 이벤트 기간에 접속한 날 수 (날짜를 되돌려도 다시 안 셈). 빠진 날이 있으면 앞 일차부터 채움</summary>
+        void EventMarkLogin()
         {
-            S.eventDayIdx = day;
-            for (int i = 0; i < Tables.EventMissions.Count; i++)
-            {
-                S.eventProg[i] = Tables.EventMissions[i].type == EvLogin ? Tables.EventMissions[i].target : 0;   // 접속 하기 = 일차가 열리면 바로 달성
-                S.eventClaimed[i] = 0;
-            }
+            int day = EventDayNo;
+            if (day <= S.eventLoginDay) return;
+            S.eventLoginDay = day;
+            int i = Tables.EventMissions.FindIndex(m => m.type == EvLogin);
+            if (i >= 0 && S.eventProg[i] < Ev.missionDays) S.eventProg[i]++;
+            S.SaveSoon();
+            Notify();
         }
 
-        /// <summary>지금 일차 5개를 다 받았으면 다음 일차 (Day_Gate 1 = 시작 뒤 지난 날만큼만 열림)</summary>
-        void EventAdvance()
-        {
-            var e = Ev;
-            if (S.eventId != e.id || EventAllDaysDone || S.eventClaimed.Contains(0)) return;
-            int next = S.eventDayIdx + 1;
-            if (next > e.missionDays) { S.eventDayIdx = next; return; }
-            if (e.dayGate == 1 && (EventNow - e.startUnix) / 86400 + 1 < next) return;
-            EventOpenDay(next);
-        }
-
-        /// <summary>미션 진행 (처치 · 던전 입장 · 소탕에서 부름)</summary>
+        /// <summary>미션 진행 (처치 · 던전 입장 · 소탕에서 부름). 처치는 열린 일차만큼만 쌓이고, 던전은 누적 (안 열렸던 던전을 나중에 깨면 1일차부터)</summary>
         public void EventAdd(string type, int n = 1)
         {
             var e = Ev;
-            if (e == null || S.eventId != e.id || !EventOn || EventAllDaysDone) return;
+            if (e == null || type == EvLogin || S.eventId != e.id || !EventOn) return;
             for (int i = 0; i < Tables.EventMissions.Count; i++)
             {
                 var m = Tables.EventMissions[i];
-                if (m.type == type && S.eventClaimed[i] == 0 && S.eventProg[i] < m.target) S.eventProg[i] = Math.Min(m.target, S.eventProg[i] + n);
+                if (m.type != type) continue;
+                int cap = m.target * (type == EvKill ? EventOpenDays : e.missionDays);
+                if (S.eventProg[i] < cap) S.eventProg[i] = Math.Min(cap, S.eventProg[i] + n);
             }
         }
 
-        public bool EventMissionReady(int i) => !EventAllDaysDone && S.eventClaimed[i] == 0 && S.eventProg[i] >= Tables.EventMissions[i].target;
+        /// <summary>그 일차 달성에 필요한 누적 (접속 N일 · 처치 2,000 x N · 던전 3 x N)</summary>
+        public int EventNeed(int mission, int day) { var m = Tables.EventMissions[mission]; return m.type == EvLogin ? day : m.target * day; }
+        /// <summary>화면 목표: 접속 1 · 처치 2,000 · 던전은 누적 목표 (3 · 6 · 9 … 42)</summary>
+        public int EventShowTarget(int mission, int day)
+        {
+            var m = Tables.EventMissions[mission];
+            return m.type == EvLogin ? 1 : m.type == EvKill ? m.target : m.target * day;
+        }
+        /// <summary>화면 진행도</summary>
+        public int EventShowValue(int mission, int day)
+        {
+            var m = Tables.EventMissions[mission];
+            int v = S.eventProg[mission];
+            if (m.type == EvLogin) return v >= day ? 1 : 0;
+            if (m.type == EvKill) return Mathf.Clamp(v - m.target * (day - 1), 0, m.target);
+            return Math.Min(v, m.target * day);
+        }
+        public bool EventClaimedAt(int day, int mission) => (S.eventClaimed[day - 1] >> mission & 1) == 1;
+        public bool EventMissionReady(int day, int mission) =>
+            day >= 1 && day <= EventOpenDays && !EventClaimedAt(day, mission) && S.eventProg[mission] >= EventNeed(mission, day);
+        public bool EventDayReady(int day) { for (int i = 0; i < Tables.EventMissions.Count; i++) if (EventMissionReady(day, i)) return true; return false; }
+        public bool EventDayDone(int day) => S.eventClaimed[day - 1] == (1 << Tables.EventMissions.Count) - 1;
+        /// <summary>미션으로 받은 코인 합</summary>
+        public int EventMissionCoins
+        {
+            get
+            {
+                int sum = 0;
+                for (int d = 0; d < S.eventClaimed.Count; d++)
+                    for (int i = 0; i < Tables.EventMissions.Count; i++)
+                        if ((S.eventClaimed[d] >> i & 1) == 1) sum += Tables.EventMissions[i].coin;
+                return sum;
+            }
+        }
 
-        public string EventClaimMission(int i)
+        public string EventClaimMission(int day, int i)
         {
             if (!EventOn) return L.T("이벤트 기간이 아닙니다");
-            if (!EventMissionReady(i)) return L.T("아직 달성하지 못했습니다");
-            S.eventClaimed[i] = 1;
+            if (!EventMissionReady(day, i)) return L.T("아직 달성하지 못했습니다");
+            S.eventClaimed[day - 1] |= 1 << i;
             S.eventCoins += Tables.EventMissions[i].coin;
-            EventAdvance();
             S.SaveSoon();
             AudioManager.Play(AudioManager.Sfx.Coin);
             Notify();
@@ -253,6 +327,7 @@ namespace KachiGun
         {
             S.PutBullet(p.code);          // 빈 장착 칸 → 인벤토리 → 꽉 차면 기다림 (잃지 않음)
             S.weaponUnlocked = true;
+            p.type = "Bullet";            // 그림은 뽑힌 총알 종류 (D 등급 코드 0~5 도)
             p.label = Tables.WeaponName(p.code);
         }
 
@@ -313,7 +388,7 @@ namespace KachiGun
                 return EventMissionDot || EventMileDot;
             }
         }
-        public bool EventMissionDot { get { if (EventAllDaysDone) return false; for (int i = 0; i < Tables.EventMissions.Count; i++) if (EventMissionReady(i)) return true; return false; } }
+        public bool EventMissionDot { get { int open = EventOpenDays; for (int d = 1; d <= open; d++) if (EventDayReady(d)) return true; return false; } }
         public bool EventMileDot { get { foreach (var m in Tables.EventMiles) if (EventMileReady(m.pulls)) return true; return false; } }
 
         // ---------- 끝난 뒤 정산 ----------
@@ -325,9 +400,9 @@ namespace KachiGun
         {
             var e = Ev;
             if (e == null || S.eventId != e.id || S.eventSettled) return;
-            if (!EventAllDaysDone)
+            for (int d = 1; d <= e.missionDays; d++)
                 for (int i = 0; i < Tables.EventMissions.Count; i++)
-                    if (S.eventClaimed[i] == 0 && S.eventProg[i] >= Tables.EventMissions[i].target) { S.eventClaimed[i] = 1; S.eventCoins += Tables.EventMissions[i].coin; }
+                    if (!EventClaimedAt(d, i) && S.eventProg[i] >= EventNeed(i, d)) { S.eventClaimed[d - 1] |= 1 << i; S.eventCoins += Tables.EventMissions[i].coin; }
             var got = new List<EventPrize>();
             foreach (var m in Tables.EventMiles)
                 if (EventMileReady(m.pulls)) GiveMile(m.pulls, got);

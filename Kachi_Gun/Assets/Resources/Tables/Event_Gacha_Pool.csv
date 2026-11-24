@@ -6,6 +6,6 @@ ev_p_shard,Rare,균열의 파편,RiftShards,0,60,6,80
 ev_p_bul_c,Rare,C등급 랜덤 총알,RandBullet,1,1,8,0
 ev_p_gem_s,Common,다이아 (소),Gems,0,40,18,0
 ev_p_friend,Common,카피친구 랜덤 카드,FriendCards,0,2,16,50
-ev_p_bul_b,Common,B등급 랜덤 총알,RandBullet,2,1,16,0
+ev_p_bul_d,Common,D등급 랜덤 총알,RandBullet,0,1,16,0
 ev_p_gold_l,Common,골드 상자,GoldKills,0,800,10,0
 ev_p_gold_s,Common,골드 주머니,GoldKills,0,300,20,0

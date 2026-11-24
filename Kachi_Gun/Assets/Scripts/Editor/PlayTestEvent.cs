@@ -19,15 +19,15 @@ namespace KachiGun.EditorTools
             CloseAll();
 
             // ---------- 표 ----------
-            Check(e != null && e.on && e.id == "xmas_2026" && e.missionDays == 14 && e.dayGate == 0 && e.pity == 300 && e.adDaily == 1 && e.gemCost == 100 && e.expireGems == 30,
-                  "이벤트 표: 14일차 · 천장 300 · 광고 코인 하루 1 · 코인 = 다이아 100 · 정산 30");
-            Tables.KstUnix("2026-11-27 00:00", out long start); Tables.KstUnix("2026-12-18 00:00", out long end);
-            Check(e.startUnix == new DateTimeOffset(2026, 11, 26, 15, 0, 0, TimeSpan.Zero).ToUnixTimeSeconds() && e.startUnix == start && e.endUnix == end && end - start == 21 * 86400,
-                  "기간: 한국 시간 11-27 00:00 ~ 12-18 00:00 = 21일");
+            Check(e != null && e.on && e.id == "xmas_2026" && e.missionDays == 14 && e.pity == 300 && e.adDaily == 1 && e.gemCost == 100 && e.gemLimit == 300 && e.expireGems == 30,
+                  "이벤트 표: 14일차 · 천장 300 · 광고 코인 하루 1 · 코인 = 다이아 100 · 교환 한도 300 · 정산 30");
+            Tables.KstUnix("2026-11-26 00:00", out long start); Tables.KstUnix("2026-12-17 00:00", out long end);
+            Check(e.startUnix == new DateTimeOffset(2026, 11, 25, 15, 0, 0, TimeSpan.Zero).ToUnixTimeSeconds() && e.startUnix == start && e.endUnix == end && end - start == 21 * 86400,
+                  "기간: 한국 시간 11-26 00:00 ~ 12-17 00:00 = 21일");
             double sum = 0; foreach (var r in Tables.EventPool) sum += r.weight;
-            var bb = Tables.EventPool.Find(r => r.id == "ev_p_bul_b"); var bc = Tables.EventPool.Find(r => r.id == "ev_p_bul_c");
-            Check(Tables.EventPool.Count == 10 && Math.Abs(sum - 100) < 1e-9 && bb.tier == "Common" && bb.rewardId == 2 && bb.weight == 16 && bc.tier == "Rare" && bc.rewardId == 1 && bc.weight == 8,
-                  "확률표 합 100% · 사용자 의견: 일반 = B 총알 16% · 희귀 = C 총알 8%");
+            var bb = Tables.EventPool.Find(r => r.id == "ev_p_bul_d"); var bc = Tables.EventPool.Find(r => r.id == "ev_p_bul_c");
+            Check(Tables.EventPool.Count == 10 && Math.Abs(sum - 100) < 1e-9 && bb.tier == "Common" && bb.rewardId == 0 && bb.weight == 16 && bc.tier == "Rare" && bc.rewardId == 1 && bc.weight == 8,
+                  "확률표 합 100% · 사용자 의견: 일반 = D 총알 16% · 희귀 = C 총알 8%");
             var santa = Tables.Skins.Find(x => x.id == 18); var box = Tables.Supplies.Find(x => x.id == 26);
             Check(santa != null && santa.IsEvent && santa.atk == 80 && santa.spd == 40 && santa.gold == 20, "산타클로스: 공격력 80 · 공격속도 40 · 금전 20");
             Check(box != null && box.IsEvent && box.atk == 10 && box.spd == 2.5 && box.gold == 5 && box.boss == 2.5, "선물 상자: 공격력 10 · 속도 2.5 · 금전 5 · 보스 2.5");
@@ -45,70 +45,95 @@ namespace KachiGun.EditorTools
             var row = HUD.I.root.Find("EventRow");
             Check(!GM.EventOn && S.eventId == "" && row && !row.gameObject.activeSelf, "시작 1초 전: 이벤트 없음 · 아이콘 없음");
             GameManager.EventClockOverride = start; GM.EventTick(); HUD.I.Refresh();
-            Check(GM.EventOn && S.eventId == e.id && S.eventDayIdx == 1 && GM.EventDaysLeft == 21 && row.gameObject.activeSelf, $"시작 순간: 이벤트 열림 · D-{GM.EventDaysLeft} · 1일차");
+            Check(GM.EventOn && S.eventId == e.id && GM.EventOpenDays == 1 && GM.EventDaysLeft == 21 && row.gameObject.activeSelf, $"시작 순간: 이벤트 열림 · D-{GM.EventDaysLeft} · 1일차");
             GameManager.EventClockOverride = end - 1;
             Check(GM.EventOn && GM.EventDaysLeft == 1, $"끝나기 1초 전: 아직 진행 · D-{GM.EventDaysLeft}");
             GameManager.EventClockOverride = start + 3600;
 
-            // HUD: 미션 바로 아래 가로 한 줄 (사용자 의견)
+            // HUD: 이벤트 = 자동강화 아래 · 990원/폭탄 = 미션 오른쪽 · 상품 = 미션 아래 (사용자 의견)
             var mission = HUD.I.root.Find("Mission") as RectTransform;
             Rect Wr(Transform t) { var c = new Vector3[4]; ((RectTransform)t).GetWorldCorners(c); return Rect.MinMaxRect(c[0].x, c[0].y, c[2].x, c[2].y); }
-            var evR = Wr(row.Find("EventBtn")); var p0 = Wr(row.Find("EventPrize0")); var p1 = Wr(row.Find("EventPrize1"));
-            Check(mission && evR.yMax < Wr(mission).yMin && Mathf.Abs(evR.xMin - Wr(mission).xMin) < 1f, "HUD: 이벤트 아이콘 = 미션 바로 아래");
-            Check(Mathf.Abs(p0.y - evR.y) < 0.5f && Mathf.Abs(p1.y - evR.y) < 0.5f && p0.xMin > evR.xMax && p1.xMin > p0.xMax, "HUD: 이벤트 상품 2칸이 오른쪽으로 가로 배치 (겹침 없음)");
+            var evBtn = HUD.I.root.Find("EventBtn"); var auto = HUD.I.root.Find("AutoUpgrade");
+            var evR = Wr(evBtn); var p0 = Wr(row.Find("EventPrize0")); var p1 = Wr(row.Find("EventPrize1"));
+            Check(auto && evR.yMax < Wr(auto).yMin && Mathf.Abs(evR.center.x - Wr(auto).center.x) < 0.2f * evR.width, "HUD: 이벤트 아이콘 = 자동강화 아래");
+            Check(mission && p0.yMax < Wr(mission).yMin && Mathf.Abs(p0.xMin - Wr(mission).xMin) < 1f && Mathf.Abs(p1.y - p0.y) < 0.5f && p1.xMin > p0.xMax, "HUD: 이벤트 상품 2칸 = 미션 아래 가로");
+            var starter = HUD.I.root.Find("Starter/Pulse/StarterBtn"); var bomb = HUD.I.root.Find("GemBomb/GemBombBtn");
+            if (starter && starter.gameObject.activeInHierarchy && bomb && bomb.gameObject.activeInHierarchy)
+            {
+                var sr0 = Wr(starter); var br0 = Wr(bomb); var mr0 = Wr(mission);
+                Check(Mathf.Abs(sr0.center.y - mr0.center.y) < 0.2f * mr0.height && Mathf.Abs(br0.center.y - mr0.center.y) < 0.2f * mr0.height && sr0.xMin > mr0.xMax && br0.xMin > sr0.xMax, "HUD: 990원 · 다이아 폭탄 = 미션 오른쪽 가로");
+            }
             yield return Wait(0.2f);
             Capture("50_event_hud");
 
-            // ---------- 미션 ----------
-            Check(GM.EventMissionReady(0) && GM.EventDot, "접속 하기 = 바로 달성 · 빨간 점");
+            // ---------- 미션: 매일 한 일차씩 열림 · 앞을 다 깨지 않아도 넘어감 · 던전은 3 x 일차 누적 ----------
+            int iLogin = 0, iKill = 1, iMine = 2, iBoss = 3, iFriend = 4;
+            GM.EventTick();
+            Check(S.eventProg[iLogin] == 1 && GM.EventMissionReady(1, iLogin) && GM.EventDot, "접속 = 그날 달성 · 빨간 점");
             int c0 = S.eventCoins;
-            Check(GM.EventClaimMission(0) == null && S.eventCoins == c0 + 1 && S.eventClaimed[0] == 1 && GM.EventClaimMission(0) != null, "미션 받기: 코인 +1 · 두 번 못 받음");
-            Check(GM.EventClaimMission(1) != null && S.eventCoins == c0 + 1, "달성 전엔 못 받음");
-            S.eventProg[1] = 0;   // 시험 중에도 전투가 돌아 실제 처치가 먼저 쌓여 있을 수 있음
+            Check(GM.EventClaimMission(1, iLogin) == null && S.eventCoins == c0 + 1 && GM.EventClaimedAt(1, iLogin) && GM.EventClaimMission(1, iLogin) != null, "미션 받기: 코인 +1 · 두 번 못 받음");
+            Check(GM.EventClaimMission(1, iKill) != null && S.eventCoins == c0 + 1, "달성 전엔 못 받음");
+            Check(!GM.EventMissionReady(2, iLogin) && GM.EventClaimMission(2, iLogin) != null, "아직 안 열린 2일차는 못 받음");
+            S.eventProg[iKill] = 0;   // 시험 중에도 전투가 돌아 실제 처치가 먼저 쌓여 있을 수 있음
             for (int i = 0; i < 1999; i++) GM.EventAdd(GameManager.EvKill);
-            Check(S.eventProg[1] == 1999 && !GM.EventMissionReady(1), "좀비 1,999마리 = 아직");
+            Check(S.eventProg[iKill] == 1999 && !GM.EventMissionReady(1, iKill), "좀비 1,999마리 = 아직");
             var tgt = Tables.Zombies[0];
             var zz = Zombie.Spawn(tgt, Field.I.RandomRoad(0.5f, 0.6f, 1f), 1, 0);
             GM.OnTargetDead(zz);
-            Check(S.eventProg[1] == 2000 && GM.EventMissionReady(1), "실제 처치로 2,000마리 달성");
+            Check(S.eventProg[iKill] == 2000 && GM.EventMissionReady(1, iKill), "실제 처치로 2,000마리 달성");
+            for (int i = 0; i < 50; i++) GM.EventAdd(GameManager.EvKill);
+            Check(S.eventProg[iKill] == 2000, "처치는 열린 일차만큼만 쌓임 (1일째 = 2,000)");
             bool noAds0 = S.noAds; S.noAds = true;
             S.statMines = Math.Max(1, S.statMines); S.bossLv = Math.Max(1, S.bossLv); S.friendBest = Math.Max(1, S.friendBest);
-            S.mineTickets = 5; S.bossTickets = 5; S.friendTickets = 5;
+            S.mineTickets = 9; S.bossTickets = 9; S.friendTickets = 9;
             GM.SweepMine(); CloseAll();
-            Check(S.eventProg[2] == 1, "비밀던전 소탕 = 미션 +1");
-            Check(GM.StartMine() == null && S.eventProg[2] == 2, "비밀던전 입장 = 미션 +1");
+            Check(S.eventProg[iMine] == 1, "비밀던전 소탕 = 누적 +1");
+            Check(GM.StartMine() == null && S.eventProg[iMine] == 2, "비밀던전 입장 = 누적 +1");
             GM.ExitDungeon(); yield return Wait(0.2f); CloseAll();
+            Check(!GM.EventMissionReady(1, iMine) && GM.EventShowTarget(iMine, 1) == 3, "1일차 비밀던전 목표 3번 (2번은 아직)");
+            GM.SweepMine(); CloseAll();
+            Check(GM.EventMissionReady(1, iMine), "비밀던전 3번 = 1일차 달성");
             GM.SweepBoss(); CloseAll();
-            Check(S.eventProg[3] == 1, "보스 던전 소탕 = 미션 +1");
-            Check(GM.StartBossRaid() == null && S.eventProg[3] == 2, "보스 던전 입장 = 미션 +1");
+            Check(S.eventProg[iBoss] == 1, "보스 던전 소탕 = 누적 +1");
+            Check(GM.StartBossRaid() == null && S.eventProg[iBoss] == 2, "보스 던전 입장 = 누적 +1");
             GM.ExitDungeon(); yield return Wait(0.2f); CloseAll();
             GM.SweepFriend(); CloseAll();
-            Check(S.eventProg[4] == 1, "친구 던전 소탕 = 미션 +1");
-            Check(GM.StartFriend() == null && S.eventProg[4] == 2, "친구 던전 입장 = 미션 +1");
+            Check(S.eventProg[iFriend] == 1, "친구 던전 소탕 = 누적 +1");
+            Check(GM.StartFriend() == null && S.eventProg[iFriend] == 2, "친구 던전 입장 = 누적 +1");
             GM.ExitDungeon(); yield return Wait(0.2f); CloseAll();
             S.noAds = noAds0;
             var pop = EventPopup.OpenTab(1);
             yield return Wait(0.3f);
             Capture("51_event_missions");
-            for (int i = 1; i < 5; i++) GM.EventClaimMission(i);
-            Check(S.eventDayIdx == 2 && S.eventProg[0] == 1 && S.eventProg[1] == 0 && !S.eventClaimed.Contains(1) && S.eventCoins == c0 + 5, "5개를 다 받으면 2일차 · 진행도 새로 · 접속 바로 달성");
 
-            // Day_Gate 1 = 날짜가 지나야 다음 일차
-            e.dayGate = 1;
-            for (int i = 0; i < 5; i++) S.eventProg[i] = Tables.EventMissions[i].target;
-            for (int i = 0; i < 5; i++) GM.EventClaimMission(i);
-            Check(S.eventDayIdx == 2, "Day_Gate 1: 첫날엔 3일차가 안 열림");
-            GameManager.EventClockOverride = start + 2 * 86400 + 60; GM.EventTick();
-            Check(S.eventDayIdx == 3, "Day_Gate 1: 3일째가 되면 3일차");
-            e.dayGate = 0;
+            // 다 깨지 않아도 다음 날 2일차가 열림
+            Check(GM.EventOpenDays == 1 && !GM.EventDayDone(1), "1일째: 1일차만 열림 · 아직 다 안 깸");
+            GameManager.EventClockOverride = start + 86400 + 60; GM.EventTick();
+            Check(GM.EventOpenDays == 2 && !GM.EventDayDone(1) && S.eventProg[iLogin] == 2 && GM.EventMissionReady(2, iLogin), "다 깨지 않아도 다음 날 2일차가 열림 · 접속 2일");
+            Check(GM.EventMissionReady(1, iKill) && GM.EventClaimMission(1, iKill) == null, "지난 일차 미션도 나중에 받을 수 있음");
+            for (int i = 0; i < 2000; i++) GM.EventAdd(GameManager.EvKill);
+            Check(GM.EventShowValue(iKill, 2) == 2000 && GM.EventMissionReady(2, iKill), "2일차 처치 2,000 (누적 4,000)");
+            // 안 열렸던 던전을 나중에 깨면 1일차부터 / 3 · 6 · 9 … 42
+            S.eventProg[iBoss] = 0;
+            Check(!GM.EventMissionReady(1, iBoss), "보스 던전 0번 = 1일차 미달성");
+            S.eventProg[iBoss] = 3;
+            Check(GM.EventMissionReady(1, iBoss) && !GM.EventMissionReady(2, iBoss), "나중에 3번 깨면 1일차부터 달성");
+            S.eventProg[iBoss] = 6;
+            Check(GM.EventMissionReady(2, iBoss) && GM.EventShowTarget(iBoss, 2) == 6 && GM.EventShowTarget(iBoss, 14) == 42, "던전 목표 = 일차 x 3 (2일차 6번 · 14일차 42번)");
+            pop.TapDay(5);
+            Check(pop.SelDay != 5, "안 열린 일차는 고를 수 없음");
+            pop.TapDay(2); pop.Refresh();
+            Check(pop.SelDay == 2, "일차 칸을 눌러 2일차 보기");
+
+            // 14일차 끝: 접속 14일 · 처치 28,000 · 던전 42번
+            GameManager.EventClockOverride = start + 13 * 86400 + 60; GM.EventTick();
+            S.eventCoins = 0;
+            S.eventProg[iLogin] = 14; S.eventProg[iKill] = 28000; S.eventProg[iMine] = 42; S.eventProg[iBoss] = 42; S.eventProg[iFriend] = 42;
+            for (int d = 0; d < 14; d++) S.eventClaimed[d] = 0;
+            for (int d = 1; d <= 14; d++) for (int i = 0; i < 5; i++) GM.EventClaimMission(d, i);
+            Check(GM.EventMissionCoins == 70 && S.eventCoins == 70 && !GM.EventMissionDot, "14일차까지 다 받으면 무료 70코인");
             GameManager.EventClockOverride = start + 3600;
-            // 14일차 끝
-            S.eventDayIdx = 14; S.eventCoins = 0;
-            for (int i = 0; i < 5; i++) { S.eventProg[i] = Tables.EventMissions[i].target; S.eventClaimed[i] = 0; }
-            for (int i = 0; i < 5; i++) GM.EventClaimMission(i);
-            GM.EventAdd(GameManager.EvKill);
-            Check(GM.EventAllDaysDone && S.eventDayIdx == 15 && S.eventCoins == 5 && !GM.EventMissionDot, "14일차를 끝내면 미션 완료 (무료 70코인 끝)");
-            pop.Refresh(); yield return Wait(0.1f);
+            pop.ShowTab(0); yield return Wait(0.1f);
 
             // ---------- 뽑기 ----------
             var cnt = new Dictionary<string, int>();
@@ -203,13 +228,14 @@ namespace KachiGun.EditorTools
 
             // ---------- 끝난 뒤 ----------
             S.eventCoins = 7; S.eventPulls = 70; S.eventMile.Clear(); S.eventMile.Add(30);
-            S.eventDayIdx = 3; S.eventProg[1] = Tables.EventMissions[1].target; S.eventClaimed[1] = 0; S.eventClaimed[0] = 0; S.eventProg[0] = 1;
-            for (int i = 2; i < 5; i++) { S.eventProg[i] = 0; S.eventClaimed[i] = 0; }
+            for (int d = 0; d < 14; d++) S.eventClaimed[d] = 0;
+            for (int i = 0; i < 5; i++) S.eventProg[i] = 0;
+            S.eventProg[0] = 1; S.eventProg[1] = Tables.EventMissions[1].target;   // 1일차 접속 · 처치 달성했지만 안 받음
             for (int i = 0; i < S.inv.Count; i++) S.inv[i] = -1;
             S.gems = 0;
             GameManager.EventClockOverride = end;
             GM.EventTick(); HUD.I.Refresh();
-            Check(!GM.EventOn && S.eventSettled && S.eventCoins == 0 && S.gems == 9 * 30 && !row.gameObject.activeSelf, $"끝: 코인 7 + 안 받은 미션 2 = 다이아 {S.gems} · 아이콘 숨김");
+            Check(!GM.EventOn && S.eventSettled && S.eventCoins == 0 && S.gems == 9 * 30 && !row.gameObject.activeSelf && !evBtn.gameObject.activeSelf, $"끝: 코인 7 + 안 받은 미션 2 = 다이아 {S.gems} · 아이콘 숨김");
             Check(S.eventMile.Contains(70) && S.inv.Contains(40), "끝: 달성하고 안 받은 70회 보상도 지급");
             cp = HUD.I.Get<ConfirmPopup>();
             Check(cp && cp.gameObject.activeSelf, "끝: 정산 안내 창");
@@ -234,7 +260,7 @@ namespace KachiGun.EditorTools
 
             // ---------- 옛 세이브 ----------
             var oldSave = SaveData.ParseFixed("{\"gold\":5,\"gems\":7,\"inv\":[-1],\"slots\":[0]}");
-            Check(oldSave != null && oldSave.eventId == "" && oldSave.eventDayIdx == 1 && oldSave.eventProg.Count == 5 && oldSave.eventClaimed.Count == 5, "옛 세이브(이벤트 칸 없음)도 읽힘");
+            Check(oldSave != null && oldSave.eventId == "" && oldSave.eventLoginDay == 0 && oldSave.eventProg.Count == 5 && oldSave.eventClaimed.Count == 14, "옛 세이브(이벤트 칸 없음)도 읽힘");
             var back = SaveData.ParseFixed(S.ToJson());
             Check(back != null && back.eventSettled && back.eventId == e.id, "이벤트 칸 저장 · 읽기");
 

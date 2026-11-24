@@ -25,8 +25,8 @@ namespace KachiGun
         Button ecoBtn, missionBtn, quitBtn, autoBtn, bossBtn;
         Text autoState;
         GameObject missionDot;
-        // 11-24 이벤트 1차: 미션 아래 가로 한 줄 = [이벤트] [산타클로스] [선물 상자] (사용자 의견 "미션 아이콘 밑에 이벤트 상품을 가로로")
-        RectTransform eventRow;
+        // 11-24 이벤트 1차: [이벤트] = 자동강화 아래 · 상품 2칸 = 미션 아래 가로 (사용자 의견)
+        RectTransform eventRow, eventBtnRoot;
         GameObject eventDot, eventSkinCheck, eventSupplyCheck;
         Text eventDays;
         // 11-13 SS급 미사일탄 990원 바로 사기 (미션 아래) — 리본 "단 1번!" · 금색 판 + 미사일 + SS · 별 딱지 "1회 구매" · "SS 총알 지급" · 가격
@@ -38,8 +38,8 @@ namespace KachiGun
         float starterT, starterShowT = -1, starterFxT;   // starterFxT = 나타난 뒤 지난 시간 (Config Starter_Fx_Time 초까지만 강조)
         public const string StarterId = "starter_ss_missile";
         RectTransform bombRoot;   // 11-17 다이아 폭탄 아이콘 (상점 버튼 오른쪽 · 1회 한정 상품이 보이면 그 오른쪽)
-        // 11-17 상점 버튼(x 24~112 · 판 가운데 y -279) 오른쪽 아이콘 줄: 첫 칸 x · 칸 간격 · 크기 배율
-        const float ShopMidY = -279f, SideX0 = 116f, SideStep = 130f, SideScale = 0.85f;
+        // 11-24 사용자 "990원 · 다이아 폭탄은 미션 아이콘 우측에 가로로": 미션 버튼(x 24~112 · 판 가운데 y -419) 오른쪽 아이콘 줄: 첫 칸 x · 칸 간격 · 크기 배율
+        const float SideMidY = -419f, SideX0 = 116f, SideStep = 130f, SideScale = 0.85f;
         Text bombCap;
         readonly Card[] cards = new Card[3];
         readonly Dictionary<string, SideBtn> side = new();
@@ -673,12 +673,11 @@ namespace KachiGun
             if (autoBtn.gameObject.activeSelf != show) autoBtn.gameObject.SetActive(show);
         }
 
-        /// <summary>11-24 이벤트 줄: 미션 아래 (y -512) 왼쪽부터 [이벤트 D-N] · 상품 2칸 — 어느 것을 눌러도 이벤트 창</summary>
+        /// <summary>11-24 이벤트: [이벤트 D-N] = 자동강화 아래 · 상품 2칸 = 미션 아래 가로 — 어느 것을 눌러도 이벤트 창</summary>
         void BuildEventRow()
         {
-            eventRow = UIKit.Rect(root, "EventRow").Place(0, 1, new Vector2(24, -512), new Vector2(340, 130), new Vector2(0, 1));
-            var b = UIKit.TileBtn(eventRow, Art.Get("Event/icon_event"), new Vector2(88, 94), 0.8f, () => EventPopup.OpenTab(0), "EventBtn");
-            ((RectTransform)b.transform).Place(0, 1, Vector2.zero, new Vector2(88, 94), new Vector2(0, 1));
+            var b = UIKit.TileBtn(root, Art.Get("Event/icon_event"), new Vector2(88, 94), 0.8f, () => EventPopup.OpenTab(0), "EventBtn");
+            eventBtnRoot = ((RectTransform)b.transform).Place(1, 1, new Vector2(-38, -850), new Vector2(88, 94), new Vector2(1, 1));
             var el = UIKit.Fit(UIKit.Label(b.transform, L.T("이벤트"), 26, Color.white, TextAnchor.MiddleCenter, 2), 16);
             el.rectTransform.Place(0.5f, 0, new Vector2(0, -10), new Vector2(120, 32), new Vector2(0.5f, 0.5f));
             eventDays = UIKit.Label(b.transform, "", 22, UIKit.Gold, TextAnchor.MiddleCenter, 2);
@@ -686,16 +685,18 @@ namespace KachiGun
             var dot = UIKit.KitImg(b.transform, "badge", new Vector2(34, 34), "Dot");
             dot.rectTransform.Place(1, 1, new Vector2(8, 8), new Vector2(34, 34), new Vector2(1, 1));
             eventDot = dot.gameObject;
+            eventRow = UIKit.Rect(root, "EventRow").Place(0, 1, new Vector2(24, -530), new Vector2(230, 130), new Vector2(0, 1));
             eventSkinCheck = EventPrizeTile(0, Art.Char(Art.ArtSkin(18))[4], L.T("산타클로스"));
             var sup = Tables.Supplies.Find(x => x.IsEvent);
             eventSupplyCheck = EventPrizeTile(1, sup != null ? SupplyPopup.Icon(sup) : Art.Get("Event/event_coin"), L.T("선물 상자"));
             eventRow.gameObject.SetActive(false);
+            eventBtnRoot.gameObject.SetActive(false);
         }
 
         GameObject EventPrizeTile(int i, Sprite icon, string label)
         {
             var t = UIKit.TileBtn(eventRow, icon, new Vector2(88, 94), 0.82f, () => EventPopup.OpenTab(0), "EventPrize" + i);
-            ((RectTransform)t.transform).Place(0, 1, new Vector2(112 + i * 112, 0), new Vector2(88, 94), new Vector2(0, 1));
+            ((RectTransform)t.transform).Place(0, 1, new Vector2(i * 112, 0), new Vector2(88, 94), new Vector2(0, 1));
             var l = UIKit.Fit(UIKit.Label(t.transform, label, 24, Color.white, TextAnchor.MiddleCenter, 2), 14);
             l.rectTransform.Place(0.5f, 0, new Vector2(0, -10), new Vector2(112, 32), new Vector2(0.5f, 0.5f));
             var ck = UIKit.KitImg(t.transform, "i_check_w", new Vector2(44, 44), "Check");
@@ -712,6 +713,7 @@ namespace KachiGun
             if (!eventRow) return;
             bool show = GM.mode == GameManager.Mode.Stage && GM.MenuOpen && GM.EventOn;
             if (eventRow.gameObject.activeSelf != show) eventRow.gameObject.SetActive(show);
+            if (eventBtnRoot.gameObject.activeSelf != show) eventBtnRoot.gameObject.SetActive(show);
             if (!show) return;
             string d = "D-" + GM.EventDaysLeft;
             if (eventDays.text != d) eventDays.text = d;
@@ -730,7 +732,7 @@ namespace KachiGun
             int g = code >= 0 ? Tables.GradeOf(code) : 5;
             string gn = Tables.GradeName(g);
             // 11-17 사용자 "990원 미사일 · 폭탄 아이콘을 상점 아이콘 오른쪽에": 상점 판 가운데 높이에 맞춰 오른쪽 첫 칸 (0.85배 — 도전 · 보스 도전 버튼과 안 겹치게)
-            starterRoot = UIKit.Rect(root, "Starter").Place(0, 1, new Vector2(SideX0, ShopMidY + 92 * SideScale), new Vector2(150, 208), new Vector2(0, 1));
+            starterRoot = UIKit.Rect(root, "Starter").Place(0, 1, new Vector2(SideX0, SideMidY + 92 * SideScale), new Vector2(150, 208), new Vector2(0, 1));
             starterRoot.localScale = Vector3.one * SideScale;
             starterRoot.gameObject.AddComponent<Canvas>();
             starterRoot.gameObject.AddComponent<GraphicRaycaster>();   // 따로 Canvas 라 누르기를 받으려면 필요
@@ -792,7 +794,7 @@ namespace KachiGun
         /// 움직이지 않는 그림이라 따로 Canvas 없음. 누르면 상점의 폭탄 줄(맨 위)</summary>
         void BuildBomb()
         {
-            bombRoot = UIKit.Rect(root, "GemBomb").Place(0, 1, new Vector2(SideX0, ShopMidY + 88 * SideScale), new Vector2(150, 196), new Vector2(0, 1));
+            bombRoot = UIKit.Rect(root, "GemBomb").Place(0, 1, new Vector2(SideX0, SideMidY + 88 * SideScale), new Vector2(150, 196), new Vector2(0, 1));
             bombRoot.localScale = Vector3.one * SideScale;
             var glow = UIKit.Img(bombRoot, Art.Glow, new Vector2(210, 210), "Glow");
             glow.raycastTarget = false; glow.preserveAspect = false;

@@ -29,12 +29,13 @@ namespace KachiGun
         const float MachineH = 550f, MachineK = MachineH / 640f, MachineW = 512f * MachineK;
         class MileCell { public int pulls; public Image frame; public GameObject dot, check; public Text label; public Button btn; }
         readonly List<MileCell> miles = new();
-        class DayChip { public Image bg; public Text label; }
+        class DayChip { public Image bg; public Text label; public GameObject dot; }
         readonly List<DayChip> days = new();
         class MissionRowUi { public Text name, prog; public Image fill; public Button btn; }
         readonly List<MissionRowUi> missionRows = new();
         Text missionNote, missionFoot;
-        int tab;
+        int tab, selDay = 1;
+        public int SelDay => selDay;
         public int CurTab => tab;
 
         // ---------- 연출 상태 (시험에서도 봄) ----------
@@ -65,6 +66,7 @@ namespace KachiGun
         public void ShowTab(int t)
         {
             tab = Mathf.Clamp(t, 0, 1);
+            if (tab == 1) selDay = DefaultDay();
             gachaView.gameObject.SetActive(tab == 0);
             missionView.gameObject.SetActive(tab == 1);
             TabLook(tabGacha, tab == 0);
@@ -266,12 +268,19 @@ namespace KachiGun
             const float cw = 122, chh = 62;
             for (int i = 0; i < total; i++)
             {
-                var im = UIKit.KitImg(missionView, "slot_light", new Vector2(cw - 6, chh), "Day" + (i + 1));
+                int day = i + 1;
+                var im = UIKit.KitImg(missionView, "slot_light", new Vector2(cw - 6, chh), "Day" + day);
                 im.rectTransform.Place(0.5f, 1, new Vector2((i % perRow - (perRow - 1) * 0.5f) * cw, -274 - i / perRow * (chh + 6)), new Vector2(cw - 6, chh), new Vector2(0.5f, 1));
-                im.raycastTarget = false;
-                var t = UIKit.Fit(UIKit.Label(im.transform, "", 26, UIKit.Ink, TextAnchor.MiddleCenter, 0), 16);
-                t.rectTransform.Fill(4, 2, 4, 2);
-                days.Add(new DayChip { bg = im, label = t });
+                var db = im.gameObject.AddComponent<Button>();
+                db.transition = Selectable.Transition.None;
+                db.onClick.AddListener(() => TapDay(day));
+                var lb = UIKit.Fit(UIKit.Label(im.transform, "", 26, UIKit.Ink, TextAnchor.MiddleCenter, 0), 16);
+                lb.rectTransform.Fill(4, 2, 4, 2);
+                lb.raycastTarget = false;
+                var dd = UIKit.KitImg(im.transform, "badge", new Vector2(26, 26), "Dot");
+                dd.rectTransform.Place(1, 1, new Vector2(6, 6), new Vector2(26, 26), new Vector2(1, 1));
+                dd.raycastTarget = false;
+                days.Add(new DayChip { bg = im, label = lb, dot = dd.gameObject });
             }
             missionNote = UIKit.Fit(UIKit.Label(missionView, "", 26, UIKit.Ink, TextAnchor.MiddleCenter, 0), 18);
             missionNote.rectTransform.Place(0.5f, 1, new Vector2(0, -416), new Vector2(860, 40), new Vector2(0.5f, 1));
@@ -302,6 +311,22 @@ namespace KachiGun
             }
             missionFoot = UIKit.Fit(UIKit.Label(missionView, "", 28, UIKit.Ink, TextAnchor.MiddleCenter, 0), 18);
             missionFoot.rectTransform.Place(0.5f, 1, new Vector2(0, -1424), new Vector2(860, 50), new Vector2(0.5f, 1));
+        }
+
+        /// <summary>미션 탭을 열 때 볼 일차: 받을 것이 있는 가장 앞 일차, 없으면 오늘 일차</summary>
+        int DefaultDay()
+        {
+            int open = GM.EventOpenDays;
+            for (int d = 1; d <= open; d++) if (GM.EventDayReady(d)) return d;
+            return open;
+        }
+
+        public void TapDay(int day)
+        {
+            int open = GM.EventOpenDays;
+            if (day > open) { H.Toast(L.F("{0}일차는 {1}일 뒤에 열려요", day, day - open)); return; }
+            selDay = day;
+            Refresh();
         }
 
         // =====================================================================
@@ -345,36 +370,35 @@ namespace KachiGun
 
         void RefreshMissions(EventConfig e)
         {
-            int day = GM.EventShownDay;
-            bool allDone = GM.EventAllDaysDone;
+            int open = GM.EventOpenDays;
+            if (selDay > open) selDay = open;
             for (int i = 0; i < days.Count; i++)
             {
                 int d = i + 1;
-                bool done = d < S.eventDayIdx, cur = d == S.eventDayIdx;
-                days[i].bg.color = done ? new Color(0.62f, 0.85f, 0.55f) : cur ? new Color(1f, 0.82f, 0.4f) : new Color(0.74f, 0.72f, 0.68f);
+                bool locked = d > open, done = GM.EventDayDone(d), sel = d == selDay;
+                days[i].bg.color = sel ? new Color(1f, 0.82f, 0.4f) : locked ? new Color(0.74f, 0.72f, 0.68f) : done ? new Color(0.62f, 0.85f, 0.55f) : Color.white;
                 Set(days[i].label, done ? L.F("{0}일 완료", d) : L.F("{0}일", d));
+                days[i].dot.SetActive(!locked && GM.EventDayReady(d));
             }
-            Set(missionNote, allDone ? L.T("모든 일차를 끝냈습니다!") : L.F("{0}일차 미션 5개를 모두 받으면 다음 일차가 열려요", day));
-            int claimed = 0;
+            Set(missionNote, open < e.missionDays ? L.T("앞 일차를 다 깨지 않아도 매일 다음 일차가 열려요") : L.T("14일차까지 모두 열렸어요"));
             for (int i = 0; i < missionRows.Count; i++)
             {
                 var m = Tables.EventMissions[i];
                 var r = missionRows[i];
-                bool got = allDone || S.eventClaimed[i] == 1;
-                if (got) claimed++;
-                int v = allDone ? m.target : S.eventProg[i];
-                Set(r.name, $"{i + 1}. " + (m.target > 1 ? L.F("{0} {1}회", L.T(m.name), m.target.ToString("N0")) : L.T(m.name)));
-                if (m.type == GameManager.EvKill) Set(r.name, $"{i + 1}. " + L.F("좀비 {0}마리 잡기", m.target.ToString("N0", System.Globalization.CultureInfo.InvariantCulture)));
-                Set(r.prog, $"{v:N0} / {m.target:N0}");
-                float k = Mathf.Clamp01(v / (float)m.target);
+                bool got = GM.EventClaimedAt(selDay, i), ready = GM.EventMissionReady(selDay, i);
+                int v = GM.EventShowValue(i, selDay), tgt = GM.EventShowTarget(i, selDay);
+                string n = m.type == GameManager.EvKill ? L.F("좀비 {0}마리 잡기", tgt.ToString("N0", System.Globalization.CultureInfo.InvariantCulture))
+                         : m.type == GameManager.EvLogin ? L.T(m.name) : L.F("{0} {1}회", L.T(m.name), tgt);
+                Set(r.name, $"{i + 1}. {n}");
+                Set(r.prog, $"{v.ToString("N0", System.Globalization.CultureInfo.InvariantCulture)} / {tgt.ToString("N0", System.Globalization.CultureInfo.InvariantCulture)}");
+                float k = Mathf.Clamp01(v / (float)tgt);
                 r.fill.enabled = k > 0;
                 r.fill.rectTransform.anchorMax = new Vector2(Mathf.Max(k, 0.04f), 1);
-                bool ready = GM.EventMissionReady(i);
-                Set(UIKit.LabelOf(r.btn), got ? L.T("완료") : ready ? L.T("받기") : m.type == GameManager.EvLogin ? L.T("받기") : L.T("바로가기"));
-                UIKit.SetOn(r.btn, !got);
+                Set(UIKit.LabelOf(r.btn), got ? L.T("완료") : ready ? L.T("받기") : m.type == GameManager.EvLogin ? L.T("내일 접속") : L.T("바로가기"));
+                UIKit.SetOn(r.btn, !got && (ready || m.type != GameManager.EvLogin));
             }
-            int coins = allDone ? e.missionDays * 5 : (S.eventDayIdx - 1) * 5 + claimed;
-            Set(missionFoot, L.F("지금 {0}일차 · 받은 미션 코인 {1} / {2}", day, coins, e.missionDays * Tables.EventMissions.Count));
+            int total = e.missionDays * Tables.EventMissions.Count;
+            Set(missionFoot, L.F("열린 일차 {0} / {1} · 받은 미션 코인 {2} / {3}", open, e.missionDays, GM.EventMissionCoins, total));
         }
 
         public override void Tick()
@@ -392,10 +416,13 @@ namespace KachiGun
 
         void TapMission(int i)
         {
-            if (GM.EventAllDaysDone || S.eventClaimed[i] == 1) return;
-            if (GM.EventMissionReady(i)) { Msg(GM.EventClaimMission(i)); Refresh(); return; }
+            if (GM.EventClaimedAt(selDay, i)) return;
+            if (GM.EventMissionReady(selDay, i)) { Msg(GM.EventClaimMission(selDay, i)); Refresh(); return; }
             switch (Tables.EventMissions[i].type)
             {
+                case GameManager.EvLogin:
+                    H.Toast(L.T("내일 접속하면 달성돼요"));
+                    break;
                 case GameManager.EvKill:
                     Close();
                     H.Toast(L.T("전투에서 좀비를 잡아 주세요"));
@@ -748,7 +775,7 @@ namespace KachiGun
                 "RiftShards" => Art.Get("Relic/shard"),
                 "GoldKills" => Art.Get("UI/icon_money"),
                 "FriendCards" => FriendIcon(id),
-                "RandBullet" => id >= 10 ? WeaponPopup.TypeIcon(Tables.TypeOf(id)) : Art.Get("UI/icon_pistol"),
+                "RandBullet" => Art.Get("UI/icon_pistol"),
                 "Bullet" => WeaponPopup.TypeIcon(Tables.TypeOf(id)),
                 _ => Art.Get("Event/event_coin"),
             };

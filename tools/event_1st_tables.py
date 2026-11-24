@@ -1,13 +1,15 @@
 # -*- coding: utf-8 -*-
 """이벤트 1차 (크리스마스 산타 뽑기) 표 만들기.
 사용: PYTHONUTF8=1 python tools/event_1st_tables.py
+     --csv-only      Event.xlsx 가 Excel 에 열려 있을 때: 게임이 읽는 csv 만 씀 (Excel 을 닫은 뒤 옵션 없이 다시 돌릴 것)
+     --xlsx-to <폴더> 그 폴더에 Event.xlsx 만 만듦 (시험용 복사본)
  - Table/Event.xlsx 새로 만듦 (Event_Config · Event_Mission · Event_Gacha_Pool · Event_Milestone)
  - Table/Supply.xlsx 에 Acquire_Type 칸 + 26번 선물 상자 (이미 있으면 값만 맞춤)
  - Skin.xlsx 는 수식 칸이 있어 tools/event_1st_skin.ps1 (Excel) 로 고침 — 이 도구는 csv 만 뽑음
  - csv 는 이벤트 · Skin_Table · Supply_Collection 만 씀 (다른 표의 끝자리 반올림 차이를 건드리지 않게)
 값은 이벤트/이벤트_1차_기획서.html 사용자 의견(키 kachigun-event1-1124) 기준.
 """
-import copy, io, os, sys
+import copy, io, os, sys, tempfile
 import openpyxl
 from openpyxl.styles import Font, PatternFill
 
@@ -20,18 +22,19 @@ TABLE = os.path.join(ROOT, 'Table')
 OUT = os.path.join(ROOT, 'Assets', 'Resources', 'Tables')
 
 CONFIG = [
-    ('Event_Id', 'Title', 'Enabled', 'Start_KST', 'End_KST', 'Total_Mission_Days', 'Day_Gate', 'Pity_Target',
+    ('Event_Id', 'Title', 'Enabled', 'Start_KST', 'End_KST', 'Total_Mission_Days', 'Pity_Target',
      'Ad_Coin_Daily', 'Diamond_Coin_Cost', 'Diamond_Coin_Limit', 'Expire_Gem_Per_Coin'),
-    # 종료 시각은 그 순간부터 끝 (12-18 00:00 KST = 12-17 까지 21일)
-    ('xmas_2026', '크리스마스 이벤트', 1, '2026-11-27 00:00', '2026-12-18 00:00', 14, 0, 300, 1, 100, 250, 30),
+    # 종료 시각은 그 순간부터 끝 (12-17 00:00 KST = 12-16 까지 21일) · 사용자 의견: 하루 당김 · 교환 한도 300
+    ('xmas_2026', '크리스마스 이벤트', 1, '2026-11-26 00:00', '2026-12-17 00:00', 14, 300, 1, 100, 300, 30),
 ]
+# Target = 일차당 양. Kill: N일차 = 누적 2,000 x N (열린 일차까지만 쌓임) · 던전: N일차 = 누적 3 x N (14일차 42번) · Login: 접속한 날 수
 MISSIONS = [
     ('Order', 'Mission_Id', 'Name', 'Type', 'Target', 'Coin_Reward'),
     (1, 'ev_login', '접속 하기', 'Login', 1, 1),
     (2, 'ev_kill', '좀비 처치하기', 'Kill', 2000, 1),
-    (3, 'ev_mine', '비밀던전 이용하기', 'Mine', 2, 1),
-    (4, 'ev_boss', '보스 던전 이용하기', 'Boss', 2, 1),
-    (5, 'ev_friend', '친구 던전 이용하기', 'Friend', 2, 1),
+    (3, 'ev_mine', '비밀던전 이용하기', 'Mine', 3, 1),
+    (4, 'ev_boss', '보스 던전 이용하기', 'Boss', 3, 1),
+    (5, 'ev_friend', '친구 던전 이용하기', 'Friend', 3, 1),
 ]
 # Reward_Id: Skin/Supply = 번호 · RandBullet = 등급 번호(C 1 · B 2) · Dup_Gems = 이미 가졌거나 아직 안 열린 콘텐츠일 때 대신 주는 다이아
 POOL = [
@@ -43,7 +46,7 @@ POOL = [
     ('ev_p_bul_c', 'Rare', 'C등급 랜덤 총알', 'RandBullet', 1, 1, 8.0, 0),      # 사용자 의견: 희귀 = C
     ('ev_p_gem_s', 'Common', '다이아 (소)', 'Gems', 0, 40, 18.0, 0),
     ('ev_p_friend', 'Common', '카피친구 랜덤 카드', 'FriendCards', 0, 2, 16.0, 50),
-    ('ev_p_bul_b', 'Common', 'B등급 랜덤 총알', 'RandBullet', 2, 1, 16.0, 0),   # 사용자 의견: 일반 = B
+    ('ev_p_bul_d', 'Common', 'D등급 랜덤 총알', 'RandBullet', 0, 1, 16.0, 0),   # 사용자 의견: 일반 = D (B 는 오타)
     ('ev_p_gold_l', 'Common', '골드 상자', 'GoldKills', 0, 800, 10.0, 0),
     ('ev_p_gold_s', 'Common', '골드 주머니', 'GoldKills', 0, 300, 20.0, 0),
 ]
@@ -72,11 +75,11 @@ def sheet(wb, name, rows):
     ws.freeze_panes = 'A2'
 
 
-def build_event():
+def build_event(path=None):
     wb = openpyxl.Workbook(); wb.remove(wb.active)
     sheet(wb, 'Event_Config', CONFIG); sheet(wb, 'Event_Mission', MISSIONS)
     sheet(wb, 'Event_Gacha_Pool', POOL); sheet(wb, 'Event_Milestone', MILESTONES)
-    wb.save(os.path.join(TABLE, 'Event.xlsx'))
+    wb.save(path or os.path.join(TABLE, 'Event.xlsx'))
     total = sum(r[6] for r in POOL[1:])
     assert abs(total - 100) < 1e-9, total
 
@@ -98,10 +101,10 @@ def build_supply():
     wb.save(p)
 
 
-def export():
+def export(event_path=None):
     names = []
     for f in ('Event', 'Skin', 'Supply'):
-        wb = openpyxl.load_workbook(os.path.join(TABLE, f + '.xlsx'), data_only=True)
+        wb = openpyxl.load_workbook(event_path if f == 'Event' and event_path else os.path.join(TABLE, f + '.xlsx'), data_only=True)
         for ws in wb.worksheets:
             n = xlsx2csv.csv_name(ws.title)
             with io.open(os.path.join(OUT, n + '.csv'), 'w', encoding='utf-8-sig', newline='') as fp:
@@ -111,4 +114,10 @@ def export():
 
 
 if __name__ == '__main__':
-    build_event(); build_supply(); export()
+    if '--xlsx-to' in sys.argv:
+        build_event(os.path.join(sys.argv[sys.argv.index('--xlsx-to') + 1], 'Event.xlsx'))
+    elif '--csv-only' in sys.argv:
+        tmp = os.path.join(tempfile.mkdtemp(), 'Event.xlsx')
+        build_event(tmp); export(tmp)
+    else:
+        build_event(); build_supply(); export()

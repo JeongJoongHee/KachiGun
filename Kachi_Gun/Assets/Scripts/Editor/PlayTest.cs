@@ -1300,6 +1300,7 @@ namespace KachiGun.EditorTools
                         yield return Wait(0.6f);
                         for (int k = 0; k < 4; k++) { tzs[k] = Zombie.Spawn(Tables.Zombie("basic"), new Vector2(0.2f + k * 1.4f, 0f), 1e12, 0, tint: k); tzs[k].standStill = true; }
                         yield return Wait(0.3f);
+                        yield return WaitUntil(() => !AnyBubble(), 8f);   // 11-24 "좀비 떼 발견!" 말풍선이 머리를 가리면 색을 잘못 읽음
                         Capture("19h_tints");
                         GameManager.HoldFire = false;
                         var cam = Camera.main;
@@ -1726,14 +1727,14 @@ namespace KachiGun.EditorTools
                     string why = sideOk ? "" : "못 찾음";
                     if (sideOk)
                     {
-                        Rect rs = wr(shopGo.transform), rm = wr(stGo.transform), rb = wr(bombGo.transform), rc = wr(chGo.transform), rx = wr(bossB.transform);
+                        Rect rs = wr(HUD.I.root.Find("Mission")), rm = wr(stGo.transform), rb = wr(bombGo.transform), rc = wr(chGo.transform), rx = wr(bossB.transform);
                         bool order = rm.xMin >= rs.xMax - 0.5f && rb.xMin >= rm.xMax - 0.5f;
                         bool sameRow = Mathf.Abs(rm.center.y - rs.center.y) < rs.height && Mathf.Abs(rb.center.y - rs.center.y) < rs.height;
                         bool clear = !rm.Overlaps(rc) && !rb.Overlaps(rc) && !rm.Overlaps(rx) && !rb.Overlaps(rx);
                         sideOk = order && sameRow && clear;
                         why = $"순서 {order} · 같은 줄 {sameRow} · 도전/보스 도전 버튼과 안 겹침 {clear} (폭탄 오른쪽 끝 {rb.xMax:0} · 도전 왼쪽 {rc.xMin:0} · 보스 도전 왼쪽 {rx.xMin:0})";
                     }
-                    Check(sideOk, "990원 미사일 · 폭탄 아이콘이 상점 버튼 오른쪽 한 줄: " + why);
+                    Check(sideOk, "990원 미사일 · 폭탄 아이콘이 미션 버튼 오른쪽 한 줄 (11-24): " + why);
                     // 보스 도전 버튼이 보일 때 모습 = 03b_boss_farm 캡처 (여기서 켜도 HUD 가 다음 프레임에 끔)
                 }
                 Check(hidLocked && stGo != null && GM.Unlocked("shop"), $"SS 미사일탄 아이콘: 상점 잠김엔 숨김({hidLocked}) · 열리면 보임({stGo != null})");
@@ -2698,6 +2699,13 @@ namespace KachiGun.EditorTools
             uint h = 2166136261;
             foreach (var n in names) foreach (char c in n + ";") { h ^= c; h *= 16777619; }
             return h;
+        }
+
+        static bool AnyBubble()
+        {
+            foreach (var rt in Object.FindObjectsByType<RectTransform>(FindObjectsSortMode.None))
+                if (rt.name == "Body" && rt.parent && rt.parent.name == "Speech" && rt.gameObject.activeInHierarchy) return true;
+            return false;
         }
 
         /// <summary>11-14: 떠 있는 말풍선 몸통과 알림 글(실제 글자 폭·높이)이 화면에서 겹치는지</summary>
