@@ -33,9 +33,10 @@ MISSIONS = [
     ('Order', 'Mission_Id', 'Name', 'Type', 'Target', 'Coin_Reward'),
     (1, 'ev_login', '접속 하기', 'Login', 1, 1),
     (2, 'ev_kill', '좀비 처치하기', 'Kill', 2000, 1),
-    (3, 'ev_mine', '비밀던전 이용하기', 'Mine', 3, 1),
-    (4, 'ev_boss', '보스 던전 이용하기', 'Boss', 3, 1),
-    (5, 'ev_friend', '친구 던전 이용하기', 'Friend', 3, 1),
+    # 11-24 밤 사용자 결함 검증 의견 "친구 2 · 보스 2 · 광산 2 — 던전은 다 2번" (일차당 2 · 14일차 28번)
+    (3, 'ev_mine', '비밀던전 이용하기', 'Mine', 2, 1),
+    (4, 'ev_boss', '보스 던전 이용하기', 'Boss', 2, 1),
+    (5, 'ev_friend', '친구 던전 이용하기', 'Friend', 2, 1),
 ]
 # Reward_Id: Skin/Supply = 번호 · RandBullet = 등급 번호(C 1 · B 2) · Dup_Gems = 이미 가졌거나 아직 안 열린 콘텐츠일 때 대신 주는 다이아
 POOL = [

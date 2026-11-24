@@ -153,9 +153,9 @@ namespace KachiGun
             }
         }
 
-        /// <summary>그 일차 달성에 필요한 누적 (접속 N일 · 처치 2,000 x N · 던전 3 x N)</summary>
+        /// <summary>그 일차 달성에 필요한 누적 (접속 N일 · 처치 2,000 x N · 던전 2 x N — 11-24 밤 "던전은 다 2번")</summary>
         public int EventNeed(int mission, int day) { var m = Tables.EventMissions[mission]; return m.type == EvLogin ? day : m.target * day; }
-        /// <summary>화면 목표: 접속 1 · 처치 2,000 · 던전은 누적 목표 (3 · 6 · 9 … 42)</summary>
+        /// <summary>화면 목표: 접속 1 · 처치 2,000 · 던전은 누적 목표 (2 · 4 · 6 ... 28)</summary>
         public int EventShowTarget(int mission, int day)
         {
             var m = Tables.EventMissions[mission];

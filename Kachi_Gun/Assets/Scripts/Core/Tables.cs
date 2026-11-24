@@ -670,6 +670,18 @@ namespace KachiGun
             return types[types.Count - 1];
         }
 
+        /// <summary>11-24 확률 표시 (결함 검증 의견 "추천대로"): 그 등급 랜덤 총알의 종류별 확률 % — RandomType 과 같은 비중 (총알 코드, %)</summary>
+        public static List<KeyValuePair<int, double>> TypeRates(int grade)
+        {
+            var types = TypesOfGrade(grade);
+            int g = Math.Min(grade, MaxGrade);
+            var ws = new List<double>(); double sum = 0;
+            foreach (var t in types) { double w = weapons.TryGetValue(Code(g, t), out var r) ? r.mergeWeight : 1; ws.Add(w); sum += w; }
+            var l = new List<KeyValuePair<int, double>>();
+            for (int i = 0; i < types.Count; i++) l.Add(new KeyValuePair<int, double>(Code(grade, types[i]), sum > 0 ? ws[i] / sum * 100 : 100.0 / types.Count));
+            return l;
+        }
+
         public static string WeaponName(int code)
         {
             var w = Weapon(code);

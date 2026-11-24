@@ -248,19 +248,19 @@ summary{cursor:pointer;font-weight:700;color:var(--acc2)}
 <body><main>
 <header>
 <h1>이벤트 1차 결함 검증: 크리스마스 산타 뽑기</h1>
-<p>이벤트 코드 전체(기간 · 미션 · 뽑기 · 코인 · 누적 보상 · 정산 · 세이브 · 홈 화면)를 읽고 자동 시험으로 확인했습니다. <b>이벤트 결함 2개를 찾아 고쳤고</b>, 제보받은 도전 던전 결함(좀비가 화면 밖으로 나감)도 같이 고쳤습니다. 시험에 검사 6줄을 더해 자동 시험 513줄이 모두 통과했고 영어 화면 시험도 실패 0입니다 (오류 칸에 잡힌 2줄은 시험용 복사본의 Unity 시작 메시지 — 셰이더 파일을 늦게 읽음 · 게임과 무관). 도전 던전 검사는 고치기 전 코드에서는 실패(화면 끝 밖 5.67)하는 것도 확인했습니다. 폰에서는 아직 확인하지 않았습니다.</p>
-<p><b>먼저 정할 것:</b> 아래 1번입니다. 이벤트가 <b>11-25 00:00</b> 시작으로 당겨졌는데 22번 빌드는 그 시각까지 스토어에 나갈 수 없어서, 지금 값 그대로면 <b>14일차 비밀던전 42번은 아무도 달성할 수 없습니다.</b></p>
+<p>이벤트 코드 전체(기간 · 미션 · 뽑기 · 코인 · 누적 보상 · 정산 · 세이브 · 홈 화면)를 읽고 자동 시험으로 확인했습니다. <b>이벤트 결함 2개를 찾아 고쳤고</b>, 제보받은 도전 던전 결함(좀비가 화면 밖으로 나감)도 같이 고쳤습니다. 시험에 검사 7줄을 더해 자동 시험 512줄이 모두 통과했고 영어 화면 시험도 실패 0입니다 (오류 칸에 잡힌 2줄은 시험용 복사본의 Unity 시작 메시지 — 셰이더 파일을 늦게 읽음 · 게임과 무관). 도전 던전 검사는 고치기 전 코드에서는 실패(화면 끝 밖 5.67)하는 것도 확인했습니다. 폰에서는 아직 확인하지 않았습니다.</p>
+<p><b>11-24 밤 의견 5개를 반영해 22번 AAB 를 다시 구웠습니다</b> (같은 번호 22 · 먼저 구운 판은 스크래치에 백업). 정해진 내용은 맨 아래 접힌 목록에 있습니다.</p>
 </header>
 <div id="bar"><span id="stat">체크 0 / 0 · 의견 0</span></div>
 
-<h2>1. 정할 것</h2>
-<ul class="todo">
-<li data-id="q-mine"><label><input type="checkbox"><span><b class="it">비밀던전 42번 = 여유 0일 · 22번이 11-25 00:00 뒤에 나가므로 지금은 아무도 못 채움</b>비밀던전 티켓은 하루 2장이라 21일 동안 딱 42번입니다. 이벤트는 11-25 00:00 에 시작하는데 22번 빌드는 스토어 검토 뒤에야 받을 수 있어서, 첫날 티켓 2장을 모두가 놓칩니다. 그러면 14일차 비밀던전 미션은 누구도 달성할 수 없습니다. 보스(하루 3장 · 여유 7일)와 친구 던전(하루 최대 5번)은 괜찮습니다.<span class="rec">추천: 비밀던전만 일차당 2번 (14일차 28번 · 여유 7일) — 표 Event_Mission 의 Target 칸 하나 · 22번을 올리기 전에 정하면 같은 번호로 다시 구워 드림</span></span></label></li>
-<li data-id="q-build"><label><input type="checkbox"><span><b class="it">22번 AAB (1.0.22) 를 구웠습니다 · 기간 11-25 ~ 12-16 00:00</b>"11월 25일 시작"을 지난번처럼 21일을 유지하는 것으로 보고 끝도 12-16 00:00 (마지막 날 12-15)으로 당겼습니다. 이벤트는 표의 날짜에 열리므로, 빌드가 늦게 나가도 일차는 11-25부터 셉니다. 늦게 받은 사람도 처치 · 접속 · 보스 · 친구 미션은 따라잡을 수 있습니다.<span class="rec">끝을 12-17 00:00 으로 두고 싶으면(22일) 말씀해 주세요 — 표 한 칸 · 같은 번호로 다시 구움</span></span></label></li>
-<li data-id="q-clock"><label><input type="checkbox"><span><b class="it">이벤트 시간은 폰 시계 기준입니다</b>폰 시계를 12-17 뒤로 돌리면 그 자리에서 정산되고, 시계를 되돌려도 다시 열리지 않습니다(지난번에 정한 동작이며 시험 줄도 있음). 시계를 앞으로 돌려 미션 일차를 미리 여는 것은 막지 않습니다. 던전 티켓 · 출석 같은 하루 단위 기능도 같은 방식이고, 게임에 서버 시간이 없습니다.<span class="rec">추천: 그대로 둠 (손해는 시계를 바꾼 본인만 · 다른 기능과 같은 방식)</span></span></label></li>
-<li data-id="q-prob"><label><input type="checkbox"><span><b class="it">확률 정보에 "어떤 총알 · 어떤 친구"가 나오는 확률은 없습니다</b>다이아로 코인을 살 수 있어서 이 뽑기는 유료 확률형 상품입니다. 확률 정보 창에는 10가지 상품의 확률이 다 나오지만, "C등급 랜덤 총알"의 종류(6가지)와 "카피친구 랜덤 카드"의 친구별 확률은 나오지 않습니다. 상점의 SSS 랜덤 총알(2,900원)도 종류별 확률 창이 없습니다. 이것까지 표시해야 하는지는 법 조문을 공식 문서로 확인하지 못했습니다.<span class="rec">추천: 이벤트 확률 정보 창 아래와 상점 SSS 랜덤 총알에 "총알 종류별" 표를 더함 (친구 카드는 친구 던전 단계마다 달라서 "지금 단계 기준"으로) — 원하면 바로 넣겠습니다</span></span></label></li>
-<li data-id="q-commit"><label><input type="checkbox"><span><b class="it">커밋 뒤(21:17~21:22)에 결과 창 모양과 보상 그림 9장이 다시 바뀌어 있습니다</b>제가 한 변경이 아닙니다(EventPopup.cs 결과 창 · tools/event_rewards_art.py · Art/Event/reward_*.png). 이번 시험과 <b>22번 AAB 는 이 바뀐 상태 그대로</b> 돌리고 구웠습니다(시험 통과). 그 변경은 커밋하지 않고 그대로 두어서, 지금 git 기록만으로는 22번과 똑같은 판을 다시 만들 수 없습니다.<span class="rec">추천: 직접 하신 변경이 맞으면 "커밋해 줘"라고 적어 주세요 — 22번과 git 기록이 맞게</span></span></label></li>
-</ul>
+<h2>1. 의견 반영 (11-24 밤)</h2>
+<table class="t">
+<tr><th>던전 미션 = 일차당 2번</th><td>비밀던전 · 보스 던전 · 친구 던전 모두 일차당 2번 (1일차 2번 · 2일차 4번 … 14일차 28번). 비밀던전 티켓 하루 2장 기준으로 여유 7일이라, 22번이 11-25 뒤에 나가도 다 채울 수 있습니다.</td></tr>
+<tr><th>확률 정보 (추천대로)</th><td>이벤트 [확률 정보] 창 아래에 <b>D · C 등급 랜덤 총알 종류별 확률</b>과 <b>카피친구 랜덤 카드 친구별 확률</b>(내 친구 던전 단계 기준 · 친구 던전이 안 열렸으면 "다이아 50")을 더했습니다. 상점 SSS 랜덤 총알 줄에는 [확률] 버튼 → 종류별 확률 창. 확률은 실제로 뽑을 때와 같은 비중에서 계산합니다 (합 100% 시험).</td></tr>
+<tr><th>그림 커밋</th><td>보상 아이콘 9장 · 그림 도구 · 결과 창 모양을 커밋했습니다. 이제 git 기록과 22번이 같습니다.</td></tr>
+<tr><th>기간 · 시계</th><td>11-25 00:00 ~ 12-16 00:00 그대로 · 폰 시계 기준 그대로 (의견 "문제 없음").</td></tr>
+</table>
+<ul class="todo sec-fb"><li data-id="sec-apply"><label><input type="checkbox"><span>✎ [의견 반영] 확인 / 의견</span></label></li></ul>
 
 <h2>2. 찾아서 고친 결함</h2>
 <table class="t">
@@ -281,7 +281,7 @@ summary{cursor:pointer;font-weight:700;color:var(--acc2)}
 - Buy Random SSS Ammo right from the home screen
 - Fixed zombies being pushed off screen in the Challenge dungeon
 &lt;/en-US&gt;</pre>
-<p><button onclick="navigator.clipboard.writeText(document.getElementById('rn').innerText);this.textContent='복사됨'">[복사]</button> · 파일: <code>Kachi_Gun/Builds/kachizombie-1.0.22-22.aab</code> (점검 통과 · versionCode 22)</p>
+<p><button onclick="navigator.clipboard.writeText(document.getElementById('rn').innerText);this.textContent='복사됨'">[복사]</button> · 파일: <code>Kachi_Gun/Builds/kachizombie-1.0.22-22.aab</code> (의견 반영판 · 점검 통과 · versionCode 22)</p>
 <ul class="todo sec-fb"><li data-id="sec-build22"><label><input type="checkbox"><span>✎ [22번 빌드] 확인 / 의견</span></label></li></ul>
 
 <h2>3. 확인한 것 (문제 없음)</h2>
@@ -289,7 +289,7 @@ summary{cursor:pointer;font-weight:700;color:var(--acc2)}
 <tr><th>기간</th><td><span class="ok">통과</span> · 한국 시간 11-25 00:00 ~ 12-16 00:00 (21일, 11-24 밤 하루 당김). 폰의 시간대 설정과 상관없이 같은 순간에 열리고 닫힙니다. 시작 1초 전 · 시작 순간 · 끝 1초 전 · 끝을 시험으로 확인했습니다.</td></tr>
 <tr><th>뽑기 확률</th><td><span class="ok">통과</span> · 표 10줄의 합이 정확히 100%이고, 2,000칸으로 나눠 뽑으면 표와 같은 수가 나옵니다. 경계값 0과 1.0(Unity 난수의 최댓값)도 오류 없이 첫 줄 · 마지막 줄로 갑니다.</td></tr>
 <tr><th>보상 먼저 저장</th><td><span class="ok">통과</span> · 코인을 빼고 보상을 넣은 뒤 바로 저장하고, 연출은 보여 주기만 합니다. 연출 중에 창을 닫거나 앱이 꺼져도 받은 것은 남습니다.</td></tr>
-<tr><th>미션 5종</th><td><span class="ok">통과</span> · 접속(접속한 날 수) · 처치(열린 일차 x 2,000까지만) · 던전 3종(입장 · 소탕 모두 +1, 누적)이 모두 맞게 쌓입니다. 같은 미션은 두 번 못 받고, 안 열린 일차는 못 받습니다.</td></tr>
+<tr><th>미션 5종</th><td><span class="ok">통과</span> · 접속(접속한 날 수) · 처치(열린 일차 x 2,000까지만) · 던전 3종(입장 · 소탕 모두 +1, 누적 · 일차당 2번)이 모두 맞게 쌓입니다. 같은 미션은 두 번 못 받고, 안 열린 일차는 못 받습니다.</td></tr>
 <tr><th>누적 보상</th><td><span class="ok">통과</span> · 30 · 70 · 150 · 250 · 300회 보상은 한 번씩만 받습니다. 300회 산타 · 선물 상자를 이미 가졌으면 다이아 1,500 · 1,000으로 바뀝니다.</td></tr>
 <tr><th>코인 수급</th><td><span class="ok">통과</span> · 광고 코인 하루 1번(다음 날 다시) · 다이아 100 = 코인 1 · 교환 한도 300개 · 다이아가 모자라면 교환 안 됨.</td></tr>
 <tr><th>꽉 찬 인벤토리</th><td><span class="ok">통과</span> · 장착 칸과 인벤토리가 모두 차 있어도 뽑은 총알은 기다림 칸에 들어가고, 빈 칸이 생기면 들어갑니다 (잃지 않음).</td></tr>
@@ -305,7 +305,9 @@ summary{cursor:pointer;font-weight:700;color:var(--acc2)}
 <ul class="todo sec-fb"><li data-id="sec-checked"><label><input type="checkbox"><span>✎ [확인한 것] 확인 / 의견</span></label></li></ul>
 
 <h2>4. 화면</h2>
-<div class="shots"><figure><img src="결함검증_캡처/54_event_result1.jpg" alt="1회 뽑기 결과 (커밋 뒤 바뀐 결과 창)" loading="lazy"><figcaption>1회 뽑기 결과 (커밋 뒤 바뀐 결과 창)</figcaption></figure>
+<div class="shots"><figure><img src="결함검증_캡처/54_event_result1.jpg" alt="1회 뽑기 결과" loading="lazy"><figcaption>1회 뽑기 결과</figcaption></figure>
+<figure><img src="결함검증_캡처/52b_event_rates.jpg" alt="확률 정보: 종류별 · 친구별 (새로)" loading="lazy"><figcaption>확률 정보: 종류별 · 친구별 (새로)</figcaption></figure>
+<figure><img src="결함검증_캡처/52c_shop_sss_rates.jpg" alt="상점 SSS 랜덤 총알 [확률] (새로)" loading="lazy"><figcaption>상점 SSS 랜덤 총알 [확률] (새로)</figcaption></figure>
 <figure><img src="결함검증_캡처/55_event_result10.jpg" alt="10회 뽑기 결과" loading="lazy"><figcaption>10회 뽑기 결과</figcaption></figure>
 <figure><img src="결함검증_캡처/58_event_settle.jpg" alt="끝난 뒤 정산 안내" loading="lazy"><figcaption>끝난 뒤 정산 안내</figcaption></figure>
 <figure><img src="결함검증_캡처/en_11_event_rates.jpg" alt="확률 정보 (영어 화면)" loading="lazy"><figcaption>확률 정보 (영어 화면)</figcaption></figure></div>
@@ -313,6 +315,16 @@ summary{cursor:pointer;font-weight:700;color:var(--acc2)}
 
 <h2>5. 전체 의견</h2>
 <ul class="todo"><li data-id="q-etc"><label><input type="checkbox"><span><b class="it">추가로 볼 점</b>폰에서 해 보고 이상한 점이 있으면 적어 주세요.</span></label></li></ul>
+
+<details><summary>정해진 결정 (11-24 밤 의견 — 체크 · 의견 그대로)</summary>
+<table class="t">
+<tr><th>비밀던전 42번</th><td>의견: "친구 던전 2번 // 보스 던전 2번 // 광산 2번 - 던전 관련 부분은 다 2번으로 진행" → 반영</td></tr>
+<tr><th>22번 · 기간</th><td>의견: "문제없음" → 11-25 ~ 12-16 00:00 (21일)</td></tr>
+<tr><th>폰 시계 기준</th><td>의견: "문제 없음" → 그대로</td></tr>
+<tr><th>확률 표시</th><td>의견: "추천대로 진행" → 반영</td></tr>
+<tr><th>그림 변경</th><td>의견: "이미지는 직접 변경한게 맞아. 커밋해줘" → 커밋</td></tr>
+</table>
+</details>
 
 <details><summary>고치지 않은 작은 점 (영향이 아주 작음)</summary>
 <table class="t">
@@ -326,7 +338,7 @@ summary{cursor:pointer;font-weight:700;color:var(--acc2)}
 <script>
 (function(){
   // 저장 형식: {"c":{항목id:true}, "n":{항목id:"의견"}} — python tools/todo_checks.py 이벤트/이벤트_1차_결함검증.html 로 읽음
-  var KEY='kachigun-event1qa-1124', st={c:{},n:{}};
+  var KEY='kachigun-event1qa-1124b', st={c:{},n:{}};
   try{ var v=JSON.parse(localStorage.getItem(KEY)||'{}'); st.c=v.c||{}; st.n=v.n||{}; }catch(e){}
   var items=document.querySelectorAll('ul.todo > li[data-id]');
   function save(){ try{ localStorage.setItem(KEY,JSON.stringify(st)); }catch(e){} stat(); }

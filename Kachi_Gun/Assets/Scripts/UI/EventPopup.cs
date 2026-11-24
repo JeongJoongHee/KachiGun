@@ -486,7 +486,7 @@ namespace KachiGun
             skip = false;
             fx = UIKit.Rect(transform, "EventFx").Fill();
             var bg = fx.gameObject.AddComponent<Image>();
-            bg.color = new Color(0, 0, 0, dark ? 0.78f : 0.001f);
+            bg.color = new Color(0, 0, 0, dark ? 0.85f : 0.001f);
             var b = fx.gameObject.AddComponent<Button>();
             b.transition = Selectable.Transition.None;
             b.onClick.AddListener(SkipAnim);
@@ -649,7 +649,7 @@ namespace KachiGun
             anim = null;
             if (!fx) yield break;
             for (int i = fx.childCount - 1; i >= 0; i--) Destroy(fx.GetChild(i).gameObject);
-            dim.color = new Color(0, 0, 0, 0.78f);
+            dim.color = new Color(0, 0, 0, 0.85f);
             ShowResult(tier == "Jackpot" ? L.T("대박 당첨!") : tier == "Rare" ? L.T("희귀 획득!") : L.T("획득!"));
             Refresh();
         }
@@ -657,31 +657,77 @@ namespace KachiGun
         // =====================================================================
         // 결과
         // =====================================================================
+        static Color TierRim(string t) => t == "Jackpot" ? new Color(0.96f, 0.72f, 0.16f) : t == "Rare" ? new Color(0.64f, 0.42f, 0.96f) : new Color(0.76f, 0.66f, 0.54f);
+        static Color TierFill(string t) => t == "Jackpot" ? new Color(1f, 0.98f, 0.90f) : t == "Rare" ? new Color(0.98f, 0.96f, 1f) : new Color(1f, 0.992f, 0.972f);
+        static Color TierFoot(string t) => t == "Jackpot" ? new Color(0.99f, 0.92f, 0.72f) : t == "Rare" ? new Color(0.92f, 0.87f, 0.99f) : new Color(0.95f, 0.91f, 0.84f);
+        static Color TierDivider(string t) => t == "Jackpot" ? new Color(0.88f, 0.62f, 0.14f) : t == "Rare" ? new Color(0.65f, 0.45f, 0.92f) : new Color(0.78f, 0.69f, 0.58f);
+        static Color TierTagBg(string t) => t == "Jackpot" ? new Color(0.84f, 0.30f, 0.24f) : t == "Rare" ? new Color(0.50f, 0.30f, 0.84f) : new Color(0.56f, 0.45f, 0.35f);
+
+        /// <summary>진한 갈색 외곽선 + 등급 테두리 + 안쪽 판이 있는 깔끔한 보상 카드 뼈대</summary>
+        static RectTransform MakeCardFrame(RectTransform parent, string name, string tier, float outerPx, float rimPx)
+        {
+            var outer = UIKit.Box(parent, UIKit.Brown, name);
+            outer.raycastTarget = false;
+            Transform host = outer.transform;
+            if (tier != "Common")
+            {
+                var rim = UIKit.Box(host, TierRim(tier), "Rim");
+                rim.raycastTarget = false;
+                rim.rectTransform.Fill(outerPx, outerPx, outerPx, outerPx);
+                host = rim.transform;
+                var inner = UIKit.Box(host, TierFill(tier), "Inner");
+                inner.raycastTarget = false;
+                inner.rectTransform.Fill(rimPx, rimPx, rimPx, rimPx);
+                return inner.rectTransform;
+            }
+            var body = UIKit.Box(host, TierFill(tier), "Inner");
+            body.raycastTarget = false;
+            body.rectTransform.Fill(outerPx, outerPx, outerPx, outerPx);
+            return body.rectTransform;
+        }
+
         void ShowResult(string head)
         {
             ResultOpen = true;
             skip = false;
             fx.GetComponent<Button>().onClick.RemoveAllListeners();
             bool many = shown.Count > 2;
-            Vector2 size = many ? new Vector2(1000, 950) : shown.Count == 2 ? new Vector2(900, 900) : new Vector2(800, 900);
-            var box = PaperBox(fx, "ResultBox", 0, size.x, size.y);
-            box.rectTransform.Place(0.5f, 0.5f, new Vector2(0, 30), size, new Vector2(0.5f, 0.5f));
-            var ribbon = UIKit.KitImg(box.transform, "ribbon_red", new Vector2(560, 112), "Ribbon");
-            ribbon.rectTransform.Place(0.5f, 1, new Vector2(0, 48), new Vector2(560, 112), new Vector2(0.5f, 1));
-            var ht = UIKit.Fit(UIKit.Label(ribbon.transform, head, 44, Color.white, TextAnchor.MiddleCenter, 3), 24);
-            ht.rectTransform.Place(0.5f, 0.5f, new Vector2(0, 8), new Vector2(420, 60), new Vector2(0.5f, 0.5f));
+            Vector2 size = many ? new Vector2(1010, 960) : shown.Count == 2 ? new Vector2(930, 860) : new Vector2(780, 860);
 
-            if (many) GridResult(box.rectTransform);
+            // 굵고 선명한 게임 기본 창 틀(window_plain) + 안쪽 장식 테두리
+            var box = UIKit.KitImg(fx, "window_plain", size, "ResultBox");
+            box.rectTransform.Place(0.5f, 0.5f, new Vector2(0, 20), size, new Vector2(0.5f, 0.5f));
+            var deco = UIKit.KitImg(box.transform, "outline", size - new Vector2(36, 36), "InnerLine");
+            deco.rectTransform.Fill(18, 18, 18, 18);
+            deco.color = new Color(0.76f, 0.65f, 0.50f, 0.65f);
+            deco.raycastTarget = false;
+
+            var ribbon = UIKit.KitImg(box.transform, "ribbon_red", new Vector2(580, 114), "Ribbon");
+            ribbon.rectTransform.Place(0.5f, 1, new Vector2(0, 48), new Vector2(580, 114), new Vector2(0.5f, 1));
+            ribbon.raycastTarget = false;
+            var ht = UIKit.Fit(UIKit.Label(ribbon.transform, head, 44, Color.white, TextAnchor.MiddleCenter, 3.5f), 24);
+            ht.rectTransform.Place(0.5f, 0.5f, new Vector2(0, 8), new Vector2(430, 60), new Vector2(0.5f, 0.5f));
+
+            // 보상 칸들을 감싸는 깔끔한 안쪽 트레이 (경계선 + 살짝 진한 양피지 바탕)
+            float trayW = size.x - 62f, trayH = many ? 672f : 576f, trayY = many ? -86f : -92f;
+            var trayBorder = UIKit.Box(box.transform, new Color(0.52f, 0.38f, 0.25f), "ResultTrayBorder");
+            trayBorder.raycastTarget = false;
+            trayBorder.rectTransform.Place(0.5f, 1, new Vector2(0, trayY), new Vector2(trayW, trayH), new Vector2(0.5f, 1));
+            var tray = UIKit.Box(trayBorder.transform, new Color(0.95f, 0.90f, 0.80f), "ResultTray");
+            tray.raycastTarget = false;
+            tray.rectTransform.Fill(4, 4, 4, 4);
+
+            if (many) GridResult(tray.rectTransform);
             else if (shown.Count == 2)
             {
-                ResultCard(box.rectTransform, shown[0], new Vector2(-210, 40), 380);
-                ResultCard(box.rectTransform, shown[1], new Vector2(210, 40), 380);
+                ResultCard(tray.rectTransform, shown[0], new Vector2(-210, 0), 400, 520);
+                ResultCard(tray.rectTransform, shown[1], new Vector2(210, 0), 400, 520);
             }
-            else ResultCard(box.rectTransform, shown[0], new Vector2(0, 40), 540);
+            else ResultCard(tray.rectTransform, shown[0], Vector2.zero, 510, 520);
             ResultCells = shown.Count;
 
             var skinPrize = shown.Find(p => p.NewSkin);
-            float by = 26;
+            float by = many ? 44 : 40;
             var ok = UIKit.ColorBtn(box.transform, new Color(0.85f, 0.6f, 0.25f), new Vector2(320, 112), L.T("확인"), 42, CloseResult);
             ok.name = "ResultOk";
             ((RectTransform)ok.transform).Place(0.5f, 0, new Vector2(skinPrize != null ? -175 : 0, by), new Vector2(320, 112), new Vector2(0.5f, 0));
@@ -700,54 +746,102 @@ namespace KachiGun
             Refresh();
         }
 
-        void ResultCard(RectTransform parent, EventPrize p, Vector2 pos, float h)
+        void ResultCard(RectTransform parent, EventPrize p, Vector2 pos, float w, float h)
         {
-            var c = UIKit.Rect(parent, "Card").Place(0.5f, 0.5f, pos, new Vector2(h * 0.95f, h), new Vector2(0.5f, 0.5f));
-            float ic = h * 0.56f;
-            var glow = UIKit.Img(c, Art.Glow, new Vector2(ic * 1.5f, ic * 1.5f), "CardGlow");
+            var inner = MakeCardFrame(parent, "Card", p.tier, 5f, 6f);
+            var cardRt = (RectTransform)(p.tier != "Common" ? inner.parent.parent : inner.parent);
+            cardRt.Place(0.5f, 0.5f, pos, new Vector2(w, h), new Vector2(0.5f, 0.5f));
+
+            // 등급 배지 (위쪽 가운데)
+            var tagBorder = UIKit.Box(inner, UIKit.Brown, "TierTag");
+            tagBorder.raycastTarget = false;
+            tagBorder.rectTransform.Place(0.5f, 1, new Vector2(0, -16), new Vector2(142, 44), new Vector2(0.5f, 1));
+            var tagFill = UIKit.Box(tagBorder.transform, TierTagBg(p.tier), "Fill");
+            tagFill.raycastTarget = false;
+            tagFill.rectTransform.Fill(3, 3, 3, 3);
+            string tn = L.T(p.tier == "Jackpot" ? "대박" : p.tier == "Rare" ? "희귀" : "일반");
+            var tt = UIKit.Fit(UIKit.Label(tagFill.transform, tn, 26, Color.white, TextAnchor.MiddleCenter, 2), 16);
+            tt.rectTransform.Fill(6, 2, 6, 2);
+
+            // 하단 이름 띠 + 구분 경계선
+            float footH = 144f;
+            var foot = UIKit.Box(inner, TierFoot(p.tier), "Footer");
+            foot.raycastTarget = false;
+            foot.rectTransform.anchorMin = new Vector2(0, 0);
+            foot.rectTransform.anchorMax = new Vector2(1, 0);
+            foot.rectTransform.pivot = new Vector2(0.5f, 0);
+            foot.rectTransform.offsetMin = new Vector2(4, 4);
+            foot.rectTransform.offsetMax = new Vector2(-4, footH);
+            var div = UIKit.Plain(inner, TierDivider(p.tier), "Divider");
+            div.raycastTarget = false;
+            div.rectTransform.anchorMin = new Vector2(0, 0);
+            div.rectTransform.anchorMax = new Vector2(1, 0);
+            div.rectTransform.pivot = new Vector2(0.5f, 0);
+            div.rectTransform.offsetMin = new Vector2(10, footH + 1);
+            div.rectTransform.offsetMax = new Vector2(-10, footH + 4);
+
+            // 아이콘 영역 (등급 빛 + 보상 그림)
+            float ic = w > 440 ? 246f : 210f;
+            var glow = UIKit.Img(inner, Art.Glow, new Vector2(ic * 1.3f, ic * 1.3f), "CardGlow");
             glow.preserveAspect = false; glow.raycastTarget = false;
             var col = TierColor(p.tier);
-            glow.color = new Color(col.r, col.g, col.b, 0.75f);
-            glow.rectTransform.Place(0.5f, 1, new Vector2(0, -ic * 0.56f), new Vector2(ic * 1.5f, ic * 1.5f), new Vector2(0.5f, 0.5f));
-            PrizePic(c, p.type, p.code, new Vector2(0, h * 0.5f - ic * 0.56f), ic, p.dup, p.baseAmount);
-            var nm = UIKit.Fit(UIKit.Label(c, p.label, h > 450 ? 46 : 36, UIKit.Ink, TextAnchor.MiddleCenter, 0), 22);
-            nm.rectTransform.Place(0.5f, 0, new Vector2(0, h * 0.2f), new Vector2(h * 0.95f, 66), new Vector2(0.5f, 0.5f));
+            glow.color = new Color(col.r, col.g, col.b, p.tier == "Common" ? 0.5f : 0.78f);
+            glow.rectTransform.Place(0.5f, 0.5f, new Vector2(0, 44), new Vector2(ic * 1.3f, ic * 1.3f), new Vector2(0.5f, 0.5f));
+            PrizePic(inner, p.type, p.code, new Vector2(0, 44), ic, p.dup, p.baseAmount);
+
+            // 이름 + 안내 문구
             string sub = p.dup ? L.T("이미 있어서 다이아로 받았어요") : p.type == "Skin" ? L.T("컬렉션 코스튬에 등록되었습니다") : p.type == "Supply" ? L.T("컬렉션 보급품에 등록되었습니다") : "";
+            var nm = UIKit.Fit(UIKit.Label(foot.transform, p.label, w > 440 ? 42 : 34, UIKit.Ink, TextAnchor.MiddleCenter, 0), 20);
+            nm.rectTransform.Place(0.5f, 0.5f, new Vector2(0, sub.Length > 0 ? 22 : 0), new Vector2(w - 44, 62), new Vector2(0.5f, 0.5f));
             if (sub.Length > 0)
             {
-                var st = UIKit.Fit(UIKit.Label(c, sub, 28, new Color(0.3f, 0.6f, 0.4f), TextAnchor.MiddleCenter, 0), 18);
-                st.rectTransform.Place(0.5f, 0, new Vector2(0, h * 0.08f), new Vector2(h * 0.95f, 44), new Vector2(0.5f, 0.5f));
+                var st = UIKit.Fit(UIKit.Label(foot.transform, sub, 24, new Color(0.24f, 0.54f, 0.34f), TextAnchor.MiddleCenter, 0), 15);
+                st.rectTransform.Place(0.5f, 0.5f, new Vector2(0, -32), new Vector2(w - 40, 42), new Vector2(0.5f, 0.5f));
             }
         }
 
         void GridResult(RectTransform parent)
         {
             const int perRow = 5;
-            const float cw = 176, chh = 300;
+            const float cw = 174, chh = 308, gapX = 10, gapY = 16;
             for (int i = 0; i < shown.Count; i++)
             {
                 var p = shown[i];
                 int row = i / perRow, col = i % perRow;
-                var cell = UIKit.Box(parent, Color.white, "Cell" + i);
-                cell.raycastTarget = false;
-                cell.rectTransform.Place(0.5f, 1, new Vector2((col - (perRow - 1) * 0.5f) * (cw + 6), -110 - row * (chh + 16)), new Vector2(cw, chh), new Vector2(0.5f, 1));
-                var ln = UIKit.KitImg(cell.transform, "outline", new Vector2(cw, chh), "Line");
-                ln.rectTransform.Fill();
-                ln.color = p.tier == "Common" ? new Color(0.6f, 0.5f, 0.42f) : TierColor(p.tier);
-                ln.raycastTarget = false;
+                var inner = MakeCardFrame(parent, "Cell" + i, p.tier, 4f, 5f);
+                var cellRt = (RectTransform)(p.tier != "Common" ? inner.parent.parent : inner.parent);
+                cellRt.Place(0.5f, 1, new Vector2((col - (perRow - 1) * 0.5f) * (cw + gapX), -16 - row * (chh + gapY)), new Vector2(cw, chh), new Vector2(0.5f, 1));
+
+                // 하단 이름 띠 + 구분 경계선
+                float footH = 98f;
+                var foot = UIKit.Box(inner, TierFoot(p.tier), "Footer");
+                foot.raycastTarget = false;
+                foot.rectTransform.anchorMin = new Vector2(0, 0);
+                foot.rectTransform.anchorMax = new Vector2(1, 0);
+                foot.rectTransform.pivot = new Vector2(0.5f, 0);
+                foot.rectTransform.offsetMin = new Vector2(3, 3);
+                foot.rectTransform.offsetMax = new Vector2(-3, footH);
+                var div = UIKit.Plain(inner, TierDivider(p.tier), "Divider");
+                div.raycastTarget = false;
+                div.rectTransform.anchorMin = new Vector2(0, 0);
+                div.rectTransform.anchorMax = new Vector2(1, 0);
+                div.rectTransform.pivot = new Vector2(0.5f, 0);
+                div.rectTransform.offsetMin = new Vector2(6, footH + 1);
+                div.rectTransform.offsetMax = new Vector2(-6, footH + 4);
+
                 if (p.tier != "Common")
                 {
-                    var g = UIKit.Img(cell.transform, Art.Glow, new Vector2(190, 190), "CellGlow");
+                    var g = UIKit.Img(inner, Art.Glow, new Vector2(148, 148), "CellGlow");
                     g.preserveAspect = false; g.raycastTarget = false;
                     var tc = TierColor(p.tier);
-                    g.color = new Color(tc.r, tc.g, tc.b, 0.7f);
-                    g.rectTransform.Place(0.5f, 1, new Vector2(0, -88), new Vector2(190, 190), new Vector2(0.5f, 0.5f));
+                    g.color = new Color(tc.r, tc.g, tc.b, 0.75f);
+                    g.rectTransform.Place(0.5f, 0.5f, new Vector2(0, 50), new Vector2(148, 148), new Vector2(0.5f, 0.5f));
                 }
-                PrizePic(cell.rectTransform, p.type, p.code, new Vector2(0, 62), 136, p.dup, p.baseAmount);
-                var t = UIKit.Label(cell.transform, p.label, 26, UIKit.Ink, TextAnchor.MiddleCenter, 0);
+                PrizePic(inner, p.type, p.code, new Vector2(0, 50), 132, p.dup, p.baseAmount);
+                var t = UIKit.Label(foot.transform, p.label, 25, UIKit.Ink, TextAnchor.MiddleCenter, 0);
                 t.horizontalOverflow = HorizontalWrapMode.Wrap;
-                t.resizeTextForBestFit = true; t.resizeTextMinSize = 16; t.resizeTextMaxSize = 26;
-                t.rectTransform.Place(0.5f, 0, new Vector2(0, 8), new Vector2(cw - 12, 104), new Vector2(0.5f, 0));
+                t.resizeTextForBestFit = true; t.resizeTextMinSize = 15; t.resizeTextMaxSize = 25;
+                t.rectTransform.Fill(8, 6, 8, 6);
                 t.raycastTarget = false;
             }
         }
@@ -838,6 +932,12 @@ namespace KachiGun
     /// <summary>확률 정보: 상품 전체 확률 + 누적 보상</summary>
     public class EventRatePopup : Popup
     {
+        /// <summary>% 글자 (작은 확률도 보이게 소수 둘째 자리까지)</summary>
+        public static string Pct2(double p) => p.ToString("0.0#", System.Globalization.CultureInfo.InvariantCulture) + "%";
+        /// <summary>열 때마다 지금 값(친구 던전 단계 등)으로 다시 만듦</summary>
+        public override void Open() { for (int i = content.childCount - 1; i >= 0; i--) DestroyImmediate(content.GetChild(i).gameObject); Build(); base.Open(); }
+
+
         protected override Vector2 Size => new(940, 1560);
         protected override string Title => "확률 정보";
         protected override bool PillTitle => true;
@@ -874,6 +974,30 @@ namespace KachiGun
             y -= 10;
             Head(L.T("누적 뽑기 보상 (확정)"));
             foreach (var m in Tables.EventMiles) Line(L.T(m.name), L.F("{0}회", m.pulls), new Color(0.3f, 0.55f, 0.3f));
+            // 11-24 결함 검증 의견 "추천대로": 랜덤 총알 종류별 · 친구 카드 친구별 확률 (뽑을 때와 같은 비중)
+            var grades = new List<int>();
+            foreach (var r in Tables.EventPool) if (r.type == "RandBullet" && !grades.Contains(r.rewardId)) grades.Add(r.rewardId);
+            foreach (int g in grades)
+            {
+                y -= 10;
+                Head(L.F("{0} 랜덤 총알 종류", Tables.GradeName(g)));
+                foreach (var kv in Tables.TypeRates(g)) Line(Tables.WeaponName(kv.Key), Pct2(kv.Value), new Color(0.5f, 0.33f, 0.8f));
+            }
+            var fr = Tables.EventPool.Find(r => r.type == "FriendCards");
+            if (fr != null)
+            {
+                y -= 10;
+                var gm = GameManager.I; var s = SaveData.Cur;
+                int lv = Math.Max(1, s.friendBest);
+                Head(L.T("카피친구 랜덤 카드") + " · " + L.F("친구 던전 Lv.{0} 기준", lv));
+                var pool = gm.FriendOpen ? Tables.FriendsAt(lv) : null;
+                if (pool == null || pool.Count == 0) Line(L.T("친구 던전이 열리기 전"), L.T("다이아") + " " + ShopPopup.GemN(fr.dupGems), new Color(0.25f, 0.5f, 0.7f));
+                else
+                {
+                    double sum = 0; foreach (var f in pool) sum += f.weight;
+                    foreach (var f in pool) Line(L.T(f.name), Pct2(sum > 0 ? f.weight / sum * 100 : 0), new Color(0.25f, 0.5f, 0.7f));
+                }
+            }
             y -= 8;
             var note = UIKit.Label(inner, L.T("이미 가진 코스튬 · 보급품, 아직 열리지 않은 콘텐츠의 상품은 다이아로 대신 지급됩니다."), 26, UIKit.Ink, TextAnchor.UpperLeft, 0);
             note.horizontalOverflow = HorizontalWrapMode.Wrap;

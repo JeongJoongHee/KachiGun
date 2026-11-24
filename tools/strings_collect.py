@@ -37,6 +37,10 @@ SKIP = {'[테스트용 — 에디터에서만 보임]', '다이아 +1000', '골�
 EN = {
     # ---------- 이벤트 1차 (11-24) ----------
     '{0} 랜덤 총알': 'Random {0} Ammo',
+    # 11-24 결함 검증 의견: 확률 정보 (랜덤 총알 종류별 · 친구 카드 친구별 · 상점 SSS [확률])
+    '{0} 랜덤 총알 종류': 'Random {0} Ammo Types', '친구 던전 Lv.{0} 기준': 'at Friend Dungeon Lv.{0}',
+    '친구 던전이 열리기 전': 'Before Friend Dungeon opens', '확률': 'Odds',
+    '등급은 확정, 종류만 위 확률로 정해집니다.': 'The grade is guaranteed; only the type is decided by the odds above.',
     # 1.0.22 업데이트 내용 (tools/notes_1022.py)
     '크리스마스 이벤트 (11-25 ~ 12-15): 미션으로 코인을 모아 산타 뽑기! 산타클로스 코스튬 · 크리스마스 선물 상자':
         'Christmas Event (11/25 - 12/15): Collect coins from missions and pull the Santa gacha! Santa Claus costume · Christmas Gift Box',

@@ -292,6 +292,15 @@ namespace KachiGun
                 if (it.kind == 2 && Iap.FirstBonus(srow)) FirstBadge(rb.transform, b.transform);
                 if (Iap.IsBomb(srow)) Badge(rb.transform, b.transform, L.F("월 {0}회", Iap.BombLimit), Iap.BombMulText(srow) + L.T("배"), "Bomb", it.kind == 3);   // 11-17
                 if (it.kind == 3) UIKit.SetOn(b, false);
+                int rg = Iap.RandGradeOf(srow);
+                if (rg >= 0)
+                {
+                    // 11-24 결함 검증 의견: 랜덤 총알 상품은 종류별 확률 [확률] (이름 · 설명 칸을 줄여 가격 버튼 왼쪽에)
+                    nm.rectTransform.sizeDelta = new Vector2(470, 50); ds.rectTransform.sizeDelta = new Vector2(470, 40);
+                    var rate = UIKit.ColorBtn(rb.transform, new Color(0.55f, 0.36f, 0.22f), new Vector2(110, 64), L.T("확률"), 28, () => { RandBulletRatePopup.Grade = rg; H.Open<RandBulletRatePopup>(); });
+                    rate.name = "RateBtn";
+                    ((RectTransform)rate.transform).Place(1, 0.5f, new Vector2(-256, 0), new Vector2(110, 64), new Vector2(1, 0.5f));
+                }
             }
         }
 
@@ -357,6 +366,38 @@ namespace KachiGun
 
         /// <summary>표의 원화 가격 9900 → "9,900원" (영어 "KRW 9,900")</summary>
         public static string KrwText(string v) => L.F("{0}원", GameManager.Digits(v).ToString("N0", System.Globalization.CultureInfo.InvariantCulture));
+    }
+
+    /// <summary>11-24 결함 검증 의견 "추천대로": 상점 SSS 랜덤 총알 [확률] — 종류별 확률 (뽑을 때와 같은 비중, Tables.TypeRates).
+    /// 상점에 랜덤 총알 상품은 SSS 하나라 등급(Grade)은 처음 열 때 정해짐</summary>
+    public class RandBulletRatePopup : Popup
+    {
+        public static int Grade = 6;
+        protected override Vector2 Size => new(860, 900);
+        protected override string Title => "확률 정보";
+        protected override bool PillTitle => true;
+        /// <summary>열 때마다 지금 값(친구 던전 단계 등)으로 다시 만듦</summary>
+        public override void Open() { for (int i = content.childCount - 1; i >= 0; i--) DestroyImmediate(content.GetChild(i).gameObject); Build(); base.Open(); }
+
+        protected override void Build()
+        {
+            var head = UIKit.Fit(UIKit.Label(content, L.F("{0} 랜덤 총알 종류", Tables.GradeName(Grade)), 36, UIKit.Ink, TextAnchor.MiddleCenter, 0), 22);
+            head.rectTransform.Place(0.5f, 1, new Vector2(0, -6), new Vector2(780, 56), new Vector2(0.5f, 1));
+            float y = -76;
+            foreach (var kv in Tables.TypeRates(Grade))
+            {
+                var r = UIKit.Box(content, new Color(1f, 0.97f, 0.9f), "Line");
+                r.rectTransform.Place(0.5f, 1, new Vector2(0, y), new Vector2(760, 62), new Vector2(0.5f, 1));
+                r.raycastTarget = false;
+                var l = UIKit.Fit(UIKit.Label(r.transform, Tables.WeaponName(kv.Key), 30, UIKit.Ink, TextAnchor.MiddleLeft, 0), 18);
+                l.rectTransform.Place(0, 0.5f, new Vector2(20, 0), new Vector2(500, 50), new Vector2(0, 0.5f));
+                var v = UIKit.Label(r.transform, EventRatePopup.Pct2(kv.Value), 30, new Color(0.5f, 0.33f, 0.8f), TextAnchor.MiddleRight, 0);
+                v.rectTransform.Place(1, 0.5f, new Vector2(-20, 0), new Vector2(200, 50), new Vector2(1, 0.5f));
+                y -= 68;
+            }
+            var note = UIKit.Fit(UIKit.Label(content, L.T("등급은 확정, 종류만 위 확률로 정해집니다."), 26, UIKit.Ink, TextAnchor.MiddleCenter, 0), 16);
+            note.rectTransform.Place(0.5f, 1, new Vector2(0, y - 8), new Vector2(780, 44), new Vector2(0.5f, 1));
+        }
     }
 
     /// <summary>

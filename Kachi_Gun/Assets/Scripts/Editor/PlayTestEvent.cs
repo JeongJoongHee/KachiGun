@@ -117,12 +117,9 @@ namespace KachiGun.EditorTools
             S.statMines = Math.Max(1, S.statMines); S.bossLv = Math.Max(1, S.bossLv); S.friendBest = Math.Max(1, S.friendBest);
             S.mineTickets = 9; S.bossTickets = 9; S.friendTickets = 9;
             GM.SweepMine(); CloseAll();
-            Check(S.eventProg[iMine] == 1, "비밀던전 소탕 = 누적 +1");
-            Check(GM.StartMine() == null && S.eventProg[iMine] == 2, "비밀던전 입장 = 누적 +1");
+            Check(S.eventProg[iMine] == 1 && !GM.EventMissionReady(1, iMine) && GM.EventShowTarget(iMine, 1) == 2, "비밀던전 소탕 = 누적 +1 · 1일차 목표 2번 (1번은 아직) — 11-24 사용자 \"던전은 다 2번\"");
+            Check(GM.StartMine() == null && S.eventProg[iMine] == 2 && GM.EventMissionReady(1, iMine), "비밀던전 입장 = 누적 +1 · 2번 = 1일차 달성");
             GM.ExitDungeon(); yield return Wait(0.2f); CloseAll();
-            Check(!GM.EventMissionReady(1, iMine) && GM.EventShowTarget(iMine, 1) == 3, "1일차 비밀던전 목표 3번 (2번은 아직)");
-            GM.SweepMine(); CloseAll();
-            Check(GM.EventMissionReady(1, iMine), "비밀던전 3번 = 1일차 달성");
             GM.SweepBoss(); CloseAll();
             Check(S.eventProg[iBoss] == 1, "보스 던전 소탕 = 누적 +1");
             Check(GM.StartBossRaid() == null && S.eventProg[iBoss] == 2, "보스 던전 입장 = 누적 +1");
@@ -143,22 +140,22 @@ namespace KachiGun.EditorTools
             Check(GM.EventMissionReady(1, iKill) && GM.EventClaimMission(1, iKill) == null, "지난 일차 미션도 나중에 받을 수 있음");
             for (int i = 0; i < 2000; i++) GM.EventAdd(GameManager.EvKill);
             Check(GM.EventShowValue(iKill, 2) == 2000 && GM.EventMissionReady(2, iKill), "2일차 처치 2,000 (누적 4,000)");
-            // 안 열렸던 던전을 나중에 깨면 1일차부터 / 3 · 6 · 9 … 42
+            // 안 열렸던 던전을 나중에 깨면 1일차부터 / 2 · 4 · 6 ... 28
             S.eventProg[iBoss] = 0;
             Check(!GM.EventMissionReady(1, iBoss), "보스 던전 0번 = 1일차 미달성");
-            S.eventProg[iBoss] = 3;
-            Check(GM.EventMissionReady(1, iBoss) && !GM.EventMissionReady(2, iBoss), "나중에 3번 깨면 1일차부터 달성");
-            S.eventProg[iBoss] = 6;
-            Check(GM.EventMissionReady(2, iBoss) && GM.EventShowTarget(iBoss, 2) == 6 && GM.EventShowTarget(iBoss, 14) == 42, "던전 목표 = 일차 x 3 (2일차 6번 · 14일차 42번)");
+            S.eventProg[iBoss] = 2;
+            Check(GM.EventMissionReady(1, iBoss) && !GM.EventMissionReady(2, iBoss), "나중에 2번 깨면 1일차부터 달성");
+            S.eventProg[iBoss] = 4;
+            Check(GM.EventMissionReady(2, iBoss) && GM.EventShowTarget(iBoss, 2) == 4 && GM.EventShowTarget(iBoss, 14) == 28 && GM.EventShowTarget(iFriend, 14) == 28 && GM.EventShowTarget(iMine, 14) == 28, "던전 목표 = 일차 x 2 (2일차 4번 · 14일차 28번 · 비밀 · 보스 · 친구 모두)");
             pop.TapDay(5);
             Check(pop.SelDay != 5, "안 열린 일차는 고를 수 없음");
             pop.TapDay(2); pop.Refresh();
             Check(pop.SelDay == 2, "일차 칸을 눌러 2일차 보기");
 
-            // 14일차 끝: 접속 14일 · 처치 28,000 · 던전 42번
+            // 14일차 끝: 접속 14일 · 처치 28,000 · 던전 28번
             GameManager.EventClockOverride = start + 13 * 86400 + 60; GM.EventTick();
             S.eventCoins = 0;
-            S.eventProg[iLogin] = 14; S.eventProg[iKill] = 28000; S.eventProg[iMine] = 42; S.eventProg[iBoss] = 42; S.eventProg[iFriend] = 42;
+            S.eventProg[iLogin] = 14; S.eventProg[iKill] = 28000; S.eventProg[iMine] = 28; S.eventProg[iBoss] = 28; S.eventProg[iFriend] = 28;
             for (int d = 0; d < 14; d++) S.eventClaimed[d] = 0;
             for (int d = 1; d <= 14; d++) for (int i = 0; i < 5; i++) GM.EventClaimMission(d, i);
             Check(GM.EventMissionCoins == 70 && S.eventCoins == 70 && !GM.EventMissionDot, "14일차까지 다 받으면 무료 70코인");
@@ -176,6 +173,28 @@ namespace KachiGun.EditorTools
             Check(GM.EventPull(12, got) != null && S.eventCoins == 11 && S.eventPulls == 0, "코인이 모자라면 못 뽑음");
             pop.ShowTab(0); yield return Wait(0.2f);
             Capture("52_event_gacha");
+            {   // 11-24 결함 검증 의견 "추천대로": 확률 정보에 랜덤 총알 종류별 · 친구 카드 친구별 · 상점 SSS 랜덤 총알 [확률]
+                bool sum100 = true;
+                foreach (int g in new[] { 0, 1, 6 }) { double s2 = 0; var tr = Tables.TypeRates(g); foreach (var kv in tr) s2 += kv.Value; sum100 &= tr.Count >= 2 && Math.Abs(s2 - 100) < 1e-6; }
+                var rp2 = HUD.I.Open<EventRatePopup>(); yield return null;
+                string txt = ""; foreach (var t in rp2.GetComponentsInChildren<Text>(true)) txt += t.text + "\n";
+                bool evRates = txt.Contains(L.F("{0} 랜덤 총알 종류", Tables.GradeName(0))) && txt.Contains(L.F("{0} 랜덤 총알 종류", Tables.GradeName(1))) && txt.Contains(L.T("카피친구 랜덤 카드"))
+                               && txt.Contains(Tables.WeaponName(Tables.TypeRates(1)[0].Key));
+                Capture("52b_event_rates");
+                rp2.Close();
+                var sssR = Tables.Shop.Find(x => x.id == HUD.SssId);
+                var shop = HUD.I.Open<ShopPopup>(); shop.ShowTab(sssR.tab); yield return null;
+                Transform rateB = null; foreach (var t in shop.GetComponentsInChildren<Button>(true)) if (t.name == "RateBtn") rateB = t.transform;
+                if (rateB) rateB.GetComponent<Button>().onClick.Invoke();
+                yield return null;
+                var bp = HUD.I.Get<RandBulletRatePopup>();
+                int lines = 0; if (bp) foreach (var t in bp.GetComponentsInChildren<Text>(true)) if (t.text.EndsWith("%")) lines++;
+                bool shopRates = rateB && bp && bp.gameObject.activeSelf && lines == Tables.TypeRates(6).Count;
+                Capture("52c_shop_sss_rates");
+                if (bp) bp.Close(); shop.Close();
+                Check(sum100 && evRates && shopRates, $"확률 표시: 랜덤 총알 종류별(D · C · SSS 합 100%) · 친구 카드 친구별 · 상점 SSS [확률] 창 {lines}종");
+                pop = EventPopup.OpenTab(0);
+            }
             pop.Pull(1);
             Check(pop.Busy && S.eventCoins == 10 && S.eventPulls == 1 && pop.LastPrizes.Count == 1, "1회 뽑기: 코인 -1 · 누적 +1 · 보상 먼저 지급");
             yield return Wait(0.55f);
