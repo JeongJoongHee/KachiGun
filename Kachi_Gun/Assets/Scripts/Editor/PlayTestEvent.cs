@@ -21,9 +21,9 @@ namespace KachiGun.EditorTools
             // ---------- 표 ----------
             Check(e != null && e.on && e.id == "xmas_2026" && e.missionDays == 14 && e.pity == 300 && e.adDaily == 1 && e.gemCost == 100 && e.gemLimit == 300 && e.expireGems == 30,
                   "이벤트 표: 14일차 · 천장 300 · 광고 코인 하루 1 · 코인 = 다이아 100 · 교환 한도 300 · 정산 30");
-            Tables.KstUnix("2026-11-26 00:00", out long start); Tables.KstUnix("2026-12-17 00:00", out long end);
-            Check(e.startUnix == new DateTimeOffset(2026, 11, 25, 15, 0, 0, TimeSpan.Zero).ToUnixTimeSeconds() && e.startUnix == start && e.endUnix == end && end - start == 21 * 86400,
-                  "기간: 한국 시간 11-26 00:00 ~ 12-17 00:00 = 21일");
+            Tables.KstUnix("2026-11-25 00:00", out long start); Tables.KstUnix("2026-12-16 00:00", out long end);
+            Check(e.startUnix == new DateTimeOffset(2026, 11, 24, 15, 0, 0, TimeSpan.Zero).ToUnixTimeSeconds() && e.startUnix == start && e.endUnix == end && end - start == 21 * 86400,
+                  "기간: 한국 시간 11-25 00:00 ~ 12-16 00:00 = 21일 (11-24 밤 사용자 \"11월 25일 시작\")");
             double sum = 0; foreach (var r in Tables.EventPool) sum += r.weight;
             var bb = Tables.EventPool.Find(r => r.id == "ev_p_bul_d"); var bc = Tables.EventPool.Find(r => r.id == "ev_p_bul_c");
             Check(Tables.EventPool.Count == 10 && Math.Abs(sum - 100) < 1e-9 && bb.tier == "Common" && bb.rewardId == 0 && bb.weight == 16 && bc.tier == "Rare" && bc.rewardId == 1 && bc.weight == 8,
@@ -246,6 +246,35 @@ namespace KachiGun.EditorTools
             S.gems = 1e6; S.eventGemCoins = e.gemLimit - 1;
             Check(GM.EventBuyCoins(2) != null && GM.EventBuyCoins(1) == null && GM.EventGemCoinsLeft == 0, $"교환 제한 {e.gemLimit}개");
 
+            // ---------- 11-24 결함 검증: 안 열린 콘텐츠 상품 · 꽉 찬 인벤토리 · 확률 경계값 ----------
+            {
+                var give = typeof(GameManager).GetMethod("EventGive", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+                int best0 = S.bestEver; S.bestEver = 0;   // 유물 · 친구 던전 잠김 (1-2 에서 이벤트를 시작한 사람)
+                bool locked = !GM.RelicOpen && !GM.FriendOpen;
+                double gd = S.gems;
+                var ps = (EventPrize)give.Invoke(GM, new object[] { "Rare", "RiftShards", 0, 60.0, 80.0, "균열의 파편" });
+                var pf = (EventPrize)give.Invoke(GM, new object[] { "Common", "FriendCards", 0, 2.0, 50.0, "카피친구 랜덤 카드" });
+                S.bestEver = best0;
+                var skDup = new EventPrize { type = "Skin", code = 18, dup = true, amount = 1500, baseAmount = 1500 };
+                var tmp = UIKit.Rect(HUD.I.root, "TmpPic");
+                foreach (var p in new[] { ps, pf, skDup }) EventPopup.PrizePic(tmp, p.type, p.code, Vector2.zero, 100, p.dup, p.baseAmount);
+                var pics = tmp.GetComponentsInChildren<Image>(true);
+                string pn = string.Join(" · ", Array.ConvertAll(pics, x => x.sprite ? x.sprite.name.Replace("Event/", "") : "?"));
+                UnityEngine.Object.DestroyImmediate(tmp.gameObject);
+                Check(locked && ps.dup && pf.dup && S.gems - gd == 130 && ps.label.Contains("80") && pf.label.Contains("50")
+                      && pics.Length == 3 && pics[0].sprite.name == "Event/reward_gem_s" && pics[1].sprite.name == "Event/reward_gem_s" && pics[2].sprite.name == "Event/reward_gem_l",
+                      $"안 열린 유물 · 친구 던전 상품 = 다이아 80 · 50 (그림 {pn} — 다이아 알 · 알 · 산타 겹침 1,500 = 주머니)");
+                var sl0 = new List<int>(S.slots); var iv0 = new List<int>(S.inv); var pd0 = new List<int>(S.pendingBullets);
+                for (int i = 0; i < S.slots.Count; i++) if (S.slots[i] < 0) S.slots[i] = 0;
+                for (int i = 0; i < S.inv.Count; i++) if (S.inv[i] < 0) S.inv[i] = 0;
+                var pb = (EventPrize)give.Invoke(GM, new object[] { "Common", "RandBullet", 0, 1.0, 0.0, "D등급 랜덤 총알" });
+                bool waited = S.pendingBullets.Count == pd0.Count + 1 && S.pendingBullets[^1] == pb.code && pb.type == "Bullet" && Tables.GradeOf(pb.code) == 0;
+                S.slots.Clear(); S.slots.AddRange(sl0); S.inv.Clear(); S.inv.AddRange(iv0); S.pendingBullets.Clear(); S.pendingBullets.AddRange(pd0);
+                Check(waited, "장착 칸 · 인벤토리가 꽉 차도 뽑은 총알은 기다림 칸에 (잃지 않음)");
+                Check(GameManager.EventRoll(0) == Tables.EventPool[0] && GameManager.EventRoll(1.0) == Tables.EventPool[^1] && GameManager.EventRoll(0.999999) == Tables.EventPool[^1],
+                      "확률 경계값: 0 = 첫 줄 · 1.0(Random.value 최댓값) = 마지막 줄 (오류 없음)");
+            }
+
             // ---------- 컬렉션 ----------
             S.skins.Remove(18); S.supplies.Remove(26); S.gems = 1e6;
             Check(GM.BuySkin(18) != null && !S.skins.Contains(18) && GM.BuySupply(26) != null && !S.supplies.Contains(26), "이벤트 상품은 다이아로 못 삼");
@@ -298,6 +327,20 @@ namespace KachiGun.EditorTools
             sp = HUD.I.Open<SkinPopup>();
             Check(cellT && cellT.gameObject.activeSelf, "끝난 뒤에도 가진 산타는 그대로");
             sp.Close();
+
+            // 11-24 결함 검증: 다음 빌드에서 표의 Enabled 를 0 으로 꺼도, 참여한 세이브는 끝나면 정산 (전엔 정산이 영영 안 됨)
+            CloseAll();
+            S.eventSettled = false; S.eventCoins = 3; S.gems = 0; e.on = false;
+            GameManager.EventClockOverride = end + 60; GM.EventTick();
+            bool offSettled = S.eventSettled && S.eventCoins == 0 && S.gems == 3 * e.expireGems;
+            e.on = true;
+            Check(offSettled, $"표에서 이벤트를 꺼도 참여한 세이브는 끝나면 정산 (코인 3 = 다이아 {S.gems})");
+            CloseAll();
+            // 끝난 뒤 처음 설치(참여 안 함): 참여 칸을 만들지 않고 아무것도 주지 않음
+            S.eventId = ""; S.eventSettled = false; S.eventCoins = 0; S.gems = 0;
+            GM.EventTick(); HUD.I.Refresh();
+            Check(S.eventId == "" && !GM.EventOn && S.gems == 0 && GM.EventNoticeForTest == null && !evBtn.gameObject.activeSelf, "끝난 뒤 처음 설치: 이벤트 없음 · 정산 창 없음");
+            S.eventId = e.id; S.eventSettled = true;   // 아래 저장 · 읽기 검사는 정산한 세이브로
 
             // ---------- 옛 세이브 ----------
             var oldSave = SaveData.ParseFixed("{\"gold\":5,\"gems\":7,\"inv\":[-1],\"slots\":[0]}");

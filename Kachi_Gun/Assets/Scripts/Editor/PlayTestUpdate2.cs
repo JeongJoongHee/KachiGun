@@ -483,13 +483,13 @@ namespace KachiGun.EditorTools
 
             // ---------- 업데이트 내용 (설정 › [업데이트 내용] · 안 본 판 = 톱니 빨간 점) ----------
             S.iapOnce.RemoveAll(x => x.StartsWith("notes:")); GM.Notify(); yield return Wait(0.2f);
-            Check(Tables.PatchNotes.Count >= 5 && Tables.LatestNotes == "1.0.19" && GM.NotesUnseen && H.GearDotOn, $"업데이트 내용 {Tables.PatchNotes.Count}줄 · 판 {Tables.LatestNotes} · 안 봄 = 설정 톱니 빨간 점");
+            Check(Tables.PatchNotes.Count >= 5 && Tables.LatestNotes == "1.0.22" && GM.NotesUnseen && H.GearDotOn, $"업데이트 내용 {Tables.PatchNotes.Count}줄 · 판 {Tables.LatestNotes} · 안 봄 = 설정 톱니 빨간 점");
             H.Open<SettingsPopup>(); yield return Wait(0.3f);
             Capture("23c_settings_notes");
             H.Open<NotesPopup>(); yield return Wait(0.35f);
             var np = H.Get<NotesPopup>();
-            Check(np && np.gameObject.activeSelf && np.BodyText.Contains("1.0.19") && np.BodyText.Contains(L.T(Tables.PatchNotes[0].text)) && !GM.NotesUnseen,
-                  "[업데이트 내용] 창: 1.0.19 줄들 · 본 뒤엔 빨간 점 꺼짐");
+            Check(np && np.gameObject.activeSelf && np.BodyText.Contains("1.0.22") && np.BodyText.Contains("1.0.19") && np.BodyText.Contains(L.T(Tables.PatchNotes[0].text)) && !GM.NotesUnseen,
+                  "[업데이트 내용] 창: 1.0.22 (맨 위) · 1.0.19 줄들 · 본 뒤엔 빨간 점 꺼짐");
             Capture("23d_notes");
             CloseAll(); yield return Wait(0.2f);
             Check(!H.GearDotOn, "설정 톱니 빨간 점 꺼짐");

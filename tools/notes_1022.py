@@ -1,0 +1,38 @@
+# -*- coding: utf-8 -*-
+"""1.0.22 업데이트 내용 (설정 › [업데이트 내용]) — Table/Notes.xlsx Patch_Notes 맨 위에 줄을 더하고 Patch_Notes.csv 만 다시 씀.
+이미 1.0.22 줄이 있으면 지우고 다시 넣음 (여러 번 돌려도 같음). 영어는 tools/strings_collect.py EN 에 있음 → 이 도구 뒤에 strings_collect.py 를 돌릴 것.
+사용: PYTHONUTF8=1 python tools/notes_1022.py"""
+import io, os, sys
+import openpyxl
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+T = os.path.join(ROOT, 'Kachi_Gun', 'Table')
+TABLES = os.path.join(ROOT, 'Kachi_Gun', 'Assets', 'Resources', 'Tables')
+VER, DATE = '1.0.22', '2026-11'
+NOTE = '위가 새 판 · 맨 위 판 = 안 본 업데이트(설정 톱니 빨간 점) · 글은 String 표로 영어'
+LINES = [
+    '크리스마스 이벤트 (11-25 ~ 12-15): 미션으로 코인을 모아 산타 뽑기! 산타클로스 코스튬 · 크리스마스 선물 상자',
+    '홈 화면에서 SSS 등급 랜덤 총알을 바로 살 수 있어요',
+    '도전 던전에서 좀비가 화면 밖으로 밀려나던 문제를 고쳤어요',
+]
+
+
+def main():
+    p = os.path.join(T, 'Notes.xlsx')
+    wb = openpyxl.load_workbook(p)
+    ws = wb['Patch_Notes']
+    old = [list(r) for r in ws.iter_rows(min_row=2, values_only=True) if r[0] and str(r[0]) != VER]
+    ws.delete_rows(2, ws.max_row)
+    rows = [[VER, DATE, i, t, NOTE] for i, t in enumerate(LINES, 1)] + [list(r[:5]) for r in old]
+    for r in rows: ws.append(r)
+    wb.save(p)
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import xlsx2csv
+    wb = openpyxl.load_workbook(p, data_only=True)
+    text = xlsx2csv.sheet_csv(wb['Patch_Notes'])
+    with io.open(os.path.join(TABLES, 'Patch_Notes.csv'), 'w', encoding='utf-8-sig', newline='') as fp: fp.write(text)
+    print(f'Notes.xlsx · Patch_Notes.csv: {VER} {len(LINES)}줄 + 이전 {len(old)}줄')
+
+
+if __name__ == '__main__':
+    main()

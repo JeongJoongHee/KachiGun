@@ -763,7 +763,7 @@ namespace KachiGun
         /// 정해진 총알 = 등급 색 메달 위에 총알 그림 (tools/event_rewards_art.py)</summary>
         public static void PrizePic(RectTransform parent, string type, int id, Vector2 pos, float size, bool dup = false, double amount = 0)
         {
-            if (dup) { type = "Gems"; amount = 1000; }
+            if (dup) type = "Gems";   // amount = 실제로 받은 다이아 (GiveDup 이 baseAmount 에 넣음 — 11-24 결함 검증: 다이아 50 에 큰 주머니가 나오던 것)
             if (type == "Bullet" || type == "FriendCards" && Tables.Friends.Exists(x => x.id == id))
             {
                 // 바탕(메달 · 카드 판) + 그 위에 총알 · 친구 얼굴

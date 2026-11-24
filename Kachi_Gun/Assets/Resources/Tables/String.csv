@@ -200,13 +200,13 @@ Stage {0} 에서 강화 후 다시 도전,Upgrade at Stage {0} and try again,Gam
 희귀 획득!,Rare Prize!,UI/EventPopup.cs
 획득!,You got it!,UI/EventPopup.cs
 바로 장착,Equip Now,UI/EventPopup.cs
+희귀,Rare,UI/EventPopup.cs
+일반,Common,UI/EventPopup.cs
 이미 있어서 다이아로 받았어요,"Already owned, converted to gems",UI/EventPopup.cs
 컬렉션 코스튬에 등록되었습니다,Added to Collection: Costumes,UI/EventPopup.cs
 컬렉션 보급품에 등록되었습니다,Added to Collection: Supplies,UI/EventPopup.cs
 캡슐 뽑기 확률,Capsule Drop Rates,UI/EventPopup.cs
 {0}장,{0} cards,UI/EventPopup.cs
-희귀,Rare,UI/EventPopup.cs
-일반,Common,UI/EventPopup.cs
 누적 뽑기 보상 (확정),Total Pull Rewards (guaranteed),UI/EventPopup.cs
 "이미 가진 코스튬 · 보급품, 아직 열리지 않은 콘텐츠의 상품은 다이아로 대신 지급됩니다.","Owned costumes or supplies, and prizes for locked content, are given as gems instead.",UI/EventPopup.cs
 다이아 교환,Gem Exchange,UI/EventPopup.cs
@@ -943,6 +943,9 @@ A등급 기본 무기,A Basic Weapon,Event_Milestone.Name
 S등급 기본 무기,S Basic Weapon,Event_Milestone.Name
 SS등급 기본 무기,SS Basic Weapon,Event_Milestone.Name
 SS등급 레이저 무기,SS Laser Weapon,Event_Milestone.Name
+크리스마스 이벤트 (11-25 ~ 12-15): 미션으로 코인을 모아 산타 뽑기! 산타클로스 코스튬 · 크리스마스 선물 상자,Christmas Event (11/25 - 12/15): Collect coins from missions and pull the Santa gacha! Santa Claus costume · Christmas Gift Box,Patch_Notes.Text
+홈 화면에서 SSS 등급 랜덤 총알을 바로 살 수 있어요,Buy Random SSS Ammo right from the home screen,Patch_Notes.Text
+도전 던전에서 좀비가 화면 밖으로 밀려나던 문제를 고쳤어요,Fixed zombies being pushed off screen in the Challenge dungeon,Patch_Notes.Text
 본진 등장! 카피바라 앞 덩굴 울타리를 지키세요 — 무너지면 앞 스테이지로 물러나 다시 준비합니다,New: the Base! Defend the vine fence in front of the capybaras — if it falls you step back a stage to regroup,Patch_Notes.Text
 분대 시너지 (Stage 15-1): SSS 등급 총알 3칸의 탄종 조합으로 10가지 효과,Squad Synergy (Stage 15-1): 10 effects from the bullet types of 3 SSS+ bullets,Patch_Notes.Text
 좀비 도감 · 전술 연구소 (Stage 25-1): 좀비를 잡아 다이아와 연구 포인트를 모으세요,Zombie Codex · Tactics Lab (Stage 25-1): defeat zombies for gems and research points,Patch_Notes.Text

@@ -580,6 +580,16 @@ namespace KachiGun.EditorTools
             CloseAll();
             var ce = GM.StartChallenge();
             Check(ce == null && GM.mode == GameManager.Mode.Challenge, "도전 시작");
+            {   // 11-24 사용자 결함 "도전 던전에서 좀비들이 화면 밖으로 나감": 제자리 좀비는 계속 맞아도 화면 오른쪽 끝 안쪽에 남음
+                var czs = new List<Zombie>(); foreach (var t in Target.All) if (t.Alive && t is Zombie cz0) { cz0.hp = 1e30; czs.Add(cz0); }   // 분대가 쏘는 동안 죽지 않게 (실제로 맞으며 밀림)
+                float edge = Field.I.ViewHalfW - Zombie.StandEdge;
+                if (czs.Count > 0) czs[0].transform.position = new Vector3(edge - 0.05f, czs[0].transform.position.y, czs[0].transform.position.z);
+                for (int k = 0; k < 40; k++) { foreach (var cz2 in czs) if (cz2.Alive) cz2.Hit(1e-9, (Vector2)cz2.transform.position + Vector2.left * 3f); yield return null; }
+                yield return Wait(0.5f);
+                float maxX = float.MinValue; foreach (var cz2 in czs) if (cz2.Alive) maxX = Mathf.Max(maxX, cz2.transform.position.x);
+                foreach (var cz2 in czs) if (cz2.Alive) cz2.hp = cz2.maxHp;   // 원래 체력으로 (이어서 도전 진행)
+                Check(czs.Count > 0 && maxX > float.MinValue && maxX <= edge + 0.01f, $"도전 좀비가 40번 연달아 밀려도 화면 안 (가장 오른쪽 {maxX:0.00} ≤ 화면 끝 안쪽 {edge:0.00})");
+            }
             yield return Wait(2.5f);
             Log($"도전: 남은 {GM.DungeonLeft}/{GM.dungeonTotal}, 시간 {GM.dungeonTime:0.0}");
             Squad.I.ForceMove(new Vector2(2f, 3f));

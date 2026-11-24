@@ -24,8 +24,9 @@ OUT = os.path.join(ROOT, 'Assets', 'Resources', 'Tables')
 CONFIG = [
     ('Event_Id', 'Title', 'Enabled', 'Start_KST', 'End_KST', 'Total_Mission_Days', 'Pity_Target',
      'Ad_Coin_Daily', 'Diamond_Coin_Cost', 'Diamond_Coin_Limit', 'Expire_Gem_Per_Coin'),
-    # 종료 시각은 그 순간부터 끝 (12-17 00:00 KST = 12-16 까지 21일) · 사용자 의견: 하루 당김 · 교환 한도 300
-    ('xmas_2026', '크리스마스 이벤트', 1, '2026-11-26 00:00', '2026-12-17 00:00', 14, 300, 1, 100, 300, 30),
+    # 종료 시각은 그 순간부터 끝 (12-16 00:00 KST = 12-15 까지 21일) · 사용자 의견: 하루 당김 · 교환 한도 300
+    # 11-24 밤 사용자 "시작을 하루 당겨서 11월 25일 시작(KST)" → 21일 그대로 끝도 하루 당김 (11-25 ~ 12-16 00:00)
+    ('xmas_2026', '크리스마스 이벤트', 1, '2026-11-25 00:00', '2026-12-16 00:00', 14, 300, 1, 100, 300, 30),
 ]
 # Target = 일차당 양. Kill: N일차 = 누적 2,000 x N (열린 일차까지만 쌓임) · 던전: N일차 = 누적 3 x N (14일차 42번) · Login: 접속한 날 수
 MISSIONS = [

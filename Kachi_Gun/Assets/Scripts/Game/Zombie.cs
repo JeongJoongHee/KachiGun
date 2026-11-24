@@ -102,7 +102,7 @@ namespace KachiGun
             // 넉백
             if (knock.sqrMagnitude > 0.0001f)
             {
-                transform.position = Field.I.Clamp((Vector2)transform.position + knock * dt, 0.3f);
+                transform.position = KeepIn(Field.I.Clamp((Vector2)transform.position + knock * dt, 0.3f));
                 knock = Vector2.MoveTowards(knock, Vector2.zero, dt * 10f);
             }
 
@@ -369,7 +369,9 @@ namespace KachiGun
             const float fall = 0.2f;
             if (knock.sqrMagnitude > 0.0001f)
             {
-                transform.position += (Vector3)(knock * dt);
+                var kp = transform.position + (Vector3)(knock * dt);
+                if (standStill) kp.x = Mathf.Min(kp.x, Field.I.ViewHalfW - StandEdge);
+                transform.position = kp;
                 knock = Vector2.MoveTowards(knock, Vector2.zero, dt * 8f);
             }
             float y, sy;
@@ -432,6 +434,11 @@ namespace KachiGun
                     GameManager.I.Damage(t, dmg, c, 1, false, GameManager.SrcExplode);
             blastBuf.Clear();
         }
+
+        /// <summary>11-24 도전 던전 결함 "좀비들이 화면 밖으로 나감": 제자리 좀비(던전)는 화면 오른쪽 끝 안쪽까지만 밀림.
+        /// Field.Clamp 의 오른쪽 한계는 좀비가 나오는 화면 밖 자리(+1.6칸)라, 걸어 돌아오지 않는 던전 좀비는 계속 맞으면 밖으로 밀려 나간 채 남았음</summary>
+        Vector2 KeepIn(Vector2 p) { if (standStill) p.x = Mathf.Min(p.x, Field.I.ViewHalfW - StandEdge); return p; }
+        public const float StandEdge = 0.8f;   // = Field.RandomRoad 의 가장 먼 자리 (화면 끝 - 0.8)
 
         public override void Hit(double dmg, Vector2 from, bool knock = true)
         {

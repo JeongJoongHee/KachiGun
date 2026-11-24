@@ -37,6 +37,11 @@ SKIP = {'[테스트용 — 에디터에서만 보임]', '다이아 +1000', '골�
 EN = {
     # ---------- 이벤트 1차 (11-24) ----------
     '{0} 랜덤 총알': 'Random {0} Ammo',
+    # 1.0.22 업데이트 내용 (tools/notes_1022.py)
+    '크리스마스 이벤트 (11-25 ~ 12-15): 미션으로 코인을 모아 산타 뽑기! 산타클로스 코스튬 · 크리스마스 선물 상자':
+        'Christmas Event (11/25 - 12/15): Collect coins from missions and pull the Santa gacha! Santa Claus costume · Christmas Gift Box',
+    '홈 화면에서 SSS 등급 랜덤 총알을 바로 살 수 있어요': 'Buy Random SSS Ammo right from the home screen',
+    '도전 던전에서 좀비가 화면 밖으로 밀려나던 문제를 고쳤어요': 'Fixed zombies being pushed off screen in the Challenge dungeon',
     'D등급 랜덤 총알': 'Random D Ammo', '{0}일차는 {1}일 뒤에 열려요': 'Day {0} opens in {1} day(s)',
     '앞 일차를 다 깨지 않아도 매일 다음 일차가 열려요': 'A new day opens daily, even if earlier days are unfinished',
     '14일차까지 모두 열렸어요': 'All 14 days are open', '내일 접속': 'Tomorrow', '내일 접속하면 달성돼요': 'Log in tomorrow to complete',

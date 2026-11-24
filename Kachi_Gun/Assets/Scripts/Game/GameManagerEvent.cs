@@ -17,7 +17,7 @@ namespace KachiGun
 
     /// <summary>
     /// 11-24 이벤트 1차: 크리스마스 산타 뽑기 (이벤트/이벤트_1차_기획서 + 사용자 의견).
-    /// 11-26 00:00 ~ 12-17 00:00 (한국 시간) · 미션 14일차(매일 한 일차씩 열림 · 앞 일차를 다 깨지 않아도 넘어감 · 일차당 5개 = 코인 5) · 코인 1개 = 뽑기 1번 · 누적 30/70/150/250/300 보상 ·
+    /// 11-25 00:00 ~ 12-16 00:00 (한국 시간 · 11-24 밤 하루 당김) · 미션 14일차(매일 한 일차씩 열림 · 앞 일차를 다 깨지 않아도 넘어감 · 일차당 5개 = 코인 5) · 코인 1개 = 뽑기 1번 · 누적 30/70/150/250/300 보상 ·
     /// 광고 코인 하루 1개 · 다이아 100 = 코인 1개 · 끝나면 안 쓴 코인 1개 = 다이아 30 (받지 않은 미션 · 누적 보상도 같이 넣어 줌).
     /// 값은 전부 Table/Event.xlsx
     /// </summary>
@@ -102,9 +102,10 @@ namespace KachiGun
         public void EventTick()
         {
             var e = Ev;
-            if (e == null || !e.on) return;
+            if (e == null) return;
+            // 11-24 결함 검증: 표에서 이벤트를 꺼도(Enabled 0) 참여한 세이브는 끝 시각이 지나면 정산 — 안 하면 코인 · 안 받은 보상이 다음 이벤트까지 묶임
             if (S.eventId == e.id && !S.eventSettled && EventNow >= e.endUnix) EventSettle();
-            if (!EventOn) { EventShowNotice(); return; }
+            if (!e.on || !EventOn) { EventShowNotice(); return; }
             if (S.eventId != e.id) EventBegin();
             RefreshEventAd();
             EventMarkLogin();
@@ -320,7 +321,7 @@ namespace KachiGun
         {
             S.gems += gems;
             p.dup = true;
-            p.amount = gems;
+            p.amount = p.baseAmount = gems;   // 11-24 결함 검증: 그림 단계도 실제 다이아로 (파편 80 · 카드 50 = 다이아 알 · 산타 1,500 = 주머니)
             p.label = L.T("다이아") + " " + ShopPopup.GemN(gems);
         }
 
