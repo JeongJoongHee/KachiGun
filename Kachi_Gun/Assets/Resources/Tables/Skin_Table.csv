@@ -1,19 +1,20 @@
-﻿Id,Name,Recommended_Chapter,Price_Gems,Cum_Price_Gems,Atk_Add_Pct,Atk_Bonus (%),Spd_Add_Pct,Spd_Bonus (%),Gold_Add_Pct,Gold_Bonus (%),Cum_Atk_Bonus (%),Cum_Spd_Bonus (%),Cum_Gold_Bonus (%),Total_Atk_Mul,Total_Spd_Mul,Total_Gold_Mul,Char_Sprite,Gun_Sprite,Rig_File,Impl_Status
-0,기본 카피,1,0,0,0,0,0,0,0,0,0,0,0,1,1,1,Char/skin_00,Char/gun_00,Art/Rig/c_00,구현 완료 (Skin.csv)
-1,밀짚모자,1,1900,1900,21,21,13,13,7,7,21,13,7,1.21,1.13,1.07,Char/skin_01,Char/gun_01,Art/Rig/c_01,구현 완료 (Skin.csv)
-2,천사 날개,10,3900,5800,21,42,13,26,6,13,63,39,20,1.63,1.39,1.2,Char/skin_02,Char/gun_02,Art/Rig/c_02,구현 완료 (Skin.csv)
-3,새싹,15,5800,11600,21,63,14,40,7,20,126,79,40,2.26,1.79,1.4,Char/skin_03,Char/gun_03,Art/Rig/c_03,구현 완료 (Skin.csv)
-4,꿀꿀 돼지,20,7800,19400,21,84,13,53,6,26,210,132,66,3.1,2.32,1.66,Char/skin_04,Char/gun_04,Art/Rig/c_04,구현 완료 (Skin.csv)
-5,악어 잠옷,25,9700,29100,21,105,13,66,7,33,315,198,99,4.15,2.98,1.99,Char/skin_05,Char/gun_05,Art/Rig/c_05,구현 완료 (Skin.csv)
-6,원시인,30,11700,40800,22,127,13,79,7,40,442,277,139,5.42,3.77,2.39,Char/skin_06,Char/gun_06,Art/Rig/c_06,구현 완료 (Skin.csv)
-7,검은 두건,35,13600,54400,21,148,13,92,6,46,590,369,185,6.9,4.69,2.85,Char/skin_07,Char/gun_07,Art/Rig/c_07,구현 완료 (Skin.csv)
-8,그림자 망토,40,15600,70000,21,169,13,105,7,53,759,474,238,8.59,5.74,3.38,Char/skin_08,Char/gun_08,Art/Rig/c_08,구현 완료 (Skin.csv)
-9,공룡 잠옷,45,17500,87500,21,190,14,119,6,59,949,593,297,10.49,6.93,3.97,Char/skin_09,Char/gun_09,Art/Rig/c_09,구현 완료 (Skin.csv)
-10,모험가 배낭,50,19500,107000,21,211,13,132,7,66,1160,725,363,12.6,8.25,4.63,Char/skin_10,Char/gun_10,Art/Rig/c_10,구현 완료 (Skin.csv)
-11,박쥐 날개,55,23400,130400,21,232,13,145,7,73,1392,870,436,14.92,9.7,5.36,Char/skin_11,Char/gun_11,Art/Rig/c_11,구현 완료 (Skin.csv)
-12,멜빵바지,60,27300,157700,21,253,13,158,6,79,1645,1028,515,17.45,11.28,6.15,Char/skin_12,Char/gun_12,Art/Rig/c_12,구현 완료 (Skin.csv)
-13,꼬꼬 잠옷,65,31200,188900,21,274,13,171,7,86,1919,1199,601,20.19,12.99,7.01,Char/skin_13,Char/gun_13,Art/Rig/c_13,구현 완료 (Skin.csv)
-14,빨간 망토,70,35100,224000,21,295,14,185,6,92,2214,1384,693,23.14,14.84,7.93,Char/skin_14,Char/gun_14,Art/Rig/c_14,구현 완료 (Skin.csv)
-15,상어 잠옷,75,39000,263000,21,316,13,198,7,99,2530,1582,792,26.3,16.82,8.92,Char/skin_15,Char/gun_15,Art/Rig/c_15,구현 완료 (Skin.csv)
-16,줄무늬 고양이,80,42900,305900,22,338,13,211,6,105,2868,1793,897,29.68,18.93,9.97,Char/skin_16,Char/gun_16,Art/Rig/c_16,구현 완료 (Skin.csv)
-17,해적 선장,85,46800,352700,42,380,16,227,14,119,3248,2020,1016,33.48,21.2,11.16,Char/skin_17,Char/gun_17,Art/Rig/c_17,구현 완료 (10-20 Skin_17 그림)
+﻿Id,Name,Recommended_Chapter,Price_Gems,Cum_Price_Gems,Atk_Add_Pct,Atk_Bonus (%),Spd_Add_Pct,Spd_Bonus (%),Gold_Add_Pct,Gold_Bonus (%),Cum_Atk_Bonus (%),Cum_Spd_Bonus (%),Cum_Gold_Bonus (%),Total_Atk_Mul,Total_Spd_Mul,Total_Gold_Mul,Char_Sprite,Gun_Sprite,Rig_File,Impl_Status,Acquire_Type
+0,기본 카피,1,0,0,0,0,0,0,0,0,0,0,0,1,1,1,Char/skin_00,Char/gun_00,Art/Rig/c_00,구현 완료 (Skin.csv),Gems
+1,밀짚모자,1,1900,1900,21,21,13,13,7,7,21,13,7,1.21,1.13,1.07,Char/skin_01,Char/gun_01,Art/Rig/c_01,구현 완료 (Skin.csv),Gems
+2,천사 날개,10,3900,5800,21,42,13,26,6,13,63,39,20,1.63,1.39,1.2,Char/skin_02,Char/gun_02,Art/Rig/c_02,구현 완료 (Skin.csv),Gems
+3,새싹,15,5800,11600,21,63,14,40,7,20,126,79,40,2.26,1.79,1.4,Char/skin_03,Char/gun_03,Art/Rig/c_03,구현 완료 (Skin.csv),Gems
+4,꿀꿀 돼지,20,7800,19400,21,84,13,53,6,26,210,132,66,3.1,2.32,1.66,Char/skin_04,Char/gun_04,Art/Rig/c_04,구현 완료 (Skin.csv),Gems
+5,악어 잠옷,25,9700,29100,21,105,13,66,7,33,315,198,99,4.15,2.98,1.99,Char/skin_05,Char/gun_05,Art/Rig/c_05,구현 완료 (Skin.csv),Gems
+6,원시인,30,11700,40800,22,127,13,79,7,40,442,277,139,5.42,3.77,2.39,Char/skin_06,Char/gun_06,Art/Rig/c_06,구현 완료 (Skin.csv),Gems
+7,검은 두건,35,13600,54400,21,148,13,92,6,46,590,369,185,6.9,4.69,2.85,Char/skin_07,Char/gun_07,Art/Rig/c_07,구현 완료 (Skin.csv),Gems
+8,그림자 망토,40,15600,70000,21,169,13,105,7,53,759,474,238,8.59,5.74,3.38,Char/skin_08,Char/gun_08,Art/Rig/c_08,구현 완료 (Skin.csv),Gems
+9,공룡 잠옷,45,17500,87500,21,190,14,119,6,59,949,593,297,10.49,6.93,3.97,Char/skin_09,Char/gun_09,Art/Rig/c_09,구현 완료 (Skin.csv),Gems
+10,모험가 배낭,50,19500,107000,21,211,13,132,7,66,1160,725,363,12.6,8.25,4.63,Char/skin_10,Char/gun_10,Art/Rig/c_10,구현 완료 (Skin.csv),Gems
+11,박쥐 날개,55,23400,130400,21,232,13,145,7,73,1392,870,436,14.92,9.7,5.36,Char/skin_11,Char/gun_11,Art/Rig/c_11,구현 완료 (Skin.csv),Gems
+12,멜빵바지,60,27300,157700,21,253,13,158,6,79,1645,1028,515,17.45,11.28,6.15,Char/skin_12,Char/gun_12,Art/Rig/c_12,구현 완료 (Skin.csv),Gems
+13,꼬꼬 잠옷,65,31200,188900,21,274,13,171,7,86,1919,1199,601,20.19,12.99,7.01,Char/skin_13,Char/gun_13,Art/Rig/c_13,구현 완료 (Skin.csv),Gems
+14,빨간 망토,70,35100,224000,21,295,14,185,6,92,2214,1384,693,23.14,14.84,7.93,Char/skin_14,Char/gun_14,Art/Rig/c_14,구현 완료 (Skin.csv),Gems
+15,상어 잠옷,75,39000,263000,21,316,13,198,7,99,2530,1582,792,26.3,16.82,8.92,Char/skin_15,Char/gun_15,Art/Rig/c_15,구현 완료 (Skin.csv),Gems
+16,줄무늬 고양이,80,42900,305900,22,338,13,211,6,105,2868,1793,897,29.68,18.93,9.97,Char/skin_16,Char/gun_16,Art/Rig/c_16,구현 완료 (Skin.csv),Gems
+17,해적 선장,85,46800,352700,42,380,16,227,14,119,3248,2020,1016,33.48,21.2,11.16,Char/skin_17,Char/gun_17,Art/Rig/c_17,구현 완료 (10-20 Skin_17 그림),Gems
+18,산타클로스,1,0,,80,80,40,40,20,20,,,,,,,Char/skin_18,Char/gun_18,Art/Rig/c_18,이벤트 1차 (11-24),Event

@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>이벤트 1차 적용 결과</title>
+<style>
+:root{
+  --bg:#fbf7ef;
+  --fg:#3b281c;
+  --mut:#7a6a5c;
+  --line:#e3d8c6;
+  --card:#ffffff;
+  --acc:#b83b32;
+  --acc2:#6f4526;
+  --soft:#f5ede0;
+  --ok-bg:#f4faec;
+  --ok-bd:#9cc47e;
+  --warn-bg:#fff6e6;
+  --warn-bd:#f0cf96;
+  --mint:#2d9e77;
+  --rare:#3b82c4;
+  --epic:#8a4cc4;
+  --leg:#c94538;
+  --red:#c44536;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);
+  color:var(--fg);
+  font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;
+  margin:0;
+  padding:20px 16px 72px;
+  line-height:1.65;
+}
+main{max-width:1060px;margin:0 auto}
+header{margin-bottom:14px}
+h1{font-size:26px;margin:0 0 6px;letter-spacing:-0.3px}
+h2{
+  font-size:20px;
+  margin:36px 0 12px;
+  padding-bottom:6px;
+  border-bottom:2px solid var(--line);
+  color:var(--acc2);
+  scroll-margin-top:90px;
+}
+h3{font-size:16.5px;margin:20px 0 8px;color:var(--acc)}
+p{margin:8px 0}
+.mut{color:var(--mut);font-size:13.5px}
+code{
+  background:#f1e8d8;
+  color:#5c3518;
+  padding:2px 6px;
+  border-radius:5px;
+  font-family:Consolas,"Courier New",monospace;
+  font-size:13px;
+}
+pre{
+  background:#2d241e;
+  color:#f5ece1;
+  padding:14px 16px;
+  border-radius:10px;
+  overflow-x:auto;
+  font-family:Consolas,"Courier New",monospace;
+  font-size:13px;
+  line-height:1.55;
+  margin:10px 0;
+}
+#bar{
+  position:sticky;top:0;z-index:10;
+  background:rgba(251,247,239,0.96);
+  backdrop-filter:blur(4px);
+  padding:10px 0 8px;
+  border-bottom:1px solid var(--line);
+  margin-bottom:18px;
+}
+.nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.nav a{
+  text-decoration:none;color:var(--acc2);
+  background:var(--card);border:1px solid var(--line);
+  padding:4px 10px;border-radius:999px;font-size:13px;font-weight:700;
+  transition:background .15s,color .15s;
+}
+.nav a:hover{background:var(--acc);color:#fff;border-color:var(--acc)}
+.statline{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:13px;color:var(--mut)}
+.box{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:14px 18px;
+  margin:12px 0;
+}
+.box.warn{background:var(--warn-bg);border-color:var(--warn-bd)}
+.box.ok{background:var(--ok-bg);border-color:var(--ok-bd)}
+.meta-pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.pill{
+  display:inline-block;padding:3px 10px;border-radius:999px;
+  font-size:12.5px;font-weight:700;background:var(--soft);color:var(--acc2);
+  border:1px solid var(--line);
+}
+.badge{
+  display:inline-block;padding:2px 8px;border-radius:6px;
+  font-size:12px;font-weight:700;color:#fff;
+}
+.b-jackpot{background:var(--leg)}
+.b-rare{background:var(--epic)}
+.b-common{background:var(--rare)}
+.b-event{background:var(--mint)}
+table{
+  border-collapse:collapse;width:100%;background:var(--card);
+  border:1px solid var(--line);border-radius:10px;overflow:hidden;
+  margin:10px 0;font-size:14px;
+}
+th,td{border-bottom:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}
+th{background:var(--soft);color:var(--acc2);font-weight:700}
+tr:last-child td{border-bottom:none}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.ctr{text-align:center}
+
+.flow{
+  display:flex;flex-wrap:wrap;align-items:center;gap:8px;
+  background:var(--card);border:1px solid var(--line);
+  border-radius:12px;padding:16px;margin:12px 0;
+}
+.fstep{
+  flex:1 1 150px;background:var(--soft);border:1.5px solid var(--line);
+  border-radius:10px;padding:10px 12px;text-align:center;
+}
+.fstep b{display:block;color:var(--acc2);font-size:14px;margin-bottom:3px}
+.fstep span{font-size:12.5px;color:var(--mut)}
+.farr{font-size:20px;font-weight:900;color:var(--acc)}
+
+.pbar{display:flex;height:26px;border-radius:8px;overflow:hidden;border:2px solid var(--fg);margin:10px 0}
+.pbar div{display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700;white-space:nowrap}
+
+.gallery{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(175px,1fr));
+  gap:12px;
+  margin:14px 0;
+}
+.card-art{
+  background:var(--card);border:1px solid var(--line);
+  border-radius:12px;padding:10px;text-align:center;
+  display:flex;flex-direction:column;justify-content:space-between;
+}
+.card-art .thumb{
+  height:145px;display:flex;align-items:center;justify-content:center;
+  background:repeating-conic-gradient(#f5ede0 0% 25%, #fffaf0 0% 50%) 50% / 16px 16px;
+  border-radius:8px;padding:8px;margin-bottom:8px;
+}
+.card-art img{max-width:100%;max-height:130px;object-fit:contain}
+.card-art .nm{font-weight:700;font-size:13.5px;color:var(--fg)}
+.card-art .sub{font-size:11.5px;color:var(--mut);margin-top:2px;word-break:break-all}
+.sheet-box{
+  background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center;margin:14px 0;
+}
+.sheet-box img{max-width:100%;border-radius:8px;border:1px solid var(--line)}
+
+.mockups{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+  gap:14px;
+  margin:14px 0;
+}
+.mock-card{
+  background:var(--card);border:1px solid var(--line);
+  border-radius:14px;padding:10px;text-align:center;
+  display:flex;flex-direction:column;gap:8px;
+}
+.mock-card a{display:block;text-decoration:none}
+.mock-card img{
+  width:100%;border-radius:10px;border:2px solid var(--fg);
+  display:block;transition:transform .15s;
+}
+.mock-card img:hover{transform:scale(1.015)}
+.mock-card .mt{font-weight:700;font-size:14px;color:var(--acc2)}
+.mock-card .md{font-size:12.5px;color:var(--mut);line-height:1.45}
+
+.tl{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:12px 0}
+.tl-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.tl-card .t{font-size:12px;font-weight:700;color:#fff;background:var(--acc);display:inline-block;padding:2px 8px;border-radius:999px;margin-bottom:6px}
+.tl-card h4{margin:0 0 6px;font-size:15px;color:var(--acc2)}
+.tl-card p{font-size:13px;margin:0;color:var(--fg)}
+
+/* Interactive Checklist & Section Feedback (compatible with tools/todo_checks.py) */
+ul.todo{list-style:none;padding:0;margin:10px 0}
+ul.todo>li{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:13px 15px;
+  margin:12px 0;
+  transition:border-color .15s,background .15s;
+}
+ul.todo.sec-fb{margin:10px 0 6px}
+ul.todo.sec-fb>li{
+  background:#fdfaf3;
+  border:1px dashed #d6c3a5;
+  border-radius:12px;
+  padding:10px 14px;
+  margin:8px 0 0;
+}
+ul.todo>li.checked{border-color:var(--ok-bd);background:var(--ok-bg);border-style:solid}
+.row{display:flex;align-items:flex-start;gap:10px}
+.row label{flex:1;display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.row input[type="checkbox"]{width:20px;height:20px;margin-top:2px;flex:none;accent-color:#6aa84f}
+.row label>span{display:block;font-size:14.5px}
+.row label>span b.it{display:block;font-size:15.5px;color:var(--fg);margin-bottom:2px}
+ul.todo.sec-fb .row label>span{font-size:13.5px;color:var(--acc2);font-weight:700}
+.pen{
+  border:1px solid var(--line);
+  background:#faf5ea;
+  border-radius:8px;
+  font-size:12.5px;
+  padding:2px 9px;
+  cursor:pointer;
+  color:var(--fg);
+  flex:none;
+}
+li.has-note .pen{background:#fde9c8;border-color:#e5b870}
+.notebox{display:block;margin-top:8px}
+li.collapsed .notebox{display:none}
+.notebox textarea{
+  width:100%;
+  min-height:54px;
+  border:1px solid var(--line);
+  border-radius:8px;
+  padding:7px 10px;
+  font:inherit;
+  font-size:13.8px;
+  background:#ffffff;
+  resize:vertical;
+}
+li.has-note .notebox textarea{border-color:#e0b46c;background:#fffdf7}
+.hint{font-size:11.5px;color:var(--mut);margin-top:2px}
+
+.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin:12px 0}
+.shots figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px}
+.shots img{width:100%;display:block;border-radius:6px}
+.shots figcaption{font-size:13px;text-align:center;padding:6px 2px 2px;color:var(--acc2);font-weight:700}
+.t{width:100%;border-collapse:collapse;background:#fff;font-size:14px;margin:10px 0}
+.t th,.t td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+.t th{background:var(--soft);white-space:nowrap}
+.rec{display:block;margin-top:3px;color:var(--mint);font-weight:700}
+</style></head>
+<body><main>
+<header>
+<h1>이벤트 1차 적용 결과: 크리스마스 산타 뽑기</h1>
+<p>기획서와 의견 15개를 게임에 넣었습니다. 자동 시험 492줄을 오류 없이 통과했고, 아직 폰과 스토어에는 나가지 않았습니다.</p>
+</header>
+<div id="bar"><span id="stat">체크 0 / 0 · 의견 0</span></div>
+
+<h2>1. 먼저 정할 것</h2>
+<ul class="todo">
+<li data-id="d-release"><label><input type="checkbox"><span><b class="it">언제 출시할까요? (이벤트 시작 11-27 00:00)</b>이벤트는 앱 안에 들어 있어 22번 빌드가 스토어에 나가야 보입니다. 구글 검토가 늦으면 시작일에 못 볼 수 있고, 종료일(12-18 00:00)은 그대로입니다.<span class="rec">추천: 오늘 22번 AAB를 굽고 내부 테스트 후 바로 프로덕션 제출</span></span></label></li>
+<li data-id="d-lock"><label><input type="checkbox"><span><b class="it">던전이 안 열린 유저의 미션은 어떻게 할까요?</b>지금은 5개를 다 받아야 다음 일차가 열립니다. 친구 던전 2-1, 비밀던전 4-1, 보스 던전 10-1 전의 유저는 1일차에서 멈춥니다.<span class="rec">추천: 아직 안 열린 던전 미션은 달성으로 처리</span></span></label></li>
+<li data-id="d-bullet"><label><input type="checkbox"><span><b class="it">일반 캡슐 B 총알 16% · 희귀 캡슐 C 총알 8%가 맞나요?</b>의견대로 넣었습니다. 게임에서는 B가 C보다 높은 등급이라, 일반 캡슐이 희귀 캡슐보다 좋은 총알을 더 자주 줍니다.<span class="rec">추천: 의도한 값이면 그대로, 아니면 표의 두 줄만 바꿈</span></span></label></li>
+<li data-id="d-limit"><label><input type="checkbox"><span><b class="it">다이아 → 코인 교환 한도 250개로 둘까요?</b>의견에 한도가 없어 기획서의 250개를 넣었습니다. 미션 70 + 광고 21 = 무료 91코인이고, 300회까지 남은 209코인은 다이아 20,900입니다.<span class="rec">추천: 250개 유지 (0으로 바꾸면 제한 없음)</span></span></label></li>
+</ul>
+
+<h2>2. 게임 화면</h2>
+<div class="shots"><figure><img src="적용_캡처/50_event_hud.jpg" alt="전투 화면: 미션 아래 가로 줄" loading="lazy"><figcaption>전투 화면: 미션 아래 가로 줄</figcaption></figure>
+<figure><img src="적용_캡처/52_event_gacha.jpg" alt="뽑기통" loading="lazy"><figcaption>뽑기통</figcaption></figure>
+<figure><img src="적용_캡처/51_event_missions.jpg" alt="이벤트 미션" loading="lazy"><figcaption>이벤트 미션</figcaption></figure>
+<figure><img src="적용_캡처/55_event_result10.jpg" alt="10회 뽑기 결과" loading="lazy"><figcaption>10회 뽑기 결과</figcaption></figure>
+<figure><img src="적용_캡처/56_event_santa.jpg" alt="산타클로스 착용" loading="lazy"><figcaption>산타클로스 착용</figcaption></figure>
+<figure><img src="적용_캡처/57_event_collection.jpg" alt="컬렉션: 이벤트 획득" loading="lazy"><figcaption>컬렉션: 이벤트 획득</figcaption></figure>
+<figure><img src="적용_캡처/58_event_settle.jpg" alt="종료 정산" loading="lazy"><figcaption>종료 정산</figcaption></figure>
+<figure><img src="적용_캡처/en_11_event_rates.jpg" alt="확률 정보 (영어 화면)" loading="lazy"><figcaption>확률 정보 (영어 화면)</figcaption></figure></div>
+<ul class="todo sec-fb"><li data-id="sec-screens"><label><input type="checkbox"><span>✎ [게임 화면] 확인 / 의견</span></label></li></ul>
+
+<h2>3. 적용한 값</h2>
+<table class="t">
+<tr><th>기간</th><td>한국 시간 2026-11-27 00:00 ~ 2026-12-18 00:00 (21일)</td></tr>
+<tr><th>미션</th><td>1~14일차, 하루 5개 · 접속 / 좀비 2,000마리 / 비밀던전 2회 / 보스 던전 2회 / 친구 던전 2회 · 미션당 코인 1개</td></tr>
+<tr><th>코인</th><td>광고 하루 1개 · 다이아 100 = 코인 1개 · 종료 때 남은 코인 1개 = 다이아 30</td></tr>
+<tr><th>산타클로스</th><td>공격력 +80% · 공격속도 +40% · 금전 +20%</td></tr>
+<tr><th>크리스마스 선물 상자</th><td>공격력 +10% · 속도 +2.5% · 금전 +5% · 보스 +2.5%</td></tr>
+<tr><th>뽑기 확률</th><td>산타 0.5 · 상자 1.0 · 다이아 150 4.5 · 파편 60 6.0 · C 총알 8.0 · 다이아 40 18.0 · 친구 카드 2장 16.0 · B 총알 16.0 · 골드 상자 10.0 · 골드 주머니 20.0 (%)</td></tr>
+<tr><th>누적 보상</th><td>30회 A 기본 · 70회 S 기본 · 150회 SS 기본 · 250회 SS 레이저 · 300회 산타 + 선물 상자</td></tr>
+</table>
+<p>값은 <code>Kachi_Gun/Table/Event.xlsx</code>에서 바꿀 수 있습니다.</p>
+<ul class="todo sec-fb"><li data-id="sec-values"><label><input type="checkbox"><span>✎ [적용한 값] 확인 / 의견</span></label></li></ul>
+
+<h2>4. 의견을 이렇게 해석했습니다</h2>
+<table class="t">
+<tr><th>미션 아이콘 밑 이벤트 상품 가로 배치</th><td>미션 아래 한 줄에 [이벤트] [산타클로스] [선물 상자]를 놓았습니다. 어느 것을 눌러도 이벤트 창이 열립니다.</td></tr>
+<tr><th>코스튬 UI는 이벤트 기간만</th><td>기간 중에는 "이벤트 획득"으로 보입니다. 끝나면 안 가진 사람의 목록에서 사라지고, 가진 사람은 그대로 보유합니다.</td></tr>
+<tr><th>개봉 효과</th><td>시안의 방사형 줄무늬 빛은 욱일기처럼 보일 수 있어 둥근 빛으로 바꿨습니다.</td></tr>
+<tr><th>종료 때 안 받은 보상</th><td>달성하고 안 받은 미션과 누적 보상은 자동으로 넣어 줍니다. 미션 코인은 다이아 30으로 정산됩니다.</td></tr>
+</table>
+<ul class="todo sec-fb"><li data-id="sec-reading"><label><input type="checkbox"><span>✎ [해석] 확인 / 의견</span></label></li></ul>
+
+<h2>5. 전체 의견</h2>
+<ul class="todo"><li data-id="d-etc"><label><input type="checkbox"><span><b class="it">추가로 고칠 점</b>화면 · 연출 · 수치에 대한 의견을 적어 주세요.</span></label></li></ul>
+
+<script>
+(function(){
+  // 저장 형식: {"c":{항목id:true}, "n":{항목id:"의견"}} — python tools/todo_checks.py 이벤트/이벤트_1차_적용.html 로 읽음
+  var KEY='kachigun-event1apply-1124', st={c:{},n:{}};
+  try{ var v=JSON.parse(localStorage.getItem(KEY)||'{}'); st.c=v.c||{}; st.n=v.n||{}; }catch(e){}
+  var items=document.querySelectorAll('ul.todo > li[data-id]');
+  function save(){ try{ localStorage.setItem(KEY,JSON.stringify(st)); }catch(e){} stat(); }
+  function stat(){
+    var c=0,n=0;
+    items.forEach(function(li){
+      if(st.c[li.dataset.id]) c++;
+      if((st.n[li.dataset.id]||'').trim()) n++;
+    });
+    document.getElementById('stat').textContent='체크 '+c+' / '+items.length+' · 의견 '+n+'  (이 브라우저에 자동 저장 → "체크했어" 라고 알려 주세요)';
+  }
+  items.forEach(function(li){
+    var id=li.dataset.id, label=li.querySelector('label'), cb=li.querySelector('input');
+    var row=document.createElement('div'); row.className='row'; li.insertBefore(row,label); row.appendChild(label);
+    var pen=document.createElement('button'); pen.type='button'; pen.className='pen'; pen.textContent='접기'; row.appendChild(pen);
+    var box=document.createElement('div'); box.className='notebox';
+    var ta=document.createElement('textarea'); ta.placeholder='이 항목에 대한 수정 의견이나 아이디어를 자유롭게 적어 주세요...';
+    var hint=document.createElement('div'); hint.className='hint'; hint.textContent='입력하는 대로 이 브라우저에 자동 저장됩니다.';
+    box.appendChild(ta); box.appendChild(hint); li.appendChild(box);
+    cb.checked=!!st.c[id]; ta.value=st.n[id]||''; li.classList.toggle('checked',cb.checked);
+    function mark(){
+      var has=!!ta.value.trim();
+      li.classList.toggle('has-note',has);
+      pen.textContent=li.classList.contains('collapsed')?(has?'✎ 의견 보기':'✎ 의견 쓰기'):'접기';
+    }
+    mark();
+    cb.addEventListener('change',function(){ st.c[id]=cb.checked; li.classList.toggle('checked',cb.checked); save(); });
+    ta.addEventListener('input',function(){ if(ta.value.trim()) st.n[id]=ta.value; else delete st.n[id]; mark(); save(); });
+    pen.addEventListener('click',function(){ li.classList.toggle('collapsed'); mark(); if(!li.classList.contains('collapsed')) ta.focus(); });
+  });
+  stat();
+})();
+</script>
+</main></body></html>

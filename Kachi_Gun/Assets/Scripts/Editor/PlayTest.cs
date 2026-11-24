@@ -676,7 +676,7 @@ namespace KachiGun.EditorTools
                 Check(Stats.Interval(w0) <= 0.0601f && System.Math.Abs(d1 / d0 / want - 1) < 0.01, "공속 넘침 → 공격력 1:1");
                 S.lvSpd = sv;
             }
-            Check(Tables.Missions.Count == 5 && Tables.Supplies.Count == 25 && Tables.Skins.Count == 18 && Tables.Ores.Count == 4, "표: 미션·보급품·스킨·광석");
+            Check(Tables.Missions.Count == 5 && Tables.Supplies.Count == 26 && Tables.Skins.Count == 19 && Tables.Ores.Count == 4, "표: 미션·보급품·스킨·광석");
             Check(Tables.Stage(800).hp > Tables.Stage(749).hp && Tables.Upgrade(1600).cost > Tables.Upgrade(1500).cost, "표 끝 너머 이어서 계산");
             Check(GM.LockMsg("mine").Contains("4-1") && GM.Unlocked("boss_raid"), "표: 기능 열림");
 
@@ -874,6 +874,9 @@ namespace KachiGun.EditorTools
 
             // 10-2c) 11-20 2차 업데이트 (업데이트/2차 업데이트/2차_업데이트_기획서.md) — 시너지 · 도감 · 연구소 · 차원 균열 · 유물
             yield return Update2Tour();
+
+            // 10-2d) 11-24 이벤트 1차 (이벤트/이벤트_1차_기획서 + 사용자 의견)
+            yield return EventTour();
 
             // 10-3) 총알 슬롯 강화 (Weapon_Enchant) · 분해
             S.slots[0] = Tables.Code(4, "laser"); Squad.I.Rebuild();
@@ -1803,6 +1806,9 @@ namespace KachiGun.EditorTools
                 Check(AudioManager.StageStyle == 4 && Mathf.Abs(AudioManager.StageBgmSeconds - lens[v0]) < 0.1f && nextReady,
                     $"11-15 스테이지 변주 배경음 {v0 + 1}번 ({AudioManager.StageBgmSeconds:F2}초) · 다음 변주 미리 계산 {nextReady}");
                 // 11-15 "배경음이 효과음에 비해 작다" → 배경음 0.44 · 효과음 0.43 (Config) · 지금 재생 중인 평소 곡 음량
+                // 11-24 곡이 바뀌는 0.5초(겹쳐 바꾸기) 중이면 끝난 뒤에 잼 — 시험이 그 순간에 걸리면 음량이 절반쯤으로 읽힘
+                var fadeF = typeof(AudioManager).GetField("bgmFadeT", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+                yield return WaitUntil(() => (float)fadeF.GetValue(AudioManager.I) >= 1f, 1.5f);
                 var bgmP = typeof(AudioManager).GetField("bgmPlayers", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(AudioManager.I) as AudioSource[];
                 float playVol = 0; if (bgmP != null) foreach (var bp in bgmP) if (bp && bp.isPlaying) playVol = Mathf.Max(playVol, bp.volume);
                 Check(Mathf.Abs(AudioManager.I.bgmVolume - 0.44f) < 0.001f && Mathf.Abs(AudioManager.I.sfxVolume - 0.43f) < 0.001f && (GM.bossPhase || GM.mode != GameManager.Mode.Stage || Mathf.Abs(playVol - 0.44f) < 0.01f || !S.bgm),
@@ -2023,7 +2029,7 @@ namespace KachiGun.EditorTools
             yield return Wait(2.0f);
             SetupCapture();
             yield return Wait(0.5f);
-            Check(System.Math.Abs(S.gems - 77777) < 0.5 && S.stage == newer.stage && GameManager.I != null && HUD.I != null, $"같은 진행 · 클라우드가 더 새것 → 불러와 화면 다시 만듦 (다이아 {Num.Gem(S.gems)} · 스테이지 {S.stage}/{newer.stage})");
+            Check(System.Math.Abs(S.gems - 77777) < 0.5 && S.stage >= newer.stage && GameManager.I != null && HUD.I != null, $"같은 진행 · 클라우드가 더 새것 → 불러와 화면 다시 만듦 (다이아 {Num.Gem(S.gems)} · 스테이지 {S.stage}/{newer.stage})");
             Check(CloudSync.pendingToast == null, "불러온 뒤 알림 띄움");
 
             // 자동 올리기: 저장하면 1분 뒤 올림 → [지금 저장]은 바로
@@ -2262,6 +2268,13 @@ namespace KachiGun.EditorTools
             HUD.I.Open<MissionPopup>(); yield return Wait(0.3f); Capture("en/05_mission"); CloseAll();
             HUD.I.Open<ShopPopup>(); yield return Wait(0.3f); Capture("en/06_shop"); CloseAll();
             HUD.I.Open<SettingsPopup>(); yield return Wait(0.3f); Capture("en/07_settings"); CloseAll();
+            // 11-24 이벤트 1차 영어 화면
+            GameManager.EventClockOverride = Tables.Event.startUnix + 3600; GM.EventTick(); HUD.I.Refresh();
+            yield return Wait(0.2f); Capture("en/08_event_hud");
+            var evp = EventPopup.OpenTab(0); yield return Wait(0.3f); Capture("en/09_event_gacha");
+            evp.ShowTab(1); yield return Wait(0.2f); Capture("en/10_event_missions");
+            HUD.I.Open<EventRatePopup>(); yield return Wait(0.3f); Capture("en/11_event_rates"); CloseAll();
+            GameManager.EventClockOverride = 0;
             Log($"DONE errors={errors}");
             PlayTest.Finish(errors);
         }

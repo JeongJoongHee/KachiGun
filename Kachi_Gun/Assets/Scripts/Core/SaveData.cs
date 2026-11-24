@@ -77,6 +77,17 @@ namespace KachiGun
         public List<int> relicSlots = new();     // 장착 4칸 (유물 줄 번호, -1 = 빈칸)
         public const int RelicSlotCount = 4, ResearchSlotCount = 5;
 
+        // 11-24 이벤트 1차: 크리스마스 산타 뽑기 (세이브 판 6) — 이벤트 Id 가 바뀌면 처음부터 (GameManagerEvent)
+        public string eventId = "";              // 참여 중인 이벤트 Id
+        public int eventCoins, eventPulls;       // 가진 코인 · 누적 뽑기
+        public int eventDayIdx = 1;              // 지금 미션 일차 (1~14, 15 = 다 끝냄)
+        public List<int> eventProg = new();      // 지금 일차 미션 진행도 [Event_Mission 줄 순서]
+        public List<int> eventClaimed = new();   // [같은 자리] 받음 1 · 안 받음 0
+        public List<int> eventMile = new();      // 받은 누적 보상의 뽑기 수 (30 · 70 · 150 · 250 · 300)
+        public int eventAdUsed, eventGemCoins;   // 오늘 광고로 받은 코인 · 다이아로 바꾼 코인 합
+        public string eventAdDay = "";           // eventAdUsed 를 마지막으로 채운 날 (yyyyMMdd)
+        public bool eventSettled;                // 끝난 뒤 정산함 (다시 열리지 않음)
+
         // 방치 보상 (11-04): 저장할 때마다 시각을 남김 → 다시 켜거나 백그라운드에서 돌아오면 비운 시간만큼 골드
         public long lastSeen;                    // 마지막 저장 시각 (유닉스 초, 0 = 아직 없음)
         [NonSerialized] public long loadedLastSeen;   // 켤 때 읽은 값 (켜자마자 저장해도 안 사라지게)
@@ -99,8 +110,8 @@ namespace KachiGun
 
         // 11-12 세이브 판 번호: 세이브 칸을 더하거나 뜻을 바꾸면 Version 을 +1 (PlayTest 가 칸 목록 지문 FieldSig 로 잊지 않게 잡아 줌).
         //   옛 판 앱은 모르는 칸을 읽을 때 버리므로, 클라우드에서 더 높은 판의 세이브를 만나면 받지도 올리지도 않고 업데이트 안내만 (CloudSync.TooNew)
-        public const int Version = 5;            // 2 = 11-12 쿠폰 칸(coupons) · 3 = 11-13 1회 한정 상품(iapOnce) · 기다리는 총알(pendingBullets) · 4 = 11-18 카피친구 · 5 = 11-20 도감 · 연구소 · 균열 · 유물
-        public const uint FieldSig = 1829998599;   // 11-20 판 5 도감 · 연구소 · 균열 · 유물 칸 (2차 수정: 연구 장착 researchEq · 무료 파편 shardAdUsed — 판 5 는 아직 안 나가서 번호 그대로) (11-18 판 4 = 3628762232)   // 11-18 판 4 카피친구 · 친구 던전 · 무료 총알 칸 (11-13 판 3 = 861651913)    // 11-13 iapOnce · pendingBullets · starterSeenAt 칸 (판 3 은 12번이 처음이라 판 번호 그대로 · 11-12 coupons 2593409011)
+        public const int Version = 6;            // 6 = 11-24 이벤트 1차 · 2 = 11-12 쿠폰 칸(coupons) · 3 = 11-13 1회 한정 상품(iapOnce) · 기다리는 총알(pendingBullets) · 4 = 11-18 카피친구 · 5 = 11-20 도감 · 연구소 · 균열 · 유물
+        public const uint FieldSig = 1161989218;   // 11-24 판 6 이벤트 1차 칸 (11-20 판 5 = 1829998599) · 11-20 판 5 도감 · 연구소 · 균열 · 유물 칸 (2차 수정: 연구 장착 researchEq · 무료 파편 shardAdUsed — 판 5 는 아직 안 나가서 번호 그대로) (11-18 판 4 = 3628762232)   // 11-18 판 4 카피친구 · 친구 던전 · 무료 총알 칸 (11-13 판 3 = 861651913)    // 11-13 iapOnce · pendingBullets · starterSeenAt 칸 (판 3 은 12번이 처음이라 판 번호 그대로 · 11-12 coupons 2593409011)
         public int ver;   // 4 = 11-18 카피친구 · 친구 던전 (friendLv · friendCards · friendBest …)                          // 이 세이브를 마지막으로 쓴 앱의 세이브 판 (0 = 판 번호가 없던 1.0.8 까지)
 
         // 11-12 방치 보상 창을 띄워 놓고 못 받은 시간(초) — 창이 뜬 채로 앱이 꺼져도 다음에 켤 때 이어서 줌 (받으면 0)
@@ -224,6 +235,21 @@ namespace KachiGun
             if (Tables.Weapons.Count > 0) pendingBullets.RemoveAll(c => c < 0 || !ValidCode(c));
             DeliverPending();
             FixUpdate2();
+            FixEvent();
+        }
+
+        /// <summary>11-24 이벤트 칸 정리 (옛 세이브 = 빈 값 · 미션 줄 수에 맞춤)</summary>
+        void FixEvent()
+        {
+            eventId ??= ""; eventAdDay ??= ""; eventProg ??= new(); eventClaimed ??= new(); eventMile ??= new();
+            eventCoins = Math.Max(0, eventCoins); eventPulls = Math.Max(0, eventPulls); eventAdUsed = Math.Max(0, eventAdUsed); eventGemCoins = Math.Max(0, eventGemCoins);
+            int days = Tables.Event != null ? Tables.Event.missionDays : 14, n = Tables.EventMissions.Count;
+            eventDayIdx = Mathf.Clamp(eventDayIdx, 1, days + 1);
+            while (eventProg.Count < n) eventProg.Add(0);
+            while (eventClaimed.Count < n) eventClaimed.Add(0);
+            if (eventProg.Count > n) eventProg.RemoveRange(n, eventProg.Count - n);
+            if (eventClaimed.Count > n) eventClaimed.RemoveRange(n, eventClaimed.Count - n);
+            for (int i = 0; i < n; i++) { eventProg[i] = Mathf.Clamp(eventProg[i], 0, Tables.EventMissions[i].target); eventClaimed[i] = eventClaimed[i] != 0 ? 1 : 0; }
         }
 
         /// <summary>11-20 2차 업데이트 칸 정리 (옛 세이브 = 빈 목록으로 시작 · 나란한 목록 길이 맞춤 · 값 범위)</summary>

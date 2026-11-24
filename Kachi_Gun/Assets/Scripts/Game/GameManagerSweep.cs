@@ -48,6 +48,7 @@ namespace KachiGun
             if (S.mineTickets <= 0) return L.T("오늘 티켓을 다 썼습니다");
             double g = MineSweepReward;
             S.mineTickets--; S.statMines++;
+            EventAdd(EvMine);
             S.gems += g;
             SweepDone(L.T("비밀던전"), L.T("다이아") + " +" + Num.Gem(g));
             return null;
@@ -63,6 +64,7 @@ namespace KachiGun
             var row = Tables.BossRaid(S.bossLv - 1);
             double g = BossSweepReward;
             S.bossTickets--; S.statBossKills++;
+            EventAdd(EvBoss);
             CodexAdd(Tables.Zombie(string.IsNullOrEmpty(row.bossId) ? "ogre" : row.bossId));
             S.gems += g;
             SweepDone(L.F("보스 던전 Lv.{0}", S.bossLv), L.T("다이아") + " +" + Num.Gem(g));
@@ -77,6 +79,7 @@ namespace KachiGun
             if (FriendTickets > 0) S.friendTickets--;
             else if (FriendAdLeft > 0) S.friendAdUsed++;   // 광고 제거 = 광고 입장도 광고 없이
             else return L.T("오늘 입장을 다 썼습니다");
+            EventAdd(EvFriend);
             int lv = S.friendBest;
             var cards = RollFriendCards(lv);
             GiveFriendCards(cards, lv);

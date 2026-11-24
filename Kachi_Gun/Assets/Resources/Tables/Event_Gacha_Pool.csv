@@ -1,0 +1,11 @@
+﻿Id,Tier,Name,Reward_Type,Reward_Id,Amount,Weight,Dup_Gems
+ev_p_skin,Jackpot,산타클로스,Skin,18,1,0.5,1500
+ev_p_supply,Jackpot,크리스마스 선물 상자,Supply,26,1,1,1000
+ev_p_gem_l,Rare,다이아 (대),Gems,0,150,4.5,0
+ev_p_shard,Rare,균열의 파편,RiftShards,0,60,6,80
+ev_p_bul_c,Rare,C등급 랜덤 총알,RandBullet,1,1,8,0
+ev_p_gem_s,Common,다이아 (소),Gems,0,40,18,0
+ev_p_friend,Common,카피친구 랜덤 카드,FriendCards,0,2,16,50
+ev_p_bul_b,Common,B등급 랜덤 총알,RandBullet,2,1,16,0
+ev_p_gold_l,Common,골드 상자,GoldKills,0,800,10,0
+ev_p_gold_s,Common,골드 주머니,GoldKills,0,300,20,0

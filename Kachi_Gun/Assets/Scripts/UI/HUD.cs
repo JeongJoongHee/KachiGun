@@ -25,6 +25,10 @@ namespace KachiGun
         Button ecoBtn, missionBtn, quitBtn, autoBtn, bossBtn;
         Text autoState;
         GameObject missionDot;
+        // 11-24 이벤트 1차: 미션 아래 가로 한 줄 = [이벤트] [산타클로스] [선물 상자] (사용자 의견 "미션 아이콘 밑에 이벤트 상품을 가로로")
+        RectTransform eventRow;
+        GameObject eventDot, eventSkinCheck, eventSupplyCheck;
+        Text eventDays;
         // 11-13 SS급 미사일탄 990원 바로 사기 (미션 아래) — 리본 "단 1번!" · 금색 판 + 미사일 + SS · 별 딱지 "1회 구매" · "SS 총알 지급" · 가격
         RectTransform starterRoot, starterPulse, starterRibbon, starterBurst;
         Button starterBtn;
@@ -166,6 +170,7 @@ namespace KachiGun
             // 누르면 바로 구매(폰 = 구글 결제창 · 에디터 = 가짜 결제 확인 창). 사면 · 결제가 꺼진 폰이면 숨김 (RefreshStarter)
             BuildStarter();
             BuildBomb();
+            BuildEventRow();
 
             // 자동강화 (오른쪽 맨 아래 = 절전모드 밑). 10-30: 안 가졌으면 구매(auto_upgrade), 가졌으면 켜기/끄기.
             // 폰에서 결제가 꺼져 있고(라이선스 키 없음·상품 없음) 안 가졌으면 숨김
@@ -604,6 +609,7 @@ namespace KachiGun
             missionDot.SetActive(GM.AnyMissionReady);
             RefreshStarter();
             RefreshBomb();
+            RefreshEventRow();
             ecoBtn.gameObject.SetActive(GM.Unlocked("eco") && GM.mode == GameManager.Mode.Stage);
             buffAtk.gameObject.SetActive(buffOpen);
             buffGold.gameObject.SetActive(buffOpen);
@@ -665,6 +671,54 @@ namespace KachiGun
             var row = Tables.Shop.Find(x => x.id == "auto_upgrade");
             bool show = GM.mode == GameManager.Mode.Stage && (S.autoUpgrade || Iap.CanSell(row));
             if (autoBtn.gameObject.activeSelf != show) autoBtn.gameObject.SetActive(show);
+        }
+
+        /// <summary>11-24 이벤트 줄: 미션 아래 (y -512) 왼쪽부터 [이벤트 D-N] · 상품 2칸 — 어느 것을 눌러도 이벤트 창</summary>
+        void BuildEventRow()
+        {
+            eventRow = UIKit.Rect(root, "EventRow").Place(0, 1, new Vector2(24, -512), new Vector2(340, 130), new Vector2(0, 1));
+            var b = UIKit.TileBtn(eventRow, Art.Get("Event/icon_event"), new Vector2(88, 94), 0.8f, () => EventPopup.OpenTab(0), "EventBtn");
+            ((RectTransform)b.transform).Place(0, 1, Vector2.zero, new Vector2(88, 94), new Vector2(0, 1));
+            var el = UIKit.Fit(UIKit.Label(b.transform, L.T("이벤트"), 26, Color.white, TextAnchor.MiddleCenter, 2), 16);
+            el.rectTransform.Place(0.5f, 0, new Vector2(0, -10), new Vector2(120, 32), new Vector2(0.5f, 0.5f));
+            eventDays = UIKit.Label(b.transform, "", 22, UIKit.Gold, TextAnchor.MiddleCenter, 2);
+            eventDays.rectTransform.Place(0.5f, 0, new Vector2(0, -36), new Vector2(120, 26), new Vector2(0.5f, 0.5f));
+            var dot = UIKit.KitImg(b.transform, "badge", new Vector2(34, 34), "Dot");
+            dot.rectTransform.Place(1, 1, new Vector2(8, 8), new Vector2(34, 34), new Vector2(1, 1));
+            eventDot = dot.gameObject;
+            eventSkinCheck = EventPrizeTile(0, Art.Char(Art.ArtSkin(18))[4], L.T("산타클로스"));
+            var sup = Tables.Supplies.Find(x => x.IsEvent);
+            eventSupplyCheck = EventPrizeTile(1, sup != null ? SupplyPopup.Icon(sup) : Art.Get("Event/event_coin"), L.T("선물 상자"));
+            eventRow.gameObject.SetActive(false);
+        }
+
+        GameObject EventPrizeTile(int i, Sprite icon, string label)
+        {
+            var t = UIKit.TileBtn(eventRow, icon, new Vector2(88, 94), 0.82f, () => EventPopup.OpenTab(0), "EventPrize" + i);
+            ((RectTransform)t.transform).Place(0, 1, new Vector2(112 + i * 112, 0), new Vector2(88, 94), new Vector2(0, 1));
+            var l = UIKit.Fit(UIKit.Label(t.transform, label, 24, Color.white, TextAnchor.MiddleCenter, 2), 14);
+            l.rectTransform.Place(0.5f, 0, new Vector2(0, -10), new Vector2(112, 32), new Vector2(0.5f, 0.5f));
+            var ck = UIKit.KitImg(t.transform, "i_check_w", new Vector2(44, 44), "Check");
+            ck.color = new Color(0.5f, 0.88f, 0.38f);
+            ck.raycastTarget = false;
+            ck.rectTransform.Place(1, 1, new Vector2(6, 6), new Vector2(44, 44), new Vector2(1, 1));
+            ck.gameObject.SetActive(false);
+            return ck.gameObject;
+        }
+
+        /// <summary>스테이지 화면 + 미션 열림 + 이벤트 기간 (던전 안에선 숨김)</summary>
+        void RefreshEventRow()
+        {
+            if (!eventRow) return;
+            bool show = GM.mode == GameManager.Mode.Stage && GM.MenuOpen && GM.EventOn;
+            if (eventRow.gameObject.activeSelf != show) eventRow.gameObject.SetActive(show);
+            if (!show) return;
+            string d = "D-" + GM.EventDaysLeft;
+            if (eventDays.text != d) eventDays.text = d;
+            eventDot.SetActive(GM.EventDot);
+            eventSkinCheck.SetActive(S.skins.Contains(18));
+            var sup = Tables.Supplies.Find(x => x.IsEvent);
+            eventSupplyCheck.SetActive(sup != null && S.supplies.Contains(sup.id));
         }
 
         /// <summary>11-13 SS급 미사일탄 아이콘 (사용자 "단 1번 · 1회 구매 · SS 총알 지급 · 노출될 때 강조를 강하게").
@@ -901,7 +955,12 @@ namespace KachiGun
         public void Msg(string err) { if (!string.IsNullOrEmpty(err)) Toast(err); }
 
         /// <summary>스테이지·보스·던전 알림 = 색 글자 토스트</summary>
-        public void Banner(string s, Color c) => ShowToast(s, c, 1.8f, true);
+        public void Banner(string s, Color c)
+        {
+            var ep = Get<EventPopup>();
+            if (ep && ep.Busy) return;   // 11-24 캡슐 연출 · 결과 창 위에 "Stage 4-5" 글자가 겹치지 않게
+            ShowToast(s, c, 1.8f, true);
+        }
 
         /// <summary>11-14 요청_05: 스테이지·보스 알림이 가운데 카피바라 말풍선과 겹침 → 맨 위 카피바라 머리(그림 위 끝)보다
         /// Banner_Capy_Gap 만큼 위 (알림 판 높이 100 의 아래 끝 기준). 분대가 없으면 예전 자리</summary>

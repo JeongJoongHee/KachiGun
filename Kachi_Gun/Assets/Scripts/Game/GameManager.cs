@@ -50,6 +50,7 @@ namespace KachiGun
             BaseWall.Ensure();   // 11-20 본진
             StageChanged += AudioManager.RefreshBgm;
             StageChanged?.Invoke();
+            EventTick();   // 11-24 이벤트 1차: 참여 시작 · 끝났으면 정산
             StartCoroutine(OfflineAtStart());
         }
 
@@ -66,7 +67,7 @@ namespace KachiGun
             saveT += Time.unscaledDeltaTime;
             if (saveT > 5f) { saveT = 0; S.Save(false); }   // 11-08: 자동 저장은 메모리에만 (저장소 쓰기는 30초마다 · 나갈 때 바로)
             dailyT += Time.unscaledDeltaTime;
-            if (dailyT > 10f) { dailyT = 0; S.RefreshDaily(); S.ClampTimers(); CheckAttend(false); }   // 켜 둔 채 날이 바뀜 → 창이 없을 때 출석 창
+            if (dailyT > 10f) { dailyT = 0; S.RefreshDaily(); S.ClampTimers(); CheckAttend(false); EventTick(); }   // 켜 둔 채 날이 바뀜 → 창이 없을 때 출석 창
 
             switch (mode)
             {
@@ -627,6 +628,7 @@ namespace KachiGun
             if (t is Zombie z)
             {
                 S.statKills++;
+                EventAdd(EvKill);           // 11-24 이벤트 미션: 어디서 잡아도
                 CodexAdd(z.row);            // 11-20 좀비 도감: 어디서 잡아도
                 if (mode != Mode.Mine) CorpseBlast(z);   // 11-20 연쇄 폭발
                 if (mode == Mode.Rift) { RiftKilled(); return; }
@@ -869,6 +871,7 @@ namespace KachiGun
             var r = Tables.Supplies.Find(x => x.id == id);
             if (r == null) return "";
             if (S.supplies.Contains(id)) return L.T("이미 가진 보급품입니다");
+            if (r.IsEvent) return L.T("이벤트에서만 얻을 수 있습니다");
             if (BestChapter < r.unlockChapter) return L.F("챕터 {0} 에서 열립니다", r.unlockChapter);
             if (S.gems < r.cost) return L.T("다이아가 부족합니다");
             S.gems -= r.cost;
@@ -1001,6 +1004,7 @@ namespace KachiGun
             var r = Tables.Skins.Find(x => x.id == id);
             if (r == null) return "";
             if (S.skins.Contains(id)) { S.skin = id; Squad.I.SetSkin(id); Notify(); return null; }
+            if (r.IsEvent) return L.T("이벤트에서만 얻을 수 있습니다");
             if (S.gems < r.price) return L.T("다이아가 부족합니다");
             S.gems -= r.price;
             S.skins.Add(id);
@@ -1200,6 +1204,7 @@ namespace KachiGun
             friendNextT = 0;
             friendReward.Clear();
             dungeonTotal = Math.Max(1, Tables.Ci("FriendDgn_Bosses"));
+            EventAdd(EvFriend);   // 11-24 입장(무료 · 광고)할 때 셈
             S.SaveSoon();
             SpawnFriendBoss();
             HUD.I?.Banner(L.F("친구 던전 Lv.{0}", lv), new Color(1f, 0.8f, 0.45f));
@@ -1318,6 +1323,7 @@ namespace KachiGun
             if (S.mineTickets <= 0) return L.T("오늘 티켓을 다 썼습니다");
             S.mineTickets--;
             S.statMines++;
+            EventAdd(EvMine);
             BeginDungeon(Mode.Mine, Tables.Cf("MineTime"));
             dungeonGems = 0;
             mineDoneT = 0;
@@ -1336,6 +1342,7 @@ namespace KachiGun
             S.RefreshDaily();
             if (S.bossTickets <= 0) return L.T("오늘 티켓을 다 썼습니다");
             S.bossTickets--;
+            EventAdd(EvBoss);
             var row = Tables.BossRaid(S.bossLv);
             BeginDungeon(Mode.Boss, row.time);
             var r = Tables.Zombie(string.IsNullOrEmpty(row.bossId) ? "ogre" : row.bossId);

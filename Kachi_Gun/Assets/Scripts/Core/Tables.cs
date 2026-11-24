@@ -15,7 +15,7 @@ namespace KachiGun
     }
     public class GradeRow { public int idx; public string name; public Color color; public int maxEnchant; public double enchantMul = 1, salvage; }
     public class BulletRow { public string type, kind, sprite, icon; public float speed, maxSpeed, accel, turn, hitBonus, rangeBonus, jitter; }
-    public class SkinRow { public int id, recChapter; public string name, sprite; public double price, atk, spd, gold; }
+    public class SkinRow { public int id, recChapter; public string name, sprite, acquire; public double price, atk, spd, gold; public bool IsEvent => acquire == "Event"; }   // 11-24 acquire = Acquire_Type (Event = 이벤트에서만 얻음)
     public class ZombieRow
     {
         public string id, name; public double hpMul, goldMul; public int minChapter;
@@ -49,7 +49,7 @@ namespace KachiGun
     public class ShopRow { public int index, tab; public string id, category, name, desc, priceType, priceValue, reward, tabName; public double bonusGems; }   // 11-17 tab · tabName = 상점 탭 (Tab · Tab_Name 칸)
     public class UnlockRow { public string id, name, type, lockMsg, bannerMsg, introText;   // introText = 11-20 열릴 때 카피바라 안내 (UnlockIntroPopup)
         public int stageIdx; public double value; }
-    public class SupplyRow { public int id, unlockChapter; public string grade, name, icon; public double cost, atk, spd, gold, boss; }   // icon = Supply 표 Icon 칸 (Art/Supply/ 의 그림 이름, 10-24)
+    public class SupplyRow { public int id, unlockChapter; public string grade, name, icon, acquire; public double cost, atk, spd, gold, boss; public bool IsEvent => acquire == "Event"; }   // icon = Supply 표 Icon 칸 (Art/Supply/ 의 그림 이름, 10-24)
     public class EnchantRow { public int lv; public double gems, gold, atk, spd, boss, rate; }
     /// <summary>11-18 카피친구 (Friend.xlsx Friend_List): stat = Atk · Spd · Gold · Boss, 효과 = bonus x 레벨(%), unlockLv = 이 친구 던전 단계부터 나옴</summary>
     public class FriendRow { public int id, unlockLv; public string name, stat, icon; public double bonus, weight, cardMul = 1; }   // 11-18 2차 cardMul = 레벨마다 필요한 카드 배율 (하위 친구일수록 큼)
@@ -67,6 +67,12 @@ namespace KachiGun
     public class RelicRow { public int index; public string id, grade, name, desc, key, icon; public double weight, v1, v10, w1, w10, x1, x10; }   // x = Val3 (11-20 밸런스: 왕관 치명타 피해)
     /// <summary>11-20 본진 시스템.docx: 업데이트 내용 (Notes.xlsx Patch_Notes) — 같은 Version 줄을 Order 순으로 묶어 한 판</summary>
     public class PatchNoteRow { public string ver, date, text; public int order; }
+    // 11-24 이벤트 1차 (Event.xlsx — tools/event_1st_tables.py)
+    /// <summary>이벤트 규칙: 시작 ≤ 지금 &lt; 끝 (한국 시간 고정) · gemLimit 0 = 교환 제한 없음 · dayGate 1 = 하루에 한 일차씩</summary>
+    public class EventConfig { public string id, title; public bool on; public long startUnix, endUnix; public int missionDays, dayGate, pity, adDaily, gemCost, gemLimit, expireGems; }
+    public class EventMissionRow { public int order, target, coin; public string id, name, type; }
+    public class EventPoolRow { public string id, tier, name, type; public int rewardId; public double amount, weight, dupGems; }
+    public class EventMileRow { public int pulls, rewardId; public string name, type; public double amount, dupGems; }
 
     /// <summary>
     /// 기획 표 (원본 = Kachi_Gun/Table/*.xlsx → [카치건 → 표 변환] 또는 재생할 때 자동으로 Resources/Tables/*.csv).
@@ -107,6 +113,11 @@ namespace KachiGun
         public static readonly List<RelicRow> Relics = new();
         public static readonly List<PatchNoteRow> PatchNotes = new();   // 11-20 업데이트 내용
         public static readonly List<(string id, string wave, double weight)> RiftZombies = new();
+        // 11-24 이벤트 1차
+        public static EventConfig Event;
+        public static readonly List<EventMissionRow> EventMissions = new();
+        public static readonly List<EventPoolRow> EventPool = new();
+        public static readonly List<EventMileRow> EventMiles = new();
         static readonly List<int> relicNeed = new();    // [lv-1] = 그 레벨이 되는 데 드는 조각 (Lv1 = 0)
 
         public static void Load()
@@ -151,7 +162,7 @@ namespace KachiGun
                 Skins.Add(new SkinRow
                 {
                     id = r.I("Id"), name = r.S("Name"), recChapter = r.I("Recommended_Chapter"), price = r.D("Price_Gems"),
-                    atk = r.D("Atk_Bonus"), spd = r.D("Spd_Bonus"), gold = r.D("Gold_Bonus"), sprite = r.S("Char_Sprite")
+                    atk = r.D("Atk_Bonus"), spd = r.D("Spd_Bonus"), gold = r.D("Gold_Bonus"), sprite = r.S("Char_Sprite"), acquire = r.S("Acquire_Type")
                 });
 
             foreach (var r in Read("Zombie_Master"))
@@ -262,7 +273,7 @@ namespace KachiGun
                 Supplies.Add(new SupplyRow
                 {
                     id = r.I("Supply_Id"), grade = r.S("Grade"), name = r.S("Name"), unlockChapter = r.I("Unlock_Chapter"), cost = r.D("Cost_Gems"),
-                    atk = r.D("Atk_Bonus"), spd = r.D("Spd_Bonus"), gold = r.D("Gold_Bonus"), boss = r.D("Boss_Dmg_Bonus"), icon = r.S("Icon")
+                    atk = r.D("Atk_Bonus"), spd = r.D("Spd_Bonus"), gold = r.D("Gold_Bonus"), boss = r.D("Boss_Dmg_Bonus"), icon = r.S("Icon"), acquire = r.S("Acquire_Type")
                 });
             foreach (var r in Read("Weapon_Enchant"))
                 enchants.Add(new EnchantRow
@@ -312,6 +323,38 @@ namespace KachiGun
             foreach (var r in rl) relicNeed.Add(Math.Max(0, r.I("Need_Pieces")));
             foreach (var r in Read("Patch_Notes"))
                 if (r.S("Text").Length > 0) PatchNotes.Add(new PatchNoteRow { ver = r.S("Version"), date = r.S("Date"), text = r.S("Text"), order = r.I("Order") });
+            LoadEvent();
+        }
+
+        /// <summary>11-24 이벤트 1차 표 (시작·끝을 못 읽으면 이벤트를 끔)</summary>
+        static void LoadEvent()
+        {
+            var cf = Read("Event_Config");
+            if (cf.Count > 0 && KstUnix(cf[0].S("Start_KST"), out long st) && KstUnix(cf[0].S("End_KST"), out long en))
+                Event = new EventConfig
+                {
+                    id = cf[0].S("Event_Id"), title = cf[0].S("Title"), on = cf[0].I("Enabled") == 1, startUnix = st, endUnix = en,
+                    missionDays = Math.Max(1, cf[0].I("Total_Mission_Days", 14)), dayGate = cf[0].I("Day_Gate"), pity = Math.Max(1, cf[0].I("Pity_Target", 300)),
+                    adDaily = Math.Max(0, cf[0].I("Ad_Coin_Daily")), gemCost = Math.Max(1, cf[0].I("Diamond_Coin_Cost", 100)),
+                    gemLimit = Math.Max(0, cf[0].I("Diamond_Coin_Limit")), expireGems = Math.Max(0, cf[0].I("Expire_Gem_Per_Coin"))
+                };
+            foreach (var r in Read("Event_Mission"))
+                EventMissions.Add(new EventMissionRow { order = r.I("Order"), id = r.S("Mission_Id"), name = r.S("Name"), type = r.S("Type"), target = Math.Max(1, r.I("Target", 1)), coin = Math.Max(0, r.I("Coin_Reward", 1)) });
+            EventMissions.Sort((a, b) => a.order.CompareTo(b.order));
+            foreach (var r in Read("Event_Gacha_Pool"))
+                EventPool.Add(new EventPoolRow { id = r.S("Id"), tier = r.S("Tier"), name = r.S("Name"), type = r.S("Reward_Type"), rewardId = r.I("Reward_Id"), amount = r.D("Amount"), weight = Math.Max(0, r.D("Weight")), dupGems = r.D("Dup_Gems") });
+            foreach (var r in Read("Event_Milestone"))
+                EventMiles.Add(new EventMileRow { pulls = r.I("Pulls"), name = r.S("Name"), type = r.S("Reward_Type"), rewardId = r.I("Reward_Id"), amount = r.D("Amount"), dupGems = r.D("Dup_Gems") });
+            EventMiles.Sort((a, b) => a.pulls.CompareTo(b.pulls));
+        }
+
+        /// <summary>"2026-11-27 00:00" (한국 시간) → 유닉스 초 — 폰의 시간대 설정과 상관없이 같은 순간</summary>
+        public static bool KstUnix(string s, out long unix)
+        {
+            unix = 0;
+            if (!DateTime.TryParseExact(s, "yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out var d)) return false;
+            unix = new DateTimeOffset(d, TimeSpan.FromHours(9)).ToUnixTimeSeconds();
+            return true;
         }
 
         // =====================================================================

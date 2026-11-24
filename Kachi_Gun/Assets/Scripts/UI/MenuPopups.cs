@@ -11,6 +11,7 @@ namespace KachiGun
         protected override string Title => CollectionTabs.Title;   // 11-05 아래 탭 이름 스킨 → 코스튬 · 11-18 코스튬·보급품·카피친구 = 컬렉션 (탭)
         CollectionTabs tabs;
         Text total;
+        RectTransform skinInner;
         readonly List<(SkinRow row, Image bg, Image pic, Text name, Text price)> cells = new();
 
         protected override void Build()
@@ -22,6 +23,7 @@ namespace KachiGun
             total.rectTransform.Fill(10, 6, 10, 6);
 
             var scroll = MakeScroll(content, new Vector2(0, -135 - CollectionTabs.Off), new Vector2(900, 1300 - CollectionTabs.Off), out var inner);
+            skinInner = inner;
             int cols = 4; float cw = 212, ch = 300;
             int n = Tables.Skins.Count;
             inner.sizeDelta = new Vector2(0, Mathf.CeilToInt(n / (float)cols) * (ch + 12) + 10);
@@ -69,6 +71,7 @@ namespace KachiGun
         {
             var r = Tables.Skins.Find(x => x.id == id);
             if (S.skins.Contains(id)) { Msg(GM.BuySkin(id)); Refresh(); return; }
+            if (r.IsEvent) { EventPopup.ItemInfo(r.name, "이벤트 한정 코스튬", L.F("공격력 +{0}% · 공격속도 +{1}% · 금전 +{2}%", r.atk, r.spd, r.gold)); return; }   // 11-24
             // 11-12 다이아 부족 → [상점으로] · 11-15 사용자: 부족해도 코스튬 능력치(보유 효과)는 보이게
             string eff = L.F("공격력 +{0}% · 공격속도 +{1}% · 금전 +{2}%", r.atk, r.spd, r.gold);
             if (S.gems < r.price) { ShopPopup.GemShort(r.price, $"<size=46>{L.T(r.name)}</size>", eff); return; }
@@ -80,16 +83,34 @@ namespace KachiGun
         {
             tabs?.Refresh();
             total.text = L.T("보유 효과 합계") +"\n" + L.F("공격력 +{0}% · 공격속도 +{1}% · 금전 획득량 +{2}%", Stats.SkinAtk, Stats.SkinSpd, Stats.SkinGold);
+            LayoutCells();
             foreach (var c in cells)
             {
                 bool own = S.skins.Contains(c.row.id), on = S.skin == c.row.id;
-                c.price.text = on ? L.T("입는 중") : own ? L.T("보유") : L.T("다이아") + " " + Comma(c.row.price);   // 11-07 46800 → 46,800
-                c.price.color = on ? UIKit.Gold : own ? UIKit.Green : UIKit.Sky;
+                bool ev = c.row.IsEvent && !own;   // 11-24 가격 대신 이벤트 획득
+                c.price.text = on ? L.T("입는 중") : own ? L.T("보유") : ev ? L.T("이벤트 획득") : L.T("다이아") + " " + Comma(c.row.price);   // 11-07 46800 → 46,800
+                c.price.color = on ? UIKit.Gold : own ? UIKit.Green : ev ? EventPopup.Mint : UIKit.Sky;
                 c.bg.color = on ? new Color(1f, 0.86f, 0.45f) : own ? Color.white : new Color(0.78f, 0.74f, 0.7f);
                 c.pic.color = own ? Color.white : new Color(0.55f, 0.55f, 0.55f);
                 var gi = c.pic.transform.Find("Gun");
                 if (gi) gi.GetComponent<Image>().color = c.pic.color;
             }
+        }
+
+        /// <summary>11-24 이벤트 칸은 기간 중 · 가졌을 때만 — 끝나고 안 가졌으면 예전 모양 그대로 (빈자리 없이)</summary>
+        void LayoutCells()
+        {
+            const int cols = 4; const float cw = 212, ch = 300;
+            int k = 0;
+            foreach (var c in cells)
+            {
+                bool show = !c.row.IsEvent || GM.EventShowInCollection(S.skins.Contains(c.row.id));
+                if (c.bg.gameObject.activeSelf != show) c.bg.gameObject.SetActive(show);
+                if (!show) continue;
+                c.bg.rectTransform.anchoredPosition = new Vector2(-(cols - 1) * (cw + 10) / 2 + k % cols * (cw + 10), -10 - k / cols * (ch + 12));
+                k++;
+            }
+            skinInner.sizeDelta = new Vector2(0, Mathf.CeilToInt(k / (float)cols) * (ch + 12) + 10);
         }
 
         /// <summary>다이아 값 쉼표 표기 46800 → "46,800"</summary>
@@ -347,6 +368,7 @@ namespace KachiGun
         protected override string Title => CollectionTabs.Title;   // 11-18 컬렉션 안 [보급품] 탭
         CollectionTabs tabs;
         Text total;
+        RectTransform supplyInner;
         readonly List<(SupplyRow row, Image bg, Image icon, Text name, Text info, Button buy)> rows = new();
 
         /// <summary>보급품 등급 색 (일반 → 태초)</summary>
@@ -354,7 +376,7 @@ namespace KachiGun
         {
             "일반" => new Color(0.75f, 0.75f, 0.75f), "고급" => new Color(0.5f, 0.85f, 0.4f), "희귀" => new Color(0.4f, 0.65f, 1f),
             "영웅" => new Color(0.75f, 0.5f, 0.95f), "전설" => new Color(1f, 0.65f, 0.25f), "신화" => new Color(1f, 0.4f, 0.4f),
-            "초월" => new Color(0.35f, 0.95f, 0.9f), "불멸" => new Color(1f, 0.55f, 0.85f), _ => new Color(1f, 0.85f, 0.3f),
+            "초월" => new Color(0.35f, 0.95f, 0.9f), "불멸" => new Color(1f, 0.55f, 0.85f), "이벤트" => new Color(0.35f, 0.88f, 0.65f), _ => new Color(1f, 0.85f, 0.3f),
         };
 
         protected override void Build()
@@ -366,6 +388,7 @@ namespace KachiGun
             total.rectTransform.Fill(10, 6, 10, 6);
 
             MakeList(out var inner);
+            supplyInner = inner;
             int n = Tables.Supplies.Count;
             const float rh = 150;
             inner.sizeDelta = new Vector2(0, n * (rh + 10) + 10);
@@ -403,6 +426,7 @@ namespace KachiGun
             var r = Tables.Supplies.Find(x => x.id == id);
             if (r == null) return;
             if (S.supplies.Contains(id)) { H.Toast(L.T("이미 가진 보급품입니다")); return; }
+            if (r.IsEvent) { EventPopup.ItemInfo(r.name, "이벤트 한정 보급품", Effect(r)); return; }   // 11-24
             if (GM.BestChapter < r.unlockChapter) { H.Toast(L.F("챕터 {0} 에서 열립니다", r.unlockChapter)); return; }
             if (S.gems < r.cost) { ShopPopup.GemShort(r.cost, $"<size=46>{L.T(r.name)}</size>", Effect(r)); return; }   // 11-12 다이아 부족 → [상점으로] · 11-15 효과도 보이게 (코스튬과 같게)
             ConfirmPopup.AskBox($"<size=46>{L.T(r.name)}</size>\n<color=#{ColorUtility.ToHtmlStringRGB(GradeColor(r.grade) * 0.75f)}>{L.T(r.grade)}</color>\n\n" + L.F("다이아 {0} 으로 살까요?", r.cost.ToString("0")), L.T("보유 효과"), Effect(r),
@@ -414,7 +438,8 @@ namespace KachiGun
         public override void Refresh()
         {
             tabs?.Refresh();
-            total.text = L.F("보유 효과 합계 ({0}/{1})", S.supplies.Count, Tables.Supplies.Count) + "\n" +
+            int shown = LayoutRows();
+            total.text = L.F("보유 효과 합계 ({0}/{1})", S.supplies.Count, shown) + "\n" +
                          L.F("공격력 +{0}% · 공격속도 +{1}% · 금전 +{2}% · 보스 +{3}%", Stats.SupplyAtk.ToString("0.#"), Stats.SupplySpd.ToString("0.#"), Stats.SupplyGold.ToString("0.#"), Stats.SupplyBoss.ToString("0.#"));
             foreach (var c in rows)
             {
@@ -426,9 +451,27 @@ namespace KachiGun
                 c.icon.color = art ? (open ? Color.white : new Color(0.3f, 0.3f, 0.3f, 0.85f)) : open ? gc : new Color(0.45f, 0.42f, 0.4f);   // 그림이면 잠김만 어둡게
                 c.name.color = open ? Color.white : new Color(0.85f, 0.82f, 0.78f);
                 c.bg.color = own ? new Color(1f, 0.92f, 0.6f) : open ? Color.white : new Color(0.72f, 0.68f, 0.64f);
-                UIKit.LabelOf(c.buy).text = own ? L.T("보유") : open ? L.T("다이아") + " " + c.row.cost.ToString("0") : L.F("챕터 {0}", c.row.unlockChapter);
+                bool ev = c.row.IsEvent && !own;   // 11-24 가격 대신 이벤트 획득 (눌러서 안내 · 이벤트로 이동)
+                UIKit.LabelOf(c.buy).text = own ? L.T("보유") : ev ? L.T("이벤트 획득") : open ? L.T("다이아") + " " + c.row.cost.ToString("0") : L.F("챕터 {0}", c.row.unlockChapter);
                 UIKit.SetOn(c.buy, !own && open);
             }
+        }
+
+        /// <summary>11-24 이벤트 줄은 기간 중 · 가졌을 때만 (돌려주는 값 = 보이는 줄 수)</summary>
+        int LayoutRows()
+        {
+            const float rh = 150;
+            int k = 0;
+            foreach (var c in rows)
+            {
+                bool show = !c.row.IsEvent || GM.EventShowInCollection(S.supplies.Contains(c.row.id));
+                if (c.bg.gameObject.activeSelf != show) c.bg.gameObject.SetActive(show);
+                if (!show) continue;
+                c.bg.rectTransform.anchoredPosition = new Vector2(0, -10 - k * (rh + 10));
+                k++;
+            }
+            supplyInner.sizeDelta = new Vector2(0, k * (rh + 10) + 10);
+            return k;
         }
     }
 

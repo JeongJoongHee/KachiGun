@@ -1,0 +1,575 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>이벤트 1차 개발 기획서 — 크리스마스 산타 뽑기 대축제</title>
+<style>
+:root{
+  --bg:#fbf7ef;
+  --fg:#3b281c;
+  --mut:#7a6a5c;
+  --line:#e3d8c6;
+  --card:#ffffff;
+  --acc:#b83b32;
+  --acc2:#6f4526;
+  --soft:#f5ede0;
+  --ok-bg:#f4faec;
+  --ok-bd:#9cc47e;
+  --warn-bg:#fff6e6;
+  --warn-bd:#f0cf96;
+  --mint:#2d9e77;
+  --rare:#3b82c4;
+  --epic:#8a4cc4;
+  --leg:#c94538;
+  --red:#c44536;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);
+  color:var(--fg);
+  font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;
+  margin:0;
+  padding:20px 16px 72px;
+  line-height:1.65;
+}
+main{max-width:1060px;margin:0 auto}
+header{margin-bottom:14px}
+h1{font-size:26px;margin:0 0 6px;letter-spacing:-0.3px}
+h2{
+  font-size:20px;
+  margin:36px 0 12px;
+  padding-bottom:6px;
+  border-bottom:2px solid var(--line);
+  color:var(--acc2);
+  scroll-margin-top:90px;
+}
+h3{font-size:16.5px;margin:20px 0 8px;color:var(--acc)}
+p{margin:8px 0}
+.mut{color:var(--mut);font-size:13.5px}
+code{
+  background:#f1e8d8;
+  color:#5c3518;
+  padding:2px 6px;
+  border-radius:5px;
+  font-family:Consolas,"Courier New",monospace;
+  font-size:13px;
+}
+pre{
+  background:#2d241e;
+  color:#f5ece1;
+  padding:14px 16px;
+  border-radius:10px;
+  overflow-x:auto;
+  font-family:Consolas,"Courier New",monospace;
+  font-size:13px;
+  line-height:1.55;
+  margin:10px 0;
+}
+#bar{
+  position:sticky;top:0;z-index:10;
+  background:rgba(251,247,239,0.96);
+  backdrop-filter:blur(4px);
+  padding:10px 0 8px;
+  border-bottom:1px solid var(--line);
+  margin-bottom:18px;
+}
+.nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.nav a{
+  text-decoration:none;color:var(--acc2);
+  background:var(--card);border:1px solid var(--line);
+  padding:4px 10px;border-radius:999px;font-size:13px;font-weight:700;
+  transition:background .15s,color .15s;
+}
+.nav a:hover{background:var(--acc);color:#fff;border-color:var(--acc)}
+.statline{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:13px;color:var(--mut)}
+.box{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:14px 18px;
+  margin:12px 0;
+}
+.box.warn{background:var(--warn-bg);border-color:var(--warn-bd)}
+.box.ok{background:var(--ok-bg);border-color:var(--ok-bd)}
+.meta-pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.pill{
+  display:inline-block;padding:3px 10px;border-radius:999px;
+  font-size:12.5px;font-weight:700;background:var(--soft);color:var(--acc2);
+  border:1px solid var(--line);
+}
+.badge{
+  display:inline-block;padding:2px 8px;border-radius:6px;
+  font-size:12px;font-weight:700;color:#fff;
+}
+.b-jackpot{background:var(--leg)}
+.b-rare{background:var(--epic)}
+.b-common{background:var(--rare)}
+.b-event{background:var(--mint)}
+table{
+  border-collapse:collapse;width:100%;background:var(--card);
+  border:1px solid var(--line);border-radius:10px;overflow:hidden;
+  margin:10px 0;font-size:14px;
+}
+th,td{border-bottom:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}
+th{background:var(--soft);color:var(--acc2);font-weight:700}
+tr:last-child td{border-bottom:none}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.ctr{text-align:center}
+
+.flow{
+  display:flex;flex-wrap:wrap;align-items:center;gap:8px;
+  background:var(--card);border:1px solid var(--line);
+  border-radius:12px;padding:16px;margin:12px 0;
+}
+.fstep{
+  flex:1 1 150px;background:var(--soft);border:1.5px solid var(--line);
+  border-radius:10px;padding:10px 12px;text-align:center;
+}
+.fstep b{display:block;color:var(--acc2);font-size:14px;margin-bottom:3px}
+.fstep span{font-size:12.5px;color:var(--mut)}
+.farr{font-size:20px;font-weight:900;color:var(--acc)}
+
+.pbar{display:flex;height:26px;border-radius:8px;overflow:hidden;border:2px solid var(--fg);margin:10px 0}
+.pbar div{display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700;white-space:nowrap}
+
+.gallery{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(175px,1fr));
+  gap:12px;
+  margin:14px 0;
+}
+.card-art{
+  background:var(--card);border:1px solid var(--line);
+  border-radius:12px;padding:10px;text-align:center;
+  display:flex;flex-direction:column;justify-content:space-between;
+}
+.card-art .thumb{
+  height:145px;display:flex;align-items:center;justify-content:center;
+  background:repeating-conic-gradient(#f5ede0 0% 25%, #fffaf0 0% 50%) 50% / 16px 16px;
+  border-radius:8px;padding:8px;margin-bottom:8px;
+}
+.card-art img{max-width:100%;max-height:130px;object-fit:contain}
+.card-art .nm{font-weight:700;font-size:13.5px;color:var(--fg)}
+.card-art .sub{font-size:11.5px;color:var(--mut);margin-top:2px;word-break:break-all}
+.sheet-box{
+  background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center;margin:14px 0;
+}
+.sheet-box img{max-width:100%;border-radius:8px;border:1px solid var(--line)}
+
+.mockups{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+  gap:14px;
+  margin:14px 0;
+}
+.mock-card{
+  background:var(--card);border:1px solid var(--line);
+  border-radius:14px;padding:10px;text-align:center;
+  display:flex;flex-direction:column;gap:8px;
+}
+.mock-card a{display:block;text-decoration:none}
+.mock-card img{
+  width:100%;border-radius:10px;border:2px solid var(--fg);
+  display:block;transition:transform .15s;
+}
+.mock-card img:hover{transform:scale(1.015)}
+.mock-card .mt{font-weight:700;font-size:14px;color:var(--acc2)}
+.mock-card .md{font-size:12.5px;color:var(--mut);line-height:1.45}
+
+.tl{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:12px 0}
+.tl-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.tl-card .t{font-size:12px;font-weight:700;color:#fff;background:var(--acc);display:inline-block;padding:2px 8px;border-radius:999px;margin-bottom:6px}
+.tl-card h4{margin:0 0 6px;font-size:15px;color:var(--acc2)}
+.tl-card p{font-size:13px;margin:0;color:var(--fg)}
+
+/* Interactive Checklist & Section Feedback (compatible with tools/todo_checks.py) */
+ul.todo{list-style:none;padding:0;margin:10px 0}
+ul.todo>li{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:13px 15px;
+  margin:12px 0;
+  transition:border-color .15s,background .15s;
+}
+ul.todo.sec-fb{margin:10px 0 6px}
+ul.todo.sec-fb>li{
+  background:#fdfaf3;
+  border:1px dashed #d6c3a5;
+  border-radius:12px;
+  padding:10px 14px;
+  margin:8px 0 0;
+}
+ul.todo>li.checked{border-color:var(--ok-bd);background:var(--ok-bg);border-style:solid}
+.row{display:flex;align-items:flex-start;gap:10px}
+.row label{flex:1;display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.row input[type="checkbox"]{width:20px;height:20px;margin-top:2px;flex:none;accent-color:#6aa84f}
+.row label>span{display:block;font-size:14.5px}
+.row label>span b.it{display:block;font-size:15.5px;color:var(--fg);margin-bottom:2px}
+ul.todo.sec-fb .row label>span{font-size:13.5px;color:var(--acc2);font-weight:700}
+.pen{
+  border:1px solid var(--line);
+  background:#faf5ea;
+  border-radius:8px;
+  font-size:12.5px;
+  padding:2px 9px;
+  cursor:pointer;
+  color:var(--fg);
+  flex:none;
+}
+li.has-note .pen{background:#fde9c8;border-color:#e5b870}
+.notebox{display:block;margin-top:8px}
+li.collapsed .notebox{display:none}
+.notebox textarea{
+  width:100%;
+  min-height:54px;
+  border:1px solid var(--line);
+  border-radius:8px;
+  padding:7px 10px;
+  font:inherit;
+  font-size:13.8px;
+  background:#ffffff;
+  resize:vertical;
+}
+li.has-note .notebox textarea{border-color:#e0b46c;background:#fffdf7}
+.hint{font-size:11.5px;color:var(--mut);margin-top:2px}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>[이벤트 1차 개발 기획서] 크리스마스 산타 뽑기 대축제</h1>
+  <p class="mut">원본 요청서: <code>이벤트/이벤트_1차.docx</code> + 사용자 확정(크리스마스 · 산타클로스) · 대상: <b>카피바라vs좀비 (Kachi_Gun)</b> · 작성일: 2026-11-24 · 각 절 아래 <b>체크 · ✎ 의견</b>은 브라우저에 자동 저장됩니다.</p>
+  <div class="meta-pills">
+    <span class="pill">Unity 6000.0.84f1 · 2D URP</span>
+    <span class="pill">SaveData v5 → v6</span>
+    <span class="pill">무서버 클라이언트 + GPGS 클라우드</span>
+    <span class="pill">이벤트 3주(21일) · 미션 14일차(70코인)</span>
+    <span class="pill">크리스마스 · 산타클로스 리소스 20종 + Rig 완료</span>
+  </div>
+</header>
+
+<div id="bar">
+  <nav class="nav">
+    <a href="#s0">0. 원문 확인</a>
+    <a href="#s1">1. 전체 구조</a>
+    <a href="#s2">2. 일일 미션(14일)</a>
+    <a href="#s3">3. 뽑기통·확률·300천장</a>
+    <a href="#s4">4. 코스튬·보급품</a>
+    <a href="#s5">5. 화면 시안·UI</a>
+    <a href="#s6">6. 뽑기 연출</a>
+    <a href="#s7">7. 테이블·코드</a>
+    <a href="#s8">8. 리소스 검수</a>
+    <a href="#s9">9. 결정 사항</a>
+  </nav>
+  <div class="statline">
+    <span id="stat">체크 0 / 0 · 의견 0</span>
+    <span>키: <code>kachigun-event1-1124</code></span>
+  </div>
+</div>
+
+<h2 id="s0">0. 원문 분석 및 개발 전 확인 사항</h2>
+<div class="box warn">
+  <b>원문(<code>이벤트_1차.docx</code>) 및 사용자 피드백 반영 현황</b>
+  <table>
+    <thead><tr><th style="width:60px">항목</th><th>원문 내용</th><th>검토 포인트</th><th>기획서 반영 상태</th></tr></thead>
+    <tbody>
+      <tr><td class="ctr"><b>Q1</b></td><td>상단 <i>"호박머리 코스튬"</i> ↔ 하단 <i>"판다 코스튬"</i></td><td>코스튬·이벤트 테마</td><td><b>확정 완료</b>: <b>크리스마스 컨셉 · 산타클로스 (<code>Skin_18</code>)</b> 테마로 코스튬·보급품·코인·뽑기통·대박 캡슐 전체 제작 완료</td></tr>
+      <tr><td class="ctr"><b>Q2</b></td><td>14일 × 5개 = <b>총 70코인</b> ↔ <b>300회 달성 시</b> 코스튬+보급품 확정</td><td>무료 70코인 vs 천장 300회 (<b>230코인 갭</b>)</td><td>무료 70회 확률 도전(코스튬 <b>29.6%</b> · 보급품 <b>50.5%</b>) + <b>추가 수급처(일일 광고 코인 · 다이아 교환 · 선택 패키지)</b> 병행 제공</td></tr>
+      <tr><td class="ctr"><b>Q3</b></td><td><i>"14일간 매일 일일 미션"</i> + <i>"1일을 깨면 2일 노출 (3주간 진행)"</i></td><td>1일차 완료 시 <b>즉시 2일차 오픈</b> vs <b>경과일수 제한</b></td><td>전체 기간 <b>21일(3주)</b>, 미션 <b>1~14일차 순차 해금</b>. <code>Day_Gate=0</code>(완료 즉시 다음 일차) / <code>1</code>(날짜 경과+완료) 테이블 전환</td></tr>
+    </tbody>
+  </table>
+</div>
+<ul class="todo sec-fb">
+  <li data-id="sec-0"><label><input type="checkbox"><span>✎ [0. 원문 분석 및 확인 사항] 확인 / 의견</span></label></li>
+</ul>
+
+<h2 id="s1">1. 이벤트 핵심 루프 및 기간 규칙</h2>
+<div class="flow">
+  <div class="fstep"><b>① HUD [이벤트] 아이콘</b><span>좌측 상단 미션 아래<br>미수령·코인 시 빨간 점</span></div>
+  <div class="farr">→</div>
+  <div class="fstep"><b>② 일일 미션 (1~14일차)</b><span>5종 완료 시 다음 일차 오픈<br>14일 총 무료 70코인</span></div>
+  <div class="farr">→</div>
+  <div class="fstep"><b>③ 산타 뽑기통</b><span>코인 투입 → 다이얼 회전<br>→ 캡슐 배출 → 개봉 연출</span></div>
+  <div class="farr">→</div>
+  <div class="fstep"><b>④ 대박 &amp; 300회 확정</b><span>산타클로스(0.5%)<br>크리스마스 선물 상자(1.0%)</span></div>
+  <div class="farr">→</div>
+  <div class="fstep"><b>⑤ 기존 컬렉션 반영</b><span>[코스튬]·[보급품] 메뉴 통합<br>Stats.cs 영구 능력치 합산</span></div>
+</div>
+<div class="box">
+  <ul>
+    <li><b>운영 기간</b>: <b>총 21일(3주)</b> — <code>Event_Config.Period_Mode</code>로 고정 날짜(<code>Calendar</code>, KST 기준 예: <code>20261211</code>~<code>20261231</code>) 또는 첫 접속 기준 21일(<code>FirstSeen</code>) 선택 가능.</li>
+    <li><b>노출 조건</b>: Stage <code>1-2</code>(기존 상점·미션 해금) 이후 이벤트 기간 동안 HUD 좌측 상단에 표시.</li>
+    <li><b>시간 조작 방어</b>: 기존 <code>SaveData.IsLaterDay</code> 적용. 이벤트 종료 시 미사용 크리스마스 코인은 소멸 또는 <code>1코인 = 30다이아</code> 자동 정산(<code>Expire_Gem_Per_Coin</code>).</li>
+  </ul>
+</div>
+<ul class="todo sec-fb">
+  <li data-id="sec-1"><label><input type="checkbox"><span>✎ [1. 이벤트 핵심 루프 및 기간 규칙] 확인 / 의견</span></label></li>
+</ul>
+
+<h2 id="s2">2. 이벤트 일일 미션 (1일차 ~ 14일차 동일 구성)</h2>
+<p>현재 일차의 미션 5종을 모두 클리어·수령하면 다음 일차(<code>1 → 2 → … → 14일차</code>)가 노출됩니다. 14일 완주 시 무료 <b>총 70코인</b> 획득.</p>
+<table>
+  <thead><tr><th class="ctr" style="width:55px">순서</th><th>Mission_Id</th><th>미션명</th><th class="ctr">목표치</th><th class="ctr">보상</th><th>기존 코드 훅 포인트</th><th>바로가기</th></tr></thead>
+  <tbody>
+    <tr><td class="ctr">1</td><td><code>ev_login</code></td><td><b>접속 하기</b></td><td class="ctr"><b>1회</b></td><td class="ctr">코인 +1</td><td>일차 오픈 즉시 자동 완료 (<code>1/1</code>)</td><td>즉시 [받기]</td></tr>
+    <tr><td class="ctr">2</td><td><code>ev_kill</code></td><td><b>좀비 처치하기</b></td><td class="ctr"><b>2,000마리</b></td><td class="ctr">코인 +1</td><td><code>GameManager.cs:629</code> (<code>statKills++</code> 직후)</td><td>전투 복귀</td></tr>
+    <tr><td class="ctr">3</td><td><code>ev_mine</code></td><td><b>비밀던전(광산) 이용</b></td><td class="ctr"><b>2회</b></td><td class="ctr">코인 +1</td><td><code>StartMine()</code> + <code>SweepMine()</code></td><td>비밀던전 창</td></tr>
+    <tr><td class="ctr">4</td><td><code>ev_boss</code></td><td><b>보스 던전 이용</b></td><td class="ctr"><b>2회</b></td><td class="ctr">코인 +1</td><td><code>StartBossRaid()</code> + <code>SweepBoss()</code></td><td>보스 던전 창</td></tr>
+    <tr><td class="ctr">5</td><td><code>ev_friend</code></td><td><b>친구 던전 이용</b></td><td class="ctr"><b>2회</b></td><td class="ctr">코인 +1</td><td><code>StartFriend()</code> + <code>SweepFriend()</code></td><td>친구 던전 창</td></tr>
+  </tbody>
+</table>
+<div class="box ok">
+  <b>좀비 2,000마리 산출 근거 (원문 "20분 정도 잡아야 하는 수준")</b>:
+  <code>KillsPerStage(20) × Horde_Mul(3.5) = 70마리/스테이지</code>. 중반 일반 진행 기준 분당 ~100마리 × 20분 = <b>2,000마리</b>. (초반 쾌속 기준 약 10~12분) · <code>Event_Mission</code> 테이블에서 즉시 수치 조정 가능.<br>
+  <b>던전 미션 예외 처리</b>: <code>noAds</code> 유저의 <b>소탕(Sweep)</b>도 정상 카운트되며, 입장 시도 시 카운트해 티켓 손실 억울함을 방지합니다. 미해금(예: 보스 던전 10-1) 시 기존 잠금 토스트 출력.
+</div>
+<ul class="todo sec-fb">
+  <li data-id="sec-2"><label><input type="checkbox"><span>✎ [2. 일일 미션 (1~14일차 · 5종)] 확인 / 의견</span></label></li>
+</ul>
+
+<h2 id="s3">3. 캡슐 뽑기통 확률표 &amp; 300회 확정 보상</h2>
+<div class="pbar" title="등급별 확률 비율">
+  <div style="width:6%;background:var(--leg)">대박 1.5%</div>
+  <div style="width:20%;background:var(--epic)">희귀 18.5%</div>
+  <div style="width:74%;background:var(--rare)">일반 잡템 80.0%</div>
+</div>
+<table>
+  <thead><tr><th>ID</th><th class="ctr">캡슐 등급</th><th>상품명</th><th>Reward_Type</th><th>지급 수량 / 공식</th><th class="num">확률</th><th>중복 / 미해금 대체 보상</th></tr></thead>
+  <tbody>
+    <tr><td><code>ev_p_skin</code></td><td class="ctr"><span class="badge b-jackpot">대박</span></td><td><b>산타클로스 코스튬</b></td><td><code>Skin</code></td><td><code>Skin_18</code> (1개)</td><td class="num"><b>0.5%</b></td><td>이미 보유 시 <b>다이아 1,500</b></td></tr>
+    <tr><td><code>ev_p_supply</code></td><td class="ctr"><span class="badge b-jackpot">대박</span></td><td><b>크리스마스 선물 상자</b></td><td><code>Supply</code></td><td><code>Supply_26</code> (1개)</td><td class="num"><b>1.0%</b></td><td>이미 보유 시 <b>다이아 1,000</b></td></tr>
+    <tr><td><code>ev_p_gem_l</code></td><td class="ctr"><span class="badge b-rare">희귀</span></td><td>다이아 (대)</td><td><code>Gems</code></td><td>150 다이아</td><td class="num">4.5%</td><td>-</td></tr>
+    <tr><td><code>ev_p_shard</code></td><td class="ctr"><span class="badge b-rare">희귀</span></td><td>균열의 파편</td><td><code>RiftShards</code></td><td>60개</td><td class="num">6.0%</td><td>35-1 미해금 시 선적립 (또는 다이아 80)</td></tr>
+    <tr><td><code>ev_p_bul_b</code></td><td class="ctr"><span class="badge b-rare">희귀</span></td><td>B등급 랜덤 총알</td><td><code>RandBullet</code></td><td>Grade 2 (B) × 1</td><td class="num">8.0%</td><td>인벤 꽉 참 시 <code>pendingBullets</code></td></tr>
+    <tr><td><code>ev_p_gem_s</code></td><td class="ctr"><span class="badge b-common">일반</span></td><td>다이아 (소)</td><td><code>Gems</code></td><td>40 다이아</td><td class="num">18.0%</td><td>-</td></tr>
+    <tr><td><code>ev_p_friend</code></td><td class="ctr"><span class="badge b-common">일반</span></td><td>카피친구 랜덤 카드</td><td><code>FriendCards</code></td><td>해금 친구 랜덤 2장</td><td class="num">16.0%</td><td>2-1 미해금 시 <b>다이아 50</b></td></tr>
+    <tr><td><code>ev_p_bul_c</code></td><td class="ctr"><span class="badge b-common">일반</span></td><td>C등급 랜덤 총알</td><td><code>RandBullet</code></td><td>Grade 1 (C) × 1</td><td class="num">16.0%</td><td>인벤 꽉 참 시 <code>pendingBullets</code></td></tr>
+    <tr><td><code>ev_p_gold_l</code></td><td class="ctr"><span class="badge b-common">일반</span></td><td>골드 상자</td><td><code>GoldKills</code></td><td>현재 스테이지 좀비 800마리분</td><td class="num">10.0%</td><td>-</td></tr>
+    <tr><td><code>ev_p_gold_s</code></td><td class="ctr"><span class="badge b-common">일반</span></td><td>골드 주머니</td><td><code>GoldKills</code></td><td>현재 스테이지 좀비 300마리분</td><td class="num">20.0%</td><td>-</td></tr>
+    <tr style="background:var(--soft)"><td colspan="5"><b>총합 (10종)</b> — 무료 70회 기대: 코스튬 29.6% · 보급품 50.5% · 둘 중 하나 이상 65.1%</td><td class="num"><b>100.0%</b></td><td>우측 상단 <code>[확률 정보]</code> 상시 공개</td></tr>
+  </tbody>
+</table>
+
+<h3>300회 확정 보상 (누적 천장) &amp; 추가 코인 수급처</h3>
+<div class="box">
+  <ul>
+    <li><b>300회 확정 보상</b>: <code>S.eventPulls &gt;= 300</code> 도달 시 <b>산타클로스 코스튬 1개 + 크리스마스 선물 상자 1개</b> 확정 수령 (이미 보유한 항목은 대체 다이아 지급).</li>
+    <li><b>추가 코인 수급 옵션 (<code>Event_Config</code> 제어)</b>:
+      ① 일일 무료 광고 코인 (하루 3회 = 21일간 최대 +63코인) ·
+      ② 다이아 교환 (<code>1코인 = 100다이아</code>) ·
+      ③ 선택형 크리스마스 코인 패키지 IAP (30/100/250코인).
+    </li>
+  </ul>
+</div>
+<ul class="todo sec-fb">
+  <li data-id="sec-3"><label><input type="checkbox"><span>✎ [3. 캡슐 뽑기 확률표 · 300회 천장 · 추가 수급처] 확인 / 의견</span></label></li>
+</ul>
+
+<h2 id="s4">4. 기존 컬렉션 메뉴 통합 (코스튬 · 보급품)</h2>
+<table>
+  <thead><tr><th>구분</th><th>테이블 &amp; ID</th><th>이름</th><th>Acquire_Type</th><th>보유 효과 (Stats.cs 자동 합산)</th><th>미보유 시 UI 표기</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><b>코스튬</b></td>
+      <td><code>Skin_Table</code><br><code>Id = 18</code></td>
+      <td><b>산타클로스</b></td>
+      <td><span class="badge b-event">Event</span></td>
+      <td>공격력 <b>+25%</b> · 공격속도 <b>+15%</b> · 금전 <b>+10%</b></td>
+      <td><code>SkinPopup</code> 가격 대신 <b>"이벤트 획득"</b><br>터치 시 능력치 상자 + <code>[이벤트로 이동]</code></td>
+    </tr>
+    <tr>
+      <td><b>보급품</b></td>
+      <td><code>Supply_Collection</code><br><code>Supply_Id = 26</code></td>
+      <td><b>크리스마스 선물 상자</b></td>
+      <td><span class="badge b-event">Event</span></td>
+      <td>공격 <b>+40%</b> · 속도 <b>+10%</b> · 금전 <b>+25%</b> · 보스 <b>+15%</b></td>
+      <td><code>SupplyPopup</code> 등급 <b>"이벤트"</b> · 버튼 <b>"이벤트 획득"</b><br>터치 시 능력치 상자 + <code>[이벤트로 이동]</code></td>
+    </tr>
+  </tbody>
+</table>
+<ul class="todo sec-fb">
+  <li data-id="sec-4"><label><input type="checkbox"><span>✎ [4. 산타클로스 코스튬 · 크리스마스 선물 상자 능력치/통합] 확인 / 의견</span></label></li>
+</ul>
+
+<h2 id="s5">5. 인게임 적용 화면 시안 &amp; HUD·UI 배치 (기존 UI 겹침 0)</h2>
+<div class="box">
+  <ul>
+    <li><b>HUD 좌측 상단 이벤트 아이콘 (<code>HUD.cs</code>)</b>:
+      <code>설정(22,-108)</code> → <code>상점(24,-232)</code> → <code>미션(24,-372)</code> → <b><code>이벤트(24,-512)</code></b> (크기 <code>88×94</code>, 스프라이트 <code>Art/Event/icon_event</code>).
+      스타터/다이아 폭탄은 상점 우측 가로줄(<code>SideX0=116</code>)에 있어 겹침 없음. 미수령 미션 / 코인 보유 / 300회 달성 시 빨간 점(<code>badge</code>) 점등.
+    </li>
+    <li><b>이벤트 메인 팝업 (<code>EventPopup</code>, 1010×1660)</b>:
+      상단 배너(<code>event_banner.png</code> + 남은 기간 <code>D-N</code>) + 2탭(<code>[뽑기통]</code> | <code>[이벤트 미션]</code>).
+      기존 <code>PopupTabs</code>·<code>UIKit</code> 스타일과 100% 통일.
+    </li>
+  </ul>
+</div>
+
+<h3>인게임 적용 화면 시안 5종 <span class="mut">(이미지를 클릭하면 원본 크기로 크게 볼 수 있습니다)</span></h3>
+<div class="sheet-box">
+  <a href="리소스/mockup_overview.png" target="_blank"><img src="리소스/mockup_overview.png" alt="이벤트 1차 인게임 적용 화면 시안 5종 한눈에 보기"></a>
+  <p class="mut" style="margin:6px 0 0">인게임 적용 화면 시안 5종 요약 (<code>이벤트/리소스/mockup_overview.png</code> · 생성기 <code>tools/event_1st_mockups.py</code>)</p>
+</div>
+
+<div class="mockups">
+  <div class="mock-card">
+    <a href="리소스/mockup_01_hud_battle.png" target="_blank"><img src="리소스/mockup_01_hud_battle.png" alt="시안 1 전투 화면 + 이벤트 HUD"></a>
+    <div class="mt">① 메인 전투 + [이벤트] HUD</div>
+    <div class="md">미션 아래 <code>[이벤트 D-21]</code> 아이콘 배치(겹침 0) + <b>산타클로스</b> 코스튬 착용 전투 모습</div>
+  </div>
+  <div class="mock-card">
+    <a href="리소스/mockup_02_gacha_main.png" target="_blank"><img src="리소스/mockup_02_gacha_main.png" alt="시안 2 이벤트 팝업 뽑기통 탭"></a>
+    <div class="mt">② 이벤트 팝업 — [뽑기통] 탭</div>
+    <div class="md">산타 뽑기통 · 대박 2종 미리보기 · <b>300회 천장 바</b> · 1/10회 뽑기 · 광고/다이아 코인 수급</div>
+  </div>
+  <div class="mock-card">
+    <a href="리소스/mockup_03_gacha_open.png" target="_blank"><img src="리소스/mockup_03_gacha_open.png" alt="시안 3 대박 캡슐 개봉 연출"></a>
+    <div class="mt">③ 대박 캡슐 개봉 연출</div>
+    <div class="md">산타 캡슐 상·하 분리 + 방사형 광선 + <b>산타클로스 획득</b> 카드 · <code>[바로 장착]</code> 버튼</div>
+  </div>
+  <div class="mock-card">
+    <a href="리소스/mockup_04_missions.png" target="_blank"><img src="리소스/mockup_04_missions.png" alt="시안 4 이벤트 일일 미션 탭"></a>
+    <div class="mt">④ 이벤트 팝업 — [이벤트 미션] 탭</div>
+    <div class="md">1~14일차 순차 해금 스트립 + 5종 일일 미션 카드 (<code>[받기]</code> · <code>[바로가기]</code> · <code>[수령 완료]</code>)</div>
+  </div>
+  <div class="mock-card">
+    <a href="리소스/mockup_05_collection.png" target="_blank"><img src="리소스/mockup_05_collection.png" alt="시안 5 컬렉션 메뉴 통합"></a>
+    <div class="mt">⑤ [컬렉션] 메뉴 통합 + 이동 상자</div>
+    <div class="md">코스튬·보급품 <b>"이벤트 획득"</b> 표기 + 미보유 터치 시 보유 효과 상자 &amp; <code>[이벤트로 이동]</code></div>
+  </div>
+</div>
+
+<ul class="todo sec-fb">
+  <li data-id="sec-5"><label><input type="checkbox"><span>✎ [5. 인게임 적용 화면 시안 5종 &amp; HUD·UI 배치] 확인 / 의견</span></label></li>
+</ul>
+
+<h2 id="s6">6. 캡슐 뽑기 연출 시퀀스 (총 2.05초 · 터치 스킵 지원)</h2>
+<div class="tl">
+  <div class="tl-card">
+    <span class="t">Step 1 · 0.00 ~ 0.35s</span>
+    <h4>코인 투입</h4>
+    <p><code>event_coin</code>이 버튼에서 뽑기통 투입구<code>(384, 446)</code>로 포물선 슬라이드 + 축소 + 투입구 흰 번쩍임 + <code>Sfx.Coin</code>.</p>
+  </div>
+  <div class="tl-card">
+    <span class="t">Step 2 · 0.35 ~ 0.95s</span>
+    <h4>다이얼 회전 &amp; 통 흔들림</h4>
+    <p><code>gacha_handle</code> 360° 회전, 본체 흔들림 + <code>gacha_balls</code> 상하 덜컹거림. 대박 당첨 시 황금 <code>capsule_glow</code> 사전 예고!</p>
+  </div>
+  <div class="tl-card">
+    <span class="t">Step 3 · 0.95 ~ 1.40s</span>
+    <h4>캡슐 배출 &amp; 중앙 점프</h4>
+    <p>배출구<code>(158, 524)</code>에서 등급별 캡슐(<code>common/rare/jackpot</code>)이 포물선 점프 → 화면 중앙 착지 스쿼시.</p>
+  </div>
+  <div class="tl-card">
+    <span class="t">Step 4 · 1.40 ~ 2.05s</span>
+    <h4>반구 개봉 &amp; 상품 등장</h4>
+    <p><code>_top</code> 위로 +110px · <code>_bot</code> 아래로 -75px 분리 + <code>capsule_glow</code> 확산 회전 + 상품 카드 팝업. 대박 시 플래시 &amp; 팬파레!</p>
+  </div>
+</div>
+<ul class="todo sec-fb">
+  <li data-id="sec-6"><label><input type="checkbox"><span>✎ [6. 캡슐 뽑기 연출 시퀀스] 확인 / 의견</span></label></li>
+</ul>
+
+<h2 id="s7">7. 테이블 · 세이브(v6) · 코드 아키텍처</h2>
+<div class="box">
+  <ul>
+    <li><b>신규 테이블</b>: <code>Kachi_Gun/Table/Event.xlsx</code> (<code>Event_Config</code> · <code>Event_Mission</code> · <code>Event_Gacha_Pool</code> · <code>Event_Milestone</code>)</li>
+    <li><b>수정 테이블</b>: <code>Skin.xlsx</code>(Id 18 산타클로스 + <code>Acquire_Type</code>), <code>Supply.xlsx</code>(Id 26 크리스마스 선물 상자 + <code>Acquire_Type</code>), <code>String.xlsx</code>(한/영), <code>Art/Char/gun_pos.txt</code>(<code>skin_18 171,253 ...</code>)</li>
+    <li><b>신규 스크립트</b>: <code>Game/GameManagerEvent.cs</code>(partial) · <code>UI/EventPopup.cs</code> · <code>Editor/PlayTestEvent.cs</code></li>
+    <li><b>수정 스크립트</b>: <code>Core/Tables.cs</code> · <code>Core/SaveData.cs</code>(Version 5→6) · <code>Game/GameManager.cs</code>(훅 4곳 + 구매 가드) · <code>Game/GameManagerSweep.cs</code>(소탕 훅 3곳) · <code>UI/HUD.cs</code> · <code>UI/MenuPopups.cs</code></li>
+  </ul>
+</div>
+<pre>// SaveData.cs 추가 필드 (Version = 6, Unity JsonUtility 호환)
+public string eventId = "", eventStartDay = "", eventDayOpened = "", eventAdDay = "";
+public int eventCoins, eventPulls, eventDayIdx = 1, eventAdCoinUsed, eventGemCoinBought;
+public List&lt;int&gt; eventProg = new();        // 현재 일차 미션 5종 진행도 [0..4]
+public List&lt;int&gt; eventClaimed = new();     // 현재 일차 미션 5종 수령 여부 [0..4]
+public List&lt;int&gt; eventMileClaimed = new(); // 수령한 누적 마일스톤 (예: 300)</pre>
+<ul class="todo sec-fb">
+  <li data-id="sec-7"><label><input type="checkbox"><span>✎ [7. 테이블 · 세이브 · 코드 아키텍처] 확인 / 의견</span></label></li>
+</ul>
+
+<h2 id="s8">8. 생성된 이미지 리소스 검수 (크리스마스 · 산타클로스 테마 · Unity 투입 완료)</h2>
+<p class="mut">생성기: <code>tools/event_1st_art.py</code> · Unity 경로: <code>Kachi_Gun/Assets/Resources/Art/{Char,Rig,Supply,Event}/</code> · 검수 사본: <code>이벤트/리소스/</code></p>
+
+<div class="sheet-box">
+  <img src="리소스/event_1st_sheet.png" alt="이벤트 1차 전체 리소스 검수 시트">
+  <p class="mut" style="margin:6px 0 0">전체 리소스 검수 시트 (<code>이벤트/리소스/event_1st_sheet.png</code>)</p>
+</div>
+
+<div class="gallery">
+  <div class="card-art"><div class="thumb"><img src="리소스/preview_skin_18.png" alt="산타클로스 코스튬"></div><div><div class="nm">산타클로스 (기본)</div><div class="sub">Char/skin_18.png (1440×1440)<br>gun_18.png · Rig/c_18.txt</div></div></div>
+  <div class="card-art"><div class="thumb"><img src="리소스/preview_skin_18_angry.png" alt="산타클로스 화남"></div><div><div class="nm">산타클로스 (화난 표정)</div><div class="sub">Char/face_angry_18.png<br>(150×106 · FACE_RECT 정렬)</div></div></div>
+  <div class="card-art"><div class="thumb"><img src="리소스/Supply/supply_event_01.png" alt="크리스마스 선물 상자"></div><div><div class="nm">크리스마스 선물 상자</div><div class="sub">Supply/supply_event_01.png<br>(256×256)</div></div></div>
+  <div class="card-art"><div class="thumb"><img src="리소스/Event/icon_event.png" alt="이벤트 HUD 아이콘"></div><div><div class="nm">이벤트 HUD 아이콘</div><div class="sub">Event/icon_event.png<br>(256×256)</div></div></div>
+  <div class="card-art"><div class="thumb"><img src="리소스/Event/event_coin.png" alt="크리스마스 코인"></div><div><div class="nm">크리스마스 코인</div><div class="sub">Event/event_coin.png<br>(256×256)</div></div></div>
+  <div class="card-art"><div class="thumb"><img src="리소스/preview_gacha_assembled.png" alt="산타 뽑기통 조립"></div><div><div class="nm">뽑기통 (완성 조립)</div><div class="sub">gacha_machine (512×640)<br>+ balls + handle</div></div></div>
+  <div class="card-art"><div class="thumb"><img src="리소스/Event/gacha_handle.png" alt="회전 다이얼"></div><div><div class="nm">회전 다이얼</div><div class="sub">Event/gacha_handle.png<br>(160×160 · 중심 피벗)</div></div></div>
+  <div class="card-art"><div class="thumb"><img src="리소스/Event/gacha_balls.png" alt="내부 구슬"></div><div><div class="nm">돔 내부 구슬 레이어</div><div class="sub">Event/gacha_balls.png<br>(360×260)</div></div></div>
+  <div class="card-art"><div class="thumb"><img src="리소스/Event/capsule_common.png" alt="일반 캡슐"></div><div><div class="nm">일반 캡슐 (닫힘/+상·하)</div><div class="sub">capsule_common{,_top,_bot}.png<br>(256×256 × 3)</div></div></div>
+  <div class="card-art"><div class="thumb"><img src="리소스/Event/capsule_rare.png" alt="희귀 캡슐"></div><div><div class="nm">희귀 캡슐 (닫힘/+상·하)</div><div class="sub">capsule_rare{,_top,_bot}.png<br>(256×256 × 3)</div></div></div>
+  <div class="card-art"><div class="thumb"><img src="리소스/Event/capsule_jackpot.png" alt="대박 캡슐"></div><div><div class="nm">대박 캡슐 — 산타 (+상·하)</div><div class="sub">capsule_jackpot{,_top,_bot}.png<br>(256×256 × 3)</div></div></div>
+  <div class="card-art"><div class="thumb"><img src="리소스/Event/capsule_jackpot_top.png" alt="대박 상단"></div><div><div class="nm">개봉 상단 반구</div><div class="sub">capsule_jackpot_top.png<br>(+110px 상승 연출)</div></div></div>
+  <div class="card-art"><div class="thumb"><img src="리소스/Event/capsule_jackpot_bot.png" alt="대박 하단"></div><div><div class="nm">개봉 하단 반구</div><div class="sub">capsule_jackpot_bot.png<br>(-75px 하강 연출)</div></div></div>
+  <div class="card-art"><div class="thumb"><img src="리소스/Event/capsule_glow.png" alt="개봉 광선"></div><div><div class="nm">개봉 방사형 광선</div><div class="sub">Event/capsule_glow.png<br>(256×256 · 회전 확산)</div></div></div>
+  <div class="card-art" style="grid-column:span 2"><div class="thumb"><img src="리소스/Event/event_banner.png" alt="상단 배너"></div><div><div class="nm">이벤트 상단 장식 배너</div><div class="sub">Event/event_banner.png (880×180 · 주아 폰트 텍스트 얹기용)</div></div></div>
+</div>
+<ul class="todo sec-fb">
+  <li data-id="sec-8"><label><input type="checkbox"><span>✎ [8. 산타클로스 · 크리스마스 이미지 리소스 디자인] 확인 / 의견</span></label></li>
+</ul>
+
+<h2 id="s9">9. 구현 전 확인 / 결정 사항 (체크 · ✎ 의견)</h2>
+<div class="mut">추천안 그대로 진행해도 괜찮은 항목은 <b>체크</b>, 수정하거나 바꿀 점이 있으면 아래 의견란에 자유롭게 적어 주세요. 다 정하시면 채팅에 <b>"체크했어"</b>라고 알려 주시면 바로 반영합니다.</div>
+
+<ul class="todo">
+  <li data-id="ev1-theme"><label><input type="checkbox"><span><b class="it">1. 크리스마스 · 산타클로스 컨셉 및 이미지 리소스 확정</b>산타클로스 코스튬(<code>Skin_18</code>) · 크리스마스 선물 상자(<code>Supply_26</code>) · 코인 · 뽑기통 · 캡슐 · 배너 디자인 확정 여부 (수정할 리소스가 있으면 의견에 작성)</span></label></li>
+  <li data-id="ev1-period"><label><input type="checkbox"><span><b class="it">2. 이벤트 기간 모드 및 종료 후 미사용 코인 처리</b>추천안: <code>Calendar</code> 고정 21일(예: <code>20261211~20261231</code>) · 종료 시 미사용 코인 <code>1코인 = 30다이아</code> 자동 정산 (<code>FirstSeen</code> 첫 접속 21일 또는 코인 소멸을 원하시면 의견에 작성)</span></label></li>
+  <li data-id="ev1-daygate"><label><input type="checkbox"><span><b class="it">3. 일일 미션 순차 해금 규칙 (1~14일차)</b>추천안: <code>Day_Gate = 0</code> (현재 일차 5종 완료·수령 즉시 다음 일차 오픈). 하루 1일차씩 날짜 경과 제한(<code>Day_Gate = 1</code>)을 원하시면 의견에 작성</span></label></li>
+  <li data-id="ev1-coin"><label><input type="checkbox"><span><b class="it">4. 무료 70코인 외 추가 코인 수급처 범위</b>추천안: 일일 무료 광고 코인(하루 3회) + 다이아 코인 교환(<code>1코인 = 100다이아</code>) 포함, 유료 코인 패키지(IAP) 포함 여부 결정</span></label></li>
+  <li data-id="ev1-stats"><label><input type="checkbox"><span><b class="it">5. 신규 아이템 능력치 · 뽑기 확률 · 300회 천장 확정</b>산타클로스(공+25/속+15/금+10%) · 크리스마스 선물 상자(공+40/속+10/금+25/보스+15%) · 확률(0.5% / 1.0% / 98.5%) · 중간 마일스톤(30/70/150회) 포함 여부</span></label></li>
+  <li data-id="ev1-etc"><label><input type="checkbox"><span><b class="it">6. 기타 전체 의견 / 추가 요청 사항</b>기획서 전반에 대한 자유 의견이나 추가하고 싶은 연출·기능·수정 사항을 적어 주세요.</span></label></li>
+</ul>
+
+<script>
+(function(){
+  // 저장 형식: {"c":{항목id:true}, "n":{항목id:"의견"}} — python tools/todo_checks.py 이벤트/이벤트_1차_기획서.html 로 읽음
+  var KEY='kachigun-event1-1124', st={c:{},n:{}};
+  try{ var v=JSON.parse(localStorage.getItem(KEY)||'{}'); st.c=v.c||{}; st.n=v.n||{}; }catch(e){}
+  var items=document.querySelectorAll('ul.todo > li[data-id]');
+  function save(){ try{ localStorage.setItem(KEY,JSON.stringify(st)); }catch(e){} stat(); }
+  function stat(){
+    var c=0,n=0;
+    items.forEach(function(li){
+      if(st.c[li.dataset.id]) c++;
+      if((st.n[li.dataset.id]||'').trim()) n++;
+    });
+    document.getElementById('stat').textContent='체크 '+c+' / '+items.length+' · 의견 '+n+'  (이 브라우저에 자동 저장 → "체크했어" 라고 알려 주세요)';
+  }
+  items.forEach(function(li){
+    var id=li.dataset.id, label=li.querySelector('label'), cb=li.querySelector('input');
+    var row=document.createElement('div'); row.className='row'; li.insertBefore(row,label); row.appendChild(label);
+    var pen=document.createElement('button'); pen.type='button'; pen.className='pen'; pen.textContent='접기'; row.appendChild(pen);
+    var box=document.createElement('div'); box.className='notebox';
+    var ta=document.createElement('textarea'); ta.placeholder='이 항목에 대한 수정 의견이나 아이디어를 자유롭게 적어 주세요...';
+    var hint=document.createElement('div'); hint.className='hint'; hint.textContent='입력하는 대로 이 브라우저에 자동 저장됩니다.';
+    box.appendChild(ta); box.appendChild(hint); li.appendChild(box);
+    cb.checked=!!st.c[id]; ta.value=st.n[id]||''; li.classList.toggle('checked',cb.checked);
+    function mark(){
+      var has=!!ta.value.trim();
+      li.classList.toggle('has-note',has);
+      pen.textContent=li.classList.contains('collapsed')?(has?'✎ 의견 보기':'✎ 의견 쓰기'):'접기';
+    }
+    mark();
+    cb.addEventListener('change',function(){ st.c[id]=cb.checked; li.classList.toggle('checked',cb.checked); save(); });
+    ta.addEventListener('input',function(){ if(ta.value.trim()) st.n[id]=ta.value; else delete st.n[id]; mark(); save(); });
+    pen.addEventListener('click',function(){ li.classList.toggle('collapsed'); mark(); if(!li.classList.contains('collapsed')) ta.focus(); });
+  });
+  stat();
+})();
+</script>
+</main>
+</body>
+</html>

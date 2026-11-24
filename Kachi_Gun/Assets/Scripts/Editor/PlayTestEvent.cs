@@ -1,0 +1,252 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace KachiGun.EditorTools
+{
+    /// <summary>11-24 이벤트 1차 자동 시험: 표(사용자 의견 수치) · 기간 · HUD 가로 줄 · 미션 5종 → 다음 일차 · 뽑기 확률 · 누적 보상 · 중복 ·
+    /// 코인 수급 · 컬렉션 표시 · 끝난 뒤 정산 · 옛 세이브. 끝나면 세이브를 통째로 되돌림</summary>
+    public partial class PlayTestRunner
+    {
+        IEnumerator EventTour()
+        {
+            var S = SaveData.Cur; var GM = GameManager.I;
+            string bak = S.ToJson();
+            BaseWall.Invincible = true;
+            var e = Tables.Event;
+            CloseAll();
+
+            // ---------- 표 ----------
+            Check(e != null && e.on && e.id == "xmas_2026" && e.missionDays == 14 && e.dayGate == 0 && e.pity == 300 && e.adDaily == 1 && e.gemCost == 100 && e.expireGems == 30,
+                  "이벤트 표: 14일차 · 천장 300 · 광고 코인 하루 1 · 코인 = 다이아 100 · 정산 30");
+            Tables.KstUnix("2026-11-27 00:00", out long start); Tables.KstUnix("2026-12-18 00:00", out long end);
+            Check(e.startUnix == new DateTimeOffset(2026, 11, 26, 15, 0, 0, TimeSpan.Zero).ToUnixTimeSeconds() && e.startUnix == start && e.endUnix == end && end - start == 21 * 86400,
+                  "기간: 한국 시간 11-27 00:00 ~ 12-18 00:00 = 21일");
+            double sum = 0; foreach (var r in Tables.EventPool) sum += r.weight;
+            var bb = Tables.EventPool.Find(r => r.id == "ev_p_bul_b"); var bc = Tables.EventPool.Find(r => r.id == "ev_p_bul_c");
+            Check(Tables.EventPool.Count == 10 && Math.Abs(sum - 100) < 1e-9 && bb.tier == "Common" && bb.rewardId == 2 && bb.weight == 16 && bc.tier == "Rare" && bc.rewardId == 1 && bc.weight == 8,
+                  "확률표 합 100% · 사용자 의견: 일반 = B 총알 16% · 희귀 = C 총알 8%");
+            var santa = Tables.Skins.Find(x => x.id == 18); var box = Tables.Supplies.Find(x => x.id == 26);
+            Check(santa != null && santa.IsEvent && santa.atk == 80 && santa.spd == 40 && santa.gold == 20, "산타클로스: 공격력 80 · 공격속도 40 · 금전 20");
+            Check(box != null && box.IsEvent && box.atk == 10 && box.spd == 2.5 && box.gold == 5 && box.boss == 2.5, "선물 상자: 공격력 10 · 속도 2.5 · 금전 5 · 보스 2.5");
+            string miles = ""; foreach (var m in Tables.EventMiles) miles += $"{m.pulls}:{m.type}{m.rewardId} ";
+            Check(miles.Trim() == "30:Bullet30 70:Bullet40 150:Bullet50 250:Bullet54 300:Skin18 300:Supply26", "누적 보상: 30 A 기본 · 70 S 기본 · 150 SS 기본 · 250 SS 레이저 · 300 산타 + 상자 — " + miles);
+            bool art = Art.HasSkinArt(18) && Art.FaceAngry(18) != null && SupplyPopup.Icon(box) != null && Resources.Load<TextAsset>("Art/Rig/c_18") != null;
+            foreach (var n in new[] { "icon_event", "event_coin", "event_banner", "gacha_machine", "gacha_handle", "gacha_balls", "capsule_common", "capsule_rare", "capsule_jackpot", "capsule_common_top", "capsule_rare_bot", "capsule_jackpot_top" })
+                art &= Resources.Load<Texture2D>("Art/Event/" + n) != null;
+            Check(art, "그림: 산타(몸 · 총 · 화난 얼굴 · 뼈대) · 선물 상자 · 뽑기통 · 캡슐");
+
+            // ---------- 기간 ----------
+            S.bestEver = Mathf.Max(S.bestEver, 220); GM.Notify();   // 던전 전부 열림
+            S.eventId = ""; S.eventSettled = false;
+            GameManager.EventClockOverride = start - 1; GM.EventTick(); HUD.I.Refresh();
+            var row = HUD.I.root.Find("EventRow");
+            Check(!GM.EventOn && S.eventId == "" && row && !row.gameObject.activeSelf, "시작 1초 전: 이벤트 없음 · 아이콘 없음");
+            GameManager.EventClockOverride = start; GM.EventTick(); HUD.I.Refresh();
+            Check(GM.EventOn && S.eventId == e.id && S.eventDayIdx == 1 && GM.EventDaysLeft == 21 && row.gameObject.activeSelf, $"시작 순간: 이벤트 열림 · D-{GM.EventDaysLeft} · 1일차");
+            GameManager.EventClockOverride = end - 1;
+            Check(GM.EventOn && GM.EventDaysLeft == 1, $"끝나기 1초 전: 아직 진행 · D-{GM.EventDaysLeft}");
+            GameManager.EventClockOverride = start + 3600;
+
+            // HUD: 미션 바로 아래 가로 한 줄 (사용자 의견)
+            var mission = HUD.I.root.Find("Mission") as RectTransform;
+            Rect Wr(Transform t) { var c = new Vector3[4]; ((RectTransform)t).GetWorldCorners(c); return Rect.MinMaxRect(c[0].x, c[0].y, c[2].x, c[2].y); }
+            var evR = Wr(row.Find("EventBtn")); var p0 = Wr(row.Find("EventPrize0")); var p1 = Wr(row.Find("EventPrize1"));
+            Check(mission && evR.yMax < Wr(mission).yMin && Mathf.Abs(evR.xMin - Wr(mission).xMin) < 1f, "HUD: 이벤트 아이콘 = 미션 바로 아래");
+            Check(Mathf.Abs(p0.y - evR.y) < 0.5f && Mathf.Abs(p1.y - evR.y) < 0.5f && p0.xMin > evR.xMax && p1.xMin > p0.xMax, "HUD: 이벤트 상품 2칸이 오른쪽으로 가로 배치 (겹침 없음)");
+            yield return Wait(0.2f);
+            Capture("50_event_hud");
+
+            // ---------- 미션 ----------
+            Check(GM.EventMissionReady(0) && GM.EventDot, "접속 하기 = 바로 달성 · 빨간 점");
+            int c0 = S.eventCoins;
+            Check(GM.EventClaimMission(0) == null && S.eventCoins == c0 + 1 && S.eventClaimed[0] == 1 && GM.EventClaimMission(0) != null, "미션 받기: 코인 +1 · 두 번 못 받음");
+            Check(GM.EventClaimMission(1) != null && S.eventCoins == c0 + 1, "달성 전엔 못 받음");
+            S.eventProg[1] = 0;   // 시험 중에도 전투가 돌아 실제 처치가 먼저 쌓여 있을 수 있음
+            for (int i = 0; i < 1999; i++) GM.EventAdd(GameManager.EvKill);
+            Check(S.eventProg[1] == 1999 && !GM.EventMissionReady(1), "좀비 1,999마리 = 아직");
+            var tgt = Tables.Zombies[0];
+            var zz = Zombie.Spawn(tgt, Field.I.RandomRoad(0.5f, 0.6f, 1f), 1, 0);
+            GM.OnTargetDead(zz);
+            Check(S.eventProg[1] == 2000 && GM.EventMissionReady(1), "실제 처치로 2,000마리 달성");
+            bool noAds0 = S.noAds; S.noAds = true;
+            S.statMines = Math.Max(1, S.statMines); S.bossLv = Math.Max(1, S.bossLv); S.friendBest = Math.Max(1, S.friendBest);
+            S.mineTickets = 5; S.bossTickets = 5; S.friendTickets = 5;
+            GM.SweepMine(); CloseAll();
+            Check(S.eventProg[2] == 1, "비밀던전 소탕 = 미션 +1");
+            Check(GM.StartMine() == null && S.eventProg[2] == 2, "비밀던전 입장 = 미션 +1");
+            GM.ExitDungeon(); yield return Wait(0.2f); CloseAll();
+            GM.SweepBoss(); CloseAll();
+            Check(S.eventProg[3] == 1, "보스 던전 소탕 = 미션 +1");
+            Check(GM.StartBossRaid() == null && S.eventProg[3] == 2, "보스 던전 입장 = 미션 +1");
+            GM.ExitDungeon(); yield return Wait(0.2f); CloseAll();
+            GM.SweepFriend(); CloseAll();
+            Check(S.eventProg[4] == 1, "친구 던전 소탕 = 미션 +1");
+            Check(GM.StartFriend() == null && S.eventProg[4] == 2, "친구 던전 입장 = 미션 +1");
+            GM.ExitDungeon(); yield return Wait(0.2f); CloseAll();
+            S.noAds = noAds0;
+            var pop = EventPopup.OpenTab(1);
+            yield return Wait(0.3f);
+            Capture("51_event_missions");
+            for (int i = 1; i < 5; i++) GM.EventClaimMission(i);
+            Check(S.eventDayIdx == 2 && S.eventProg[0] == 1 && S.eventProg[1] == 0 && !S.eventClaimed.Contains(1) && S.eventCoins == c0 + 5, "5개를 다 받으면 2일차 · 진행도 새로 · 접속 바로 달성");
+
+            // Day_Gate 1 = 날짜가 지나야 다음 일차
+            e.dayGate = 1;
+            for (int i = 0; i < 5; i++) S.eventProg[i] = Tables.EventMissions[i].target;
+            for (int i = 0; i < 5; i++) GM.EventClaimMission(i);
+            Check(S.eventDayIdx == 2, "Day_Gate 1: 첫날엔 3일차가 안 열림");
+            GameManager.EventClockOverride = start + 2 * 86400 + 60; GM.EventTick();
+            Check(S.eventDayIdx == 3, "Day_Gate 1: 3일째가 되면 3일차");
+            e.dayGate = 0;
+            GameManager.EventClockOverride = start + 3600;
+            // 14일차 끝
+            S.eventDayIdx = 14; S.eventCoins = 0;
+            for (int i = 0; i < 5; i++) { S.eventProg[i] = Tables.EventMissions[i].target; S.eventClaimed[i] = 0; }
+            for (int i = 0; i < 5; i++) GM.EventClaimMission(i);
+            GM.EventAdd(GameManager.EvKill);
+            Check(GM.EventAllDaysDone && S.eventDayIdx == 15 && S.eventCoins == 5 && !GM.EventMissionDot, "14일차를 끝내면 미션 완료 (무료 70코인 끝)");
+            pop.Refresh(); yield return Wait(0.1f);
+
+            // ---------- 뽑기 ----------
+            var cnt = new Dictionary<string, int>();
+            for (int i = 0; i < 2000; i++) { var r = GameManager.EventRoll((i + 0.5) / 2000); cnt[r.id] = cnt.TryGetValue(r.id, out var v) ? v + 1 : 1; }
+            bool exact = true; foreach (var r in Tables.EventPool) exact &= cnt.TryGetValue(r.id, out var v) && v == (int)Math.Round(r.weight * 20);
+            Check(exact, "뽑기 비중이 표와 정확히 같음 (산타 0.5% · 상자 1.0% …)");
+            S.skins.Remove(18); S.supplies.Remove(26); if (S.skin == 18) S.skin = 0;
+            S.eventCoins = 11; S.eventPulls = 0;
+            var got = new List<EventPrize>();
+            Check(GM.EventPull(12, got) != null && S.eventCoins == 11 && S.eventPulls == 0, "코인이 모자라면 못 뽑음");
+            pop.ShowTab(0); yield return Wait(0.2f);
+            Capture("52_event_gacha");
+            pop.Pull(1);
+            Check(pop.Busy && S.eventCoins == 10 && S.eventPulls == 1 && pop.LastPrizes.Count == 1, "1회 뽑기: 코인 -1 · 누적 +1 · 보상 먼저 지급");
+            yield return Wait(0.55f);
+            Capture("53_event_anim");
+            yield return WaitUntil(() => pop.ResultOpen, 5f);
+            Check(pop.ResultOpen && pop.ResultCells == 1, "연출 끝 → 결과 1칸");
+            Capture("54_event_result1");
+            pop.CloseResult(); yield return null;
+            pop.Pull(10); yield return null; pop.SkipAnim();
+            yield return WaitUntil(() => pop.ResultOpen, 3f);
+            Check(pop.ResultOpen && pop.ResultCells == 10 && S.eventCoins == 0 && S.eventPulls == 11, "10회 뽑기 + 화면 눌러 건너뛰기 → 결과 10칸");
+            yield return Wait(0.15f);
+            Capture("55_event_result10");
+            pop.CloseResult(); yield return null;
+
+            // 연출 중에 창을 닫아도 보상은 그대로 · 다시 열림
+            S.eventCoins = 1; int pulls0 = S.eventPulls;
+            pop.Pull(1); yield return Wait(0.6f); pop.Close();
+            Check(!pop.Busy && !pop.gameObject.activeSelf && S.eventPulls == pulls0 + 1 && S.eventCoins == 0 && pop.transform.Find("Panel/Content/GachaView/MachineBox/Hint") == null, "연출 중 창을 닫아도 보상 유지 · 연출 흔적 없음");
+            yield return null;
+            pop = EventPopup.OpenTab(0);
+
+            // ---------- 누적 보상 ----------
+            for (int i = 0; i < S.inv.Count; i++) S.inv[i] = -1;
+            S.pendingBullets.Clear();
+            S.eventMile.Clear(); S.eventPulls = 29;
+            Check(!GM.EventMileReady(30) && GM.EventClaimMile(30, got) != null, "29회 = 30회 보상 못 받음");
+            S.eventPulls = 250;
+            foreach (int pulls in new[] { 30, 70, 150, 250 }) { var er = GM.EventClaimMile(pulls, got); Check(er == null && got.Count == 1, $"{pulls}회 보상: {(got.Count > 0 ? got[0].label : er)}"); }
+            Check(S.inv.Contains(30) && S.inv.Contains(40) && S.inv.Contains(50) && S.inv.Contains(54), "A·S·SS 기본 + SS 레이저 총알이 들어옴");
+            Check(GM.EventClaimMile(30, got) != null, "같은 누적 보상은 한 번만");
+            S.skins.Remove(18); S.supplies.Remove(26);   // 앞의 10회 뽑기에서 실제로 나왔을 수 있음
+            double atk0 = Stats.SkinAtk, sup0 = Stats.SupplyBoss;
+            S.eventPulls = 300;
+            Check(GM.EventClaimMile(300, got) == null && got.Count == 2 && S.skins.Contains(18) && S.supplies.Contains(26), "300회: 산타 + 선물 상자 확정");
+            Check(Math.Abs(Stats.SkinAtk - atk0 - 80) < 1e-6 && Math.Abs(Stats.SupplyBoss - sup0 - 2.5) < 1e-6, $"보유 효과가 능력치에 더해짐 (공격력 +{Stats.SkinAtk - atk0} · 보스 +{Stats.SupplyBoss - sup0})");
+            double g0 = S.gems;
+            S.eventMile.Remove(300);
+            GM.EventClaimMile(300, got);
+            Check(S.gems - g0 == 2500 && got.TrueForAll(x => x.dup), "이미 가진 산타 · 상자 → 다이아 1,500 + 1,000");
+
+            // 산타를 실제로 입어 봄 (뼈대 · 총)
+            Check(GM.BuySkin(18) == null && S.skin == 18, "산타 장착");
+            pop.Close();
+            yield return Wait(0.5f);
+            Capture("56_event_santa");
+            S.skin = 0; Squad.I.SetSkin(0);
+
+            // ---------- 코인 수급 ----------
+            S.eventCoins = 0; S.eventAdUsed = 0; S.eventAdDay = SaveData.Today; S.eventGemCoins = 0;
+            Check(GM.EventAdLeft == 1 && GM.EventAdCoin() == null && S.eventCoins == 1 && GM.EventAdLeft == 0 && GM.EventAdCoin() != null && S.eventCoins == 1, "광고 코인 하루 1번");
+            S.eventAdDay = "20000101";
+            Check(GM.EventAdLeft == 1, "다음 날 광고 코인 다시");
+            S.gems = 1000; S.eventCoins = 0;
+            Check(GM.EventBuyCoins(10) == null && S.gems == 0 && S.eventCoins == 10, "다이아 1,000 → 코인 10");
+            Check(GM.EventBuyCoins(1) != null && S.eventCoins == 10, "다이아가 없으면 교환 안 됨");
+            S.gems = 1e6; S.eventGemCoins = e.gemLimit - 1;
+            Check(GM.EventBuyCoins(2) != null && GM.EventBuyCoins(1) == null && GM.EventGemCoinsLeft == 0, $"교환 제한 {e.gemLimit}개");
+
+            // ---------- 컬렉션 ----------
+            S.skins.Remove(18); S.supplies.Remove(26); S.gems = 1e6;
+            Check(GM.BuySkin(18) != null && !S.skins.Contains(18) && GM.BuySupply(26) != null && !S.supplies.Contains(26), "이벤트 상품은 다이아로 못 삼");
+            var sp = HUD.I.Open<SkinPopup>();
+            var cellT = sp.transform.Find("Panel/Content/Scroll/Inner/Skin18");
+            bool sText = false;
+            if (cellT) foreach (var t in cellT.GetComponentsInChildren<Text>()) sText |= t.text == L.T("이벤트 획득");
+            Check(cellT && cellT.gameObject.activeSelf && sText, "코스튬 창: 산타 = 가격 대신 이벤트 획득");
+            sp.GetType().GetMethod("Tap", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).Invoke(sp, new object[] { 18 });
+            var cp = HUD.I.Get<ConfirmPopup>();
+            Check(cp && cp.gameObject.activeSelf && cp.BoxText.Contains("80") && BtnOf(cp, L.T("이벤트로 이동")) != null, "안 가진 산타 누르면 보유 효과 + [이벤트로 이동]");
+            yield return Wait(0.2f);
+            Capture("57_event_collection");
+            cp.Close(); sp.Close();
+            var su = HUD.I.Open<SupplyPopup>();
+            var suT = su.transform.Find("Panel/Content/Scroll/Inner/Supply26");
+            bool uText = false;
+            if (suT) foreach (var t in suT.GetComponentsInChildren<Text>()) uText |= t.text == L.T("이벤트 획득");
+            Check(suT && suT.gameObject.activeSelf && uText, "보급품 창: 선물 상자 = 이벤트 획득");
+            su.Close();
+
+            // ---------- 끝난 뒤 ----------
+            S.eventCoins = 7; S.eventPulls = 70; S.eventMile.Clear(); S.eventMile.Add(30);
+            S.eventDayIdx = 3; S.eventProg[1] = Tables.EventMissions[1].target; S.eventClaimed[1] = 0; S.eventClaimed[0] = 0; S.eventProg[0] = 1;
+            for (int i = 2; i < 5; i++) { S.eventProg[i] = 0; S.eventClaimed[i] = 0; }
+            for (int i = 0; i < S.inv.Count; i++) S.inv[i] = -1;
+            S.gems = 0;
+            GameManager.EventClockOverride = end;
+            GM.EventTick(); HUD.I.Refresh();
+            Check(!GM.EventOn && S.eventSettled && S.eventCoins == 0 && S.gems == 9 * 30 && !row.gameObject.activeSelf, $"끝: 코인 7 + 안 받은 미션 2 = 다이아 {S.gems} · 아이콘 숨김");
+            Check(S.eventMile.Contains(70) && S.inv.Contains(40), "끝: 달성하고 안 받은 70회 보상도 지급");
+            cp = HUD.I.Get<ConfirmPopup>();
+            Check(cp && cp.gameObject.activeSelf, "끝: 정산 안내 창");
+            yield return Wait(0.2f);
+            Capture("58_event_settle");
+            cp.Close();
+            double g1 = S.gems; GM.EventTick(); GM.EventSettle();
+            Check(S.gems == g1, "정산은 한 번만");
+            GameManager.EventClockOverride = start + 3600;
+            Check(!GM.EventOn, "시계를 되돌려도 정산한 이벤트는 다시 안 열림");
+            GameManager.EventClockOverride = end;
+            sp = HUD.I.Open<SkinPopup>();
+            Check(cellT && !cellT.gameObject.activeSelf, "끝난 뒤 안 가진 산타는 코스튬 창에서 사라짐 (이전 모양)");
+            sp.Close();
+            su = HUD.I.Open<SupplyPopup>();
+            Check(suT && !suT.gameObject.activeSelf, "끝난 뒤 안 가진 선물 상자도 사라짐");
+            su.Close();
+            S.skins.Add(18);
+            sp = HUD.I.Open<SkinPopup>();
+            Check(cellT && cellT.gameObject.activeSelf, "끝난 뒤에도 가진 산타는 그대로");
+            sp.Close();
+
+            // ---------- 옛 세이브 ----------
+            var oldSave = SaveData.ParseFixed("{\"gold\":5,\"gems\":7,\"inv\":[-1],\"slots\":[0]}");
+            Check(oldSave != null && oldSave.eventId == "" && oldSave.eventDayIdx == 1 && oldSave.eventProg.Count == 5 && oldSave.eventClaimed.Count == 5, "옛 세이브(이벤트 칸 없음)도 읽힘");
+            var back = SaveData.ParseFixed(S.ToJson());
+            Check(back != null && back.eventSettled && back.eventId == e.id, "이벤트 칸 저장 · 읽기");
+
+            // 되돌림
+            GameManager.EventClockOverride = 0;
+            CloseAll();
+            JsonUtility.FromJsonOverwrite(bak, S);
+            Squad.I.SetSkin(S.skin);
+            Squad.I.Rebuild();
+            GM.ApplyTint();
+            GM.Notify();
+            yield return Wait(0.2f);
+        }
+    }
+}
