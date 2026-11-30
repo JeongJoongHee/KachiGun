@@ -247,6 +247,7 @@ Stage {0} 에서 강화 후 다시 도전,Upgrade at Stage {0} and try again,Gam
 내일 다시,Come back tomorrow,UI/FriendPopups.cs
 광고 제거 패키지,No-Ads Pack,UI/FriendPopups.cs
 절전모드,Eco,UI/HUD.cs
+전투력,Power,UI/HUD.cs
 상점,Shop,UI/HUD.cs
 미션,Missions,UI/HUD.cs
 자동강화,Auto,UI/HUD.cs
@@ -643,7 +644,7 @@ D 등급 총알 획득!,Got D grade ammo!,UI/WeaponPopup.cs
 광고 1편 · 연속 시청 시 시간 누적,1 ad · time stacks when watched again,Shop_Products.Description
 금전 획득량 x2 (5분),Gold x2 (5 min),Shop_Products.Name
 모든 광고 제거,Remove All Ads,Shop_Products.Name
-광고 없이 바로 보상 + 다이아 1000 · 비밀던전·보스·친구 던전 소탕,"No ads, instant rewards · Sweep for Secret/Boss/Friend dungeons",Shop_Products.Description
+광고 없이 바로 보상 + 다이아 1000 · 비밀·보스·친구·균열 던전 소탕,"No ads, instant rewards + 1000 gems · Sweep Secret/Boss/Friend/Rift",Shop_Products.Description
 패키지,Packs,Shop_Products.Tab_Name
 자동강화 패키지,Auto Upgrade Pack,Shop_Products.Name
 하단 강화 자동 + 다이아 500,Upgrades buy themselves + 500 gems,Shop_Products.Description
@@ -960,6 +961,7 @@ SS 등급 이상 단발 · 산탄 · 속사 · 관통 · 레이저 총알 공격
 상점: 연구 슬롯 · SSS 등급 랜덤 총알 · 무료 균열의 파편,Shop: research slots · random SSS bullet · free rift shards,Patch_Notes.Text
 던전 소탕: 모든 광고 제거 패키지 보유 시 비밀던전 · 보스 · 친구 던전을 바로 소탕할 수 있어요,"Dungeon Sweep: instant sweep for Secret, Boss and Friend dungeons with Remove All Ads",Patch_Notes.Text
 보스 체력은 화면 아래 막대로 · 업데이트 내용은 설정에서 다시 볼 수 있어요,Boss HP bar moved to the bottom · Update notes are in Settings,Patch_Notes.Text
+광고 없이 바로 보상 + 다이아 1000 · 비밀던전·보스·친구 던전 소탕,"No ads, instant rewards · Sweep for Secret/Boss/Friend dungeons",(지금은 안 씀) Shop_Products.Description
 모든 일차를 끝냈습니다!,All days completed!,(지금은 안 씀) UI/EventPopup.cs
 {0}일차 미션 5개를 모두 받으면 다음 일차가 열려요,Claim all 5 Day {0} missions to open the next day,(지금은 안 씀) UI/EventPopup.cs
 지금 {0}일차 · 받은 미션 코인 {1} / {2},Day {0} · Mission coins {1} / {2},(지금은 안 씀) UI/EventPopup.cs

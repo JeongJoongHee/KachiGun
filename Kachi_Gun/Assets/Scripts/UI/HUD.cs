@@ -17,6 +17,7 @@ namespace KachiGun
         public static HUD I;
         public RectTransform root;
         public RectTransform goldIcon, gemIcon;
+        Text powerText; RectTransform powerIcon; float powerBump;   // 11-30 전투력
         Text goldText, gemText, stageText, pctText, timerText, leftText;
         Image pctFill;
         Image bossBtnIcon, bossNavIcon;     // 11-11 보스가 6마리로 돌아가서 버튼 아이콘도 그 보스로
@@ -152,13 +153,23 @@ namespace KachiGun
             stageText.rectTransform.Place(0.5f, 1f, new Vector2(0, -90), new Vector2(500, 60), new Vector2(0.5f, 0.5f));
             // 절전모드 (오른쪽, 골드 x3 밑)
             ecoBtn = UIKit.TileBtn(root, Art.Kit("i_pause_w"), new Vector2(88, 94), 0.5f, ToggleEco, "Eco");
-            ((RectTransform)ecoBtn.transform).Place(1, 1, new Vector2(-38, -554), new Vector2(88, 94), new Vector2(1, 1));
+            ((RectTransform)ecoBtn.transform).Place(1, 1, new Vector2(-38, RightY(-554, -610)), new Vector2(88, 94), new Vector2(1, 1));
             var el = UIKit.Label(ecoBtn.transform, L.T("절전모드"), 28, Color.white, TextAnchor.MiddleCenter, 2);
             el.rectTransform.Place(0.5f, 0, new Vector2(0, -14), new Vector2(160, 34), new Vector2(0.5f, 0.5f));
 
             // 골드·다이아
             goldText = Pill(new Vector2(-20, -112), "UI/icon_money", new Vector2(64, 66), out goldIcon);
             gemText = Pill(new Vector2(-20, -194), "UI/icon_gem", new Vector2(62, 62), out gemIcon);
+            // 11-30 사용자 "전투력은 다이아 밑에": 오른쪽 버튼들(버프 · 절전 · 자동강화 · 이벤트)은 그만큼 아래로
+            if (PowerOn)
+            {
+                powerText = Pill(new Vector2(-20, -276), "UI/icon_swords", new Vector2(58, 54), out powerIcon);
+                powerText.transform.parent.name = "PowerPill";
+                var pl = UIKit.Fit(UIKit.Label(powerText.transform.parent, L.T("전투력"), 26, UIKit.Gold, TextAnchor.MiddleLeft, 2), 16);
+                pl.rectTransform.Place(0, 0.5f, new Vector2(54, 0), new Vector2(90, 40), new Vector2(0, 0.5f));
+                powerText.rectTransform.Fill(140, 0, 18, 0);
+                UIKit.Fit(powerText, 24);
+            }
 
             // 상점 (설정 아래) · 미션 (상점 아래)
             IconBtn("shop", "UI/icon_shop", L.T("상점"), new Vector2(88, 80), 0, -232, () => GM.Unlocked("shop"), "shop", () => Open<ShopPopup>());
@@ -180,7 +191,7 @@ namespace KachiGun
             // 자동강화 (오른쪽 맨 아래 = 절전모드 밑). 10-30: 안 가졌으면 구매(auto_upgrade), 가졌으면 켜기/끄기.
             // 폰에서 결제가 꺼져 있고(라이선스 키 없음·상품 없음) 안 가졌으면 숨김
             autoBtn = UIKit.Btn(root, Art.Kit("btn_play"), new Vector2(84, 84), null, 0, () => GM.AutoUpgradeButton(), "AutoUpgrade");
-            ((RectTransform)autoBtn.transform).Place(1, 1, new Vector2(-40, -694), new Vector2(84, 84), new Vector2(1, 1));
+            ((RectTransform)autoBtn.transform).Place(1, 1, new Vector2(-40, RightY(-694, -742)), new Vector2(84, 84), new Vector2(1, 1));
             var al = UIKit.Label(autoBtn.transform, L.T("자동강화"), 28, Color.white, TextAnchor.MiddleCenter, 2);
             al.rectTransform.Place(0.5f, 0, new Vector2(0, -16), new Vector2(160, 34), new Vector2(0.5f, 0.5f));
             autoState = UIKit.Label(autoBtn.transform, "", 24, Color.white, TextAnchor.MiddleCenter, 2);
@@ -188,8 +199,8 @@ namespace KachiGun
             Iap.Changed += RefreshAuto;
 
             // 광고 버프 (오른쪽, 다이아 아래) — 배율 = Buff_Table
-            buffAtk = BuffBtn(new Vector2(-38, -282), "UI/stat_atk", L.T("공격") + " " + BuffX(true), true, out buffAtkT);
-            buffGold = BuffBtn(new Vector2(-38, -418), "UI/stat_gold", L.T("골드") + " " + BuffX(false), false, out buffGoldT);
+            buffAtk = BuffBtn(new Vector2(-38, RightY(-282, -354)), "UI/stat_atk", L.T("공격") + " " + BuffX(true), true, out buffAtkT);
+            buffGold = BuffBtn(new Vector2(-38, RightY(-418, -482)), "UI/stat_gold", L.T("골드") + " " + BuffX(false), false, out buffGoldT);
 
             // 보스 도전 (보스 실패 뒤 반복 사냥 중에만, 도전 버튼 아래)
             bossBtn = UIKit.ColorBtn(stageGroup, new Color(0.85f, 0.3f, 0.25f), new Vector2(250, 66), L.T("보스 도전"), 34, () => Msg(GM.ChallengeBoss()));
@@ -215,6 +226,13 @@ namespace KachiGun
             noLock.transform.SetParent(chr, false);
             side["challenge"] = new SideBtn { b = chb, icon = chi, label = chl, open = () => true, lockIcon = noLock };
         }
+
+        /// <summary>11-30 전투력 표시 (Config Power_On 0 = 끔 · 예전 배치)</summary>
+        public static bool PowerOn => Tables.C("Power_On", 1) >= 0.5;
+        /// <summary>오른쪽 버튼 높이: 전투력 판이 있으면 간격을 조금 좁혀 아래로 (맨 아래 [이벤트]는 40 만 내려감 — 전장을 덜 가리게)</summary>
+        static float RightY(float old, float withPower) => PowerOn ? withPower : old;
+        public string PowerShown => powerText ? powerText.text : "";
+        public RectTransform PowerRect => powerText ? (RectTransform)powerText.transform.parent : null;
 
         Text Pill(Vector2 pos, string icon, Vector2 iconSize, out RectTransform iconRt)
         {
@@ -539,6 +557,8 @@ namespace KachiGun
             if (goldBump > 0 || goldIcon.localScale.x != 1f) { goldBump = Mathf.MoveTowards(goldBump, 0, dt * 2f); goldIcon.localScale = Vector3.one * (1 + goldBump * 0.3f); }
             if (gemBump > 0 || gemIcon.localScale.x != 1f) { gemBump = Mathf.MoveTowards(gemBump, 0, dt * 2f); gemIcon.localScale = Vector3.one * (1 + gemBump * 0.3f); }
 
+            if (powerIcon && (powerBump > 0 || powerIcon.localScale.x != 1f)) { powerBump = Mathf.MoveTowards(powerBump, 0, dt * 2f); powerIcon.localScale = Vector3.one * (1 + powerBump * 0.3f); }
+
             if (nodeGlow.gameObject.activeInHierarchy)
             {
                 float k = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 4f);
@@ -578,7 +598,7 @@ namespace KachiGun
 
         public void Bump(bool gem) { if (gem) gemBump = 1; else goldBump = 1; }
 
-        double shownGold = double.NaN, shownGems = double.NaN;
+        double shownGold = double.NaN, shownGems = double.NaN, shownPower = double.NaN;
         readonly int[] shownLv = { -1, -1, -1 };
 
         public void Refresh()
@@ -587,6 +607,16 @@ namespace KachiGun
             // 11-08: 값이 바뀔 때만 글자를 만듦 (0.1초마다 글자 10여 개를 새로 만들었음)
             if (S.gold != shownGold) { shownGold = S.gold; goldText.text = Num.F(S.gold); }
             if (S.gems != shownGems) { shownGems = S.gems; gemText.text = Num.Gem(S.gems); }
+            if (powerText)
+            {
+                double pw = Stats.CombatPower();
+                if (pw != shownPower)
+                {
+                    if (pw > shownPower * 1.0000001) powerBump = 1;   // 오르면 아이콘이 통 (처음 NaN 은 안 튐)
+                    shownPower = pw;
+                    powerText.text = Num.F(pw);
+                }
+            }
             for (int i = 0; i < 3; i++)
             {
                 var c = cards[i];
@@ -683,7 +713,7 @@ namespace KachiGun
         void BuildEventRow()
         {
             var b = UIKit.TileBtn(root, Art.Get("Event/icon_event"), new Vector2(88, 94), 0.8f, () => EventPopup.OpenTab(0), "EventBtn");
-            eventBtnRoot = ((RectTransform)b.transform).Place(1, 1, new Vector2(-38, -850), new Vector2(88, 94), new Vector2(1, 1));
+            eventBtnRoot = ((RectTransform)b.transform).Place(1, 1, new Vector2(-38, RightY(-850, -890)), new Vector2(88, 94), new Vector2(1, 1));
             var el = UIKit.Fit(UIKit.Label(b.transform, L.T("이벤트"), 26, Color.white, TextAnchor.MiddleCenter, 2), 16);
             el.rectTransform.Place(0.5f, 0, new Vector2(0, -10), new Vector2(120, 32), new Vector2(0.5f, 0.5f));
             eventDays = UIKit.Label(b.transform, "", 22, UIKit.Gold, TextAnchor.MiddleCenter, 2);

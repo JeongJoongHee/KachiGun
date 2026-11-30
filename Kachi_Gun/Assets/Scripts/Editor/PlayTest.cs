@@ -2273,6 +2273,13 @@ namespace KachiGun.EditorTools
             yield return Wait(2.5f);
             Check(L.IsEn && L.T("상점") == "Shop", "영어로 다시 불러옴");
             Capture("en/01_main");
+            // 11-30 영어 전투력 · 균열 소탕
+            {
+                int beE = S.bestEver, rbE = S.riftBest; bool naE = S.noAds;
+                S.bestEver = 220; S.riftBest = 12; S.noAds = true; GM.Notify();
+                HUD.I.Open<RiftPopup>(); yield return Wait(0.3f); Capture("en/01b_rift_sweep"); CloseAll();
+                S.bestEver = beE; S.riftBest = rbE; S.noAds = naE; GM.Notify();
+            }
             HUD.I.Open<WeaponPopup>(); yield return Wait(0.3f); Capture("en/02_weapon"); CloseAll();
             HUD.I.Open<SkinPopup>(); yield return Wait(0.3f); Capture("en/03_skin"); CloseAll();
             HUD.I.Open<SupplyPopup>(); yield return Wait(0.3f); Capture("en/04_supply"); CloseAll();

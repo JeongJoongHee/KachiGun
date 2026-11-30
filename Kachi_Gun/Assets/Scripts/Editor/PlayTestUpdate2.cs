@@ -604,6 +604,108 @@ namespace KachiGun.EditorTools
             yield return Wait(0.3f);
             Capture("24d_sweep_friend_result");
             CloseAll(); yield return Wait(0.2f);
+
+            // ---------- 11-30 차원 균열 소탕 ----------
+            int rb0 = S.riftBest, rs0 = S.riftSel, rt0 = S.riftTickets, ra0 = S.riftAdUsed, rsh0 = S.riftShards; double rg0 = S.gold; string ta0 = GameManager.TestAffix;
+            double adm = Tables.Buff("dungeon_ad_x2").mul;
+            GameManager.TestAffix = "affix_armor"; S.riftSel = 0; S.riftAdUsed = 0;
+            S.riftBest = 0; S.riftTickets = 2;
+            Check(!GM.CanSweepRift && GM.SweepRift() != null && S.riftTickets == 2, "균열: 한 번도 못 깼으면 소탕 없음 (입장 그대로)");
+            S.riftBest = 5; S.noAds = false;
+            Check(GM.SweepRift() == GameManager.NeedNoAdsMsg && S.riftTickets == 2 && S.riftShards == rsh0, "균열: 광고 제거 패키지가 없으면 소탕 안 됨");
+            H.Open<RiftPopup>(); yield return Wait(0.3f);
+            var rsw = GameObject.Find("RiftSweep");
+            Check(rsw && UIKit.LabelOf(rsw.GetComponent<Button>()).text.Contains(L.T("광고 제거 패키지")), "균열 창 [입장] [소탕 (광고 제거 패키지)]");
+            Capture("24e_sweep_rift_lock");
+            CloseAll(); yield return Wait(0.2f);
+            S.noAds = true;
+            H.Open<RiftPopup>(); yield return Wait(0.3f);
+            rsw = GameObject.Find("RiftSweep");
+            int expS = (int)System.Math.Round(Tables.RiftShards(5) * adm);
+            Check(rsw && GM.RiftSweepShards == expS && UIKit.LabelOf(rsw.GetComponent<Button>()).text.Contains(expS.ToString()), $"균열 창 [소탕 Lv.5 · 파편 {expS}]");
+            Capture("24f_sweep_rift");
+            double gems1 = S.gems; int swc = GM.sweepCount;
+            rsw.GetComponent<Button>().onClick.Invoke(); yield return Wait(0.3f);
+            Check(S.riftTickets == 1 && S.riftAdUsed == 0 && S.riftShards == rsh0 + expS && S.gems == gems1 && S.riftBest == 5 && GM.sweepCount == swc + 1 && GM.lastSweepText.Contains("+" + expS),
+                  $"균열 소탕: 무료 입장 2 → 1 · 파편 +{S.riftShards - rsh0} (Lv.5 x광고 {adm}) · 첫 돌파 보너스 없음");
+            Capture("24g_sweep_rift_result");
+            CloseAll(); yield return Wait(0.2f);
+            // 무료를 다 쓰면 광고 입장 몫 (광고 없이) → 다 쓰면 막힘
+            S.riftTickets = 0; int adN = GM.RiftAdLeft, okN = 0;
+            for (int i = 0; i < adN + 2; i++) { if (GM.SweepRift() == null) okN++; CloseAll(); }
+            Check(okN == adN && GM.RiftAdLeft == 0 && S.riftShards == rsh0 + expS * (1 + adN), $"균열 소탕: 광고 입장 {adN}번까지 · 그 뒤엔 막힘");
+            // 변이 보상: 거신 = 파편 배율 · 황금 = 골드도
+            GameManager.TestAffix = "affix_titan"; S.riftTickets = 1; var tit = GM.TodayAffix;
+            Check(tit != null && GM.RiftSweepShards == (int)System.Math.Round(System.Math.Round(Tables.RiftShards(5) * tit.v2) * adm), $"거신 균열 날 소탕 파편 {GM.RiftSweepShards} (x{tit?.v2})");
+            GameManager.TestAffix = "affix_gold"; double gg = S.gold, expG = GM.RiftSweepGold;
+            Check(expG > 0 && GM.SweepRift() == null && System.Math.Abs(S.gold - gg - expG) <= expG * 1e-6, $"황금 균열 날 소탕 = 골드도 +{Num.F(expG)}");
+            yield return Wait(0.2f); Capture("24h_sweep_rift_gold"); CloseAll();
+            // 던전 안에선 안 됨 · 35-1 전엔 안 됨
+            S.riftTickets = 1; GM.mode = GameManager.Mode.Rift;
+            Check(GM.SweepRift() != null && S.riftTickets == 1, "던전 안에선 균열 소탕 안 됨");
+            GM.mode = GameManager.Mode.Stage;
+            int beR = S.bestEver; S.bestEver = 169;
+            Check(!GM.CanSweepRift && GM.SweepRift() != null && S.riftTickets == 1, "35-1 전엔 균열 소탕 안 됨");
+            S.bestEver = beR;
+            GameManager.TestAffix = ta0; S.riftBest = rb0; S.riftSel = rs0; S.riftTickets = rt0; S.riftAdUsed = ra0; S.riftShards = rsh0; S.gold = rg0;
+
+            // ---------- 11-30 전투력 ----------
+            {
+                var sl0 = new List<int>(S.slots); int la0 = S.lvAtk, ls0 = S.lvSpd, lg0 = S.lvGold; double bae0 = S.buffAtkEnd;
+                var rl0 = new List<int>(S.relicLv); var re0 = new List<int>(S.relicSlots); var sup0 = new List<int>(S.supplies); var fl0 = new List<int>(S.friendLv);
+                for (int i = 0; i < S.relicLv.Count; i++) S.relicLv[i] = 0;
+                for (int i = 0; i < S.relicSlots.Count; i++) S.relicSlots[i] = -1;
+                S.buffAtkEnd = 0; S.lvAtk = 10; S.lvSpd = 10; S.lvGold = 10;
+                S.slots[0] = Tables.Code(0, "single"); S.slots[1] = -1; S.slots[2] = -1;
+                double p1 = Stats.CombatPower(); var w1 = Tables.Weapon(S.slots[0]);
+                Check(p1 > 0 && !double.IsNaN(p1), $"전투력: D 기본탄 1칸 = {Num.F(p1)} (표 초당 피해 {w1.atk / w1.interval:0.#})");
+                S.slots[1] = Tables.Code(0, "single");
+                double p2 = Stats.CombatPower();
+                Check(System.Math.Abs(p2 / p1 - 2) < 1e-6, "같은 총알을 한 칸 더 장착 = 전투력 2배 (장착 총알 DPS 합)");
+                S.slots[1] = Tables.Code(4, "laser");
+                double p3 = Stats.CombatPower(); var w3 = Tables.Weapon(S.slots[1]);
+                double want = 1 + w3.atk * w3.count / w3.interval / (w1.atk * w1.count / w1.interval);
+                Check(System.Math.Abs(p3 / p1 / want - 1) < 1e-3, $"S 레이저로 바꾸면 총알 DPS 비율만큼 (x{p3 / p1:0.#} · 표 비율 x{want:0.#})");
+                double ua = p3; S.lvAtk = 11; double u1 = Stats.CombatPower(); S.lvAtk = 10; S.lvSpd = 11; double u2 = Stats.CombatPower(); S.lvSpd = 10; S.lvGold = 11; double u3 = Stats.CombatPower(); S.lvGold = 10;
+                Check(u1 > ua && u2 > ua && u3 == ua, "공격력 · 공속 강화 = 오름 · 금전 획득량 = 그대로");
+                S.lvAtk = 50; S.lvSpd = 1400; double ov = Stats.CombatPower(); S.lvSpd = 1500; double ov2 = Stats.CombatPower(); S.lvAtk = 10; S.lvSpd = 10;
+                Check(ov2 > ov, "공속이 상한을 넘어도 전투력은 계속 오름 (넘친 공속 → 공격력)");
+                S.buffAtkEnd = SaveData.NowD + 600;
+                Check(System.Math.Abs(Stats.CombatPower() / ua - 1) < 1e-9, "광고 공격 버프를 켜도 전투력 그대로"); S.buffAtkEnd = 0;
+                var bsp = Tables.Supplies.Find(x => x.boss > 0 && !S.supplies.Contains(x.id));
+                if (bsp != null) { S.supplies.Add(bsp.id); Check(Stats.CombatPower() > ua, $"보스 피해 보급품({bsp.name}) = 오름"); S.supplies.Remove(bsp.id); }
+                string bad = "";
+                for (int k = 0; k < Tables.Relics.Count; k++)
+                {
+                    S.relicSlots[0] = k; S.relicLv[k] = 3; double own = Tables.C("Relic_Own_Atk", 2);
+                    double pv = Stats.CombatPower(); S.relicSlots[0] = -1; double pn = Stats.CombatPower(); S.relicLv[k] = 0;
+                    bool combat = System.Array.IndexOf(new[] { "Fang", "Crown", "Horn", "Keg", "Dragon", "Phantom", "Shield" }, Tables.Relics[k].key) >= 0;
+                    if (combat != (pv > pn * 1.0000001) || pn <= ua) bad += Tables.Relics[k].key + " ";
+                }
+                Check(bad == "", "유물: 전투 유물 7종을 장착하면 오르고 나머지는 보유 효과만" + (bad == "" ? "" : " — 다름: " + bad));
+                S.slots[0] = -1; S.slots[1] = -1;
+                Check(Stats.CombatPower() == 0, "총알을 다 빼면 전투력 0");
+                for (int i = 0; i < sl0.Count; i++) S.slots[i] = sl0[i];
+                S.lvAtk = la0; S.lvSpd = ls0; S.lvGold = lg0; S.buffAtkEnd = bae0;
+                S.relicLv.Clear(); S.relicLv.AddRange(rl0); S.relicSlots.Clear(); S.relicSlots.AddRange(re0); S.supplies.Clear(); S.supplies.AddRange(sup0); S.friendLv.Clear(); S.friendLv.AddRange(fl0);
+                GM.Notify(); H.Refresh(); yield return Wait(0.3f);
+                Check(H.PowerShown == Num.F(Stats.CombatPower()) && H.PowerRect && H.PowerRect.gameObject.activeInHierarchy, $"HUD 전투력 {H.PowerShown}");
+                string before = H.PowerShown; S.lvAtk += 60; GM.Notify(); yield return Wait(0.4f);
+                Check(H.PowerShown != before && H.PowerShown == Num.F(Stats.CombatPower()), $"강화하면 HUD 전투력이 바로 바뀜 {before} → {H.PowerShown}");
+                S.lvAtk = la0; GM.Notify();
+                // 자리: 다이아 바로 아래 · 오른쪽 버튼들과 안 겹침
+                var rtp = H.PowerRect; var cv = new Vector3[4]; rtp.GetWorldCorners(cv); Rect pr = new Rect(cv[0].x, cv[0].y, cv[2].x - cv[0].x, cv[2].y - cv[0].y); string ovl = "";
+                foreach (var n in new[] { "Pill", "Buff", "Eco", "AutoUpgrade", "EventBtn" })
+                    foreach (Transform ch in rtp.parent)
+                    {
+                        if (ch.name != n || ch == rtp || !(ch is RectTransform crt) || crt.anchorMin != crt.anchorMax) continue;   // 화면 전체 절전 덮개(Eco)는 빼고
+                        var c2 = new Vector3[4]; crt.GetWorldCorners(c2);
+                        if (new Rect(c2[0].x, c2[0].y, c2[2].x - c2[0].x, c2[2].y - c2[0].y).Overlaps(pr)) ovl += n + " ";
+                    }
+                Check(ovl == "", "전투력 판이 골드 · 다이아 · 오른쪽 버튼과 안 겹침" + (ovl == "" ? "" : " — " + ovl));
+                yield return Wait(0.3f);
+                Capture("24i_power_hud");
+            }
             S.noAds = noAds0; S.mineTickets = mt0; S.bossTickets = bt0; S.bossLv = blv0; S.statMines = sm0; S.friendBest = fb1; S.friendTickets = ft0; S.friendAdUsed = fau0;
             S.friendLv.Clear(); S.friendLv.AddRange(flv0); S.friendCards.Clear(); S.friendCards.AddRange(fc0); S.gems = gS; S.bestEver = beB; GM.Notify();
             GM.ClearTargets();

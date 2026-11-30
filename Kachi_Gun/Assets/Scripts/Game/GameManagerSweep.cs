@@ -8,6 +8,7 @@ namespace KachiGun
     ///   입장 티켓(친구 던전은 무료 입장 → 다 쓰면 광고 입장, 광고 제거면 바로)을 쓰고 들어가지 않고 바로 보상:
     ///   비밀던전 = 지금 단계 광석을 모두 깬 다이아 x 광고 배율(광고 제거 = 광고 보상 바로) · 한 번은 들어가 봐야
     ///   보스 던전 = 마지막으로 깬 단계(bossLv - 1)의 보상 x 광고 배율 · 친구 던전 = 가장 높이 깬 단계의 카드
+    ///   11-30 사용자 "차원균열도 소탕": 차원 균열 = 가장 높이 깬 단계의 파편 (오늘의 변이 보상 포함) x 광고 배율
     /// </summary>
     public partial class GameManager
     {
@@ -18,6 +19,7 @@ namespace KachiGun
         public bool CanSweepMine => MineOpen && S.statMines > 0;
         public bool CanSweepBoss => BossRaidOpen && S.bossLv > 0;
         public bool CanSweepFriend => FriendOpen && S.friendBest > 0;
+        public bool CanSweepRift => RiftOpen && S.riftBest > 0;
         public static string NeedNoAdsMsg => L.T("소탕은 모든 광고 제거 패키지가 있으면 쓸 수 있어요");
 
         /// <summary>비밀던전을 소탕하면 받는 다이아 (지금 단계 광석 전부 x 광고 배율)</summary>
@@ -31,6 +33,26 @@ namespace KachiGun
             }
         }
         public double BossSweepReward => S.bossLv > 0 ? Tables.BossRaid(S.bossLv - 1).reward * SweepAdMul : 0;
+
+        /// <summary>차원 균열을 소탕하면 받는 파편: 가장 높이 깬 단계 · 거신 균열 날은 x Val2 (직접 깬 것과 같음) x 광고 배율. 첫 돌파 보너스는 이미 받은 단계라 없음</summary>
+        public int RiftSweepShards
+        {
+            get
+            {
+                if (S.riftBest <= 0) return 0;
+                var a = TodayAffix;
+                return (int)Math.Round(Math.Round(Tables.RiftShards(S.riftBest) * (a != null && a.id == "affix_titan" ? a.v2 : 1)) * SweepAdMul);
+            }
+        }
+        /// <summary>황금 균열 날 소탕하면 같이 받는 골드 (직접 깬 것과 같음 · 광고 배율 없음)</summary>
+        public double RiftSweepGold
+        {
+            get
+            {
+                var a = TodayAffix;
+                return S.riftBest > 0 && a != null && a.id == "affix_gold" ? Stats.ZombieGold(Tables.RiftStage(S.riftBest)) * a.v2 * Stats.GoldMul : 0;
+            }
+        }
 
         string SweepCheck()
         {
@@ -88,6 +110,21 @@ namespace KachiGun
             var lines = new System.Collections.Generic.List<string>();
             foreach (var c in order) { var fr = Friend(c); lines.Add((fr != null ? L.T(fr.name) : "?") + " x" + cnt[c]); }
             SweepDone(L.F("친구 던전 Lv.{0}", lv), L.F("카피친구 카드 {0}장", cards.Count) + "\n<size=30>" + string.Join(" · ", lines) + "</size>");
+            return null;
+        }
+
+        public string SweepRift()
+        {
+            if (!RiftOpen) return LockMsg("rift");
+            var e = SweepCheck(); if (e != null) return e;
+            if (S.riftBest <= 0) return L.T("한 번 깬 뒤에 소탕할 수 있습니다");
+            int n = RiftSweepShards; double gold = RiftSweepGold;
+            if (RiftTickets > 0) S.riftTickets--;
+            else if (RiftAdLeft > 0) S.riftAdUsed++;   // 광고 제거 = 광고 입장도 광고 없이
+            else return L.T("오늘 입장을 다 썼습니다");
+            S.riftShards += n;
+            S.gold += gold;
+            SweepDone(L.F("차원 균열 Lv.{0}", S.riftBest), L.T("균열의 파편") + $" +{n}" + (gold > 0 ? "\n" + L.T("골드") + " +" + Num.F(gold) : ""));
             return null;
         }
 

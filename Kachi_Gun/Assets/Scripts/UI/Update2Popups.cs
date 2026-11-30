@@ -838,7 +838,7 @@ namespace KachiGun
         protected override float TabsOff => PopupTabs.H;
         PopupTabs tabs;
         Text lvText, affix, info, reward, tickets;
-        Button prev, next, go;
+        Button prev, next, go, sweep;
         Image bossImg;
         public int ShownLv { get; private set; }
         public string AffixShown => affix ? affix.text : "";
@@ -885,6 +885,17 @@ namespace KachiGun
                 Close();
             }, "RiftGo");
             ((RectTransform)go.transform).Place(0.5f, 0, new Vector2(0, 20), new Vector2(420, 120), new Vector2(0.5f, 0));
+            // 11-30 소탕: 가장 높이 깬 단계 · 모든 광고 제거 패키지 (친구 던전과 같은 모양)
+            sweep = UIKit.ColorBtn(content, new Color(0.3f, 0.55f, 0.95f), new Vector2(330, 120), L.T("소탕"), 40, () =>
+            {
+                if (!S.noAds) { H.Toast(GameManager.NeedNoAdsMsg); Close(); ShopPopup.OpenFor(GameManager.NoAdsProductId); return; }
+                var e = GM.SweepRift();
+                if (e != null) { Msg(e); return; }
+                Refresh();
+            });
+            sweep.name = "RiftSweep";
+            UIKit.Fit(UIKit.LabelOf(sweep), 18);
+            ((RectTransform)sweep.transform).Place(0.5f, 0, new Vector2(190, 20), new Vector2(330, 120), new Vector2(0.5f, 0));
         }
 
         public override void Refresh()
@@ -909,6 +920,15 @@ namespace KachiGun
                            "\n<size=26>" + L.T("실패해도 사용한 입장은 돌아오지 않습니다") + "</size>";
             UIKit.LabelOf(go).text = t > 0 ? L.T("입장") : ad > 0 ? L.T("광고 보고 입장") : L.T("내일 다시");
             UIKit.SetOn(go, t > 0 || ad > 0);
+            bool sw = GM.CanSweepRift;
+            sweep.gameObject.SetActive(sw);
+            var gr = (RectTransform)go.transform;
+            gr.sizeDelta = new Vector2(sw ? 330 : 420, 120); gr.anchoredPosition = new Vector2(sw ? -190 : 0, 20);
+            if (sw)
+            {
+                UIKit.LabelOf(sweep).text = L.T("소탕") + "\n<size=24>" + (S.noAds ? $"Lv.{S.riftBest} · {L.T("파편")} {GM.RiftSweepShards}" : L.T("광고 제거 패키지")) + "</size>";
+                UIKit.SetOn(sweep, !S.noAds || t > 0 || ad > 0);
+            }
         }
     }
 }

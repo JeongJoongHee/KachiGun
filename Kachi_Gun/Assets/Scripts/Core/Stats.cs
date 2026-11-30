@@ -137,6 +137,52 @@ namespace KachiGun
             return d;
         }
 
+        /// <summary>
+        /// 11-30 사용자 "전투력 시스템": 지금 능력치를 총 전투력 하나로 (화면 = HUD 다이아 아래).
+        ///   바탕 = 장착 총알 3칸의 초당 피해(총알 공격력 x 발수 ÷ 발사 간격, 골드 강화 · 코스튬 · 보급품 · 카피친구 · 유물 보유 · 시너지 포함)
+        ///   + 환영 카피 · 화염구 · 연쇄 번개의 초당 피해 평균 · 치명타 평균
+        ///   x (일반 몬스터 피해와 보스 피해를 Power_Boss_W 비율로 섞은 값) x 빙결 · 감속 평균 x 본진 체력(단단한 방패 x Power_Base_W)
+        ///   x Power_Mul. 잠깐 켜는 광고 공격 버프는 뺌(켜고 끌 때 숫자가 출렁이지 않게). 골드 · 방치 · 관통/범위로 여럿 맞히는 몫은 안 셈
+        /// </summary>
+        public static double CombatPower()
+        {
+            double sum = 0, lead = 0, hits = 0;
+            for (int i = 0; i < S.slots.Count; i++)
+            {
+                var w = Tables.Weapon(S.slots[i]);
+                if (w == null) continue;
+                double rate = Math.Max(1, w.count) / Math.Max(0.01, (double)Interval(w, i)), d = Damage(w, i) * rate;
+                sum += d; hits += rate;
+                if (lead <= 0) lead = d;   // 맨 앞 칸 = 리더 (리더 칸이 비면 다음 카피바라 — Squad.Leader 와 같음)
+            }
+            if (sum <= 0) return 0;
+            if (BuffAtk) { double b = Tables.Buff("buff_atk").mul; sum /= b; lead /= b; }
+
+            double gun = sum;
+            if (Tactics.PhantomPct > 0)
+            {
+                double t = Math.Max(0.5, Tables.C("Phantom_Time", 5));
+                gun += lead * Tactics.PhantomPct / 100 * t / (t + Math.Max(1, Tables.C("Phantom_Gap", 15)));
+            }
+            double total = gun * Tactics.ExpectedCritMul;
+            if (Tactics.DragonPct > 0) total += sum * Tactics.DragonPct / 100 * (1 + Tactics.ClockPct / 100) / Math.Max(1, Tables.C("Dragon_Gap", 10));
+            if (Tactics.ChainChance > 0)
+            {
+                double p = hits * Tactics.ChainChance / 100, n = p / (1 + p * Math.Max(0.01, Tables.C("Proc_Cooldown", 0.08)));
+                total += n * sum / hits * Tables.C("Chain_Mul", 0.8);
+            }
+
+            double boss = BossMul() * Tactics.BossDmgMul * (1 + Tactics.ExecPct / 100 * Tables.C("Exec_Hp", 15) / 100);
+            double bw = Math.Min(1, Math.Max(0, Tables.C("Power_Boss_W", 0.5)));
+            total *= Tactics.NormalDmgMul * (1 - bw) + boss * bw;
+            total *= 1 + Uptime(hits, Tactics.FrostChance, Tables.C("Frost_Time", 1.5)) * Tactics.FrostDmgPct / 100;
+            total *= 1 + Uptime(hits, Tactics.SlowChance, Tables.C("Syn_Slow_Time", 2)) * Tactics.SlowDmgPct / 100;
+            total *= 1 + Tactics.ShieldPct / 100 * Math.Max(0, Tables.C("Power_Base_W", 0.1));
+            return total * Tables.C("Power_Mul", 1);
+        }
+        /// <summary>한 발마다 확률(%)로 sec 초 걸리는 효과가 걸려 있는 시간 비율 (0~1)</summary>
+        static double Uptime(double hitsPerSec, double chancePct, double sec) => chancePct <= 0 ? 0 : 1 - Math.Exp(-hitsPerSec * chancePct / 100 * sec);
+
         public static double ZombieHp(int idx) => Tables.Stage(idx).hp;
         public static double ZombieGold(int idx) => Tables.Stage(idx).gold;
     }
