@@ -37,6 +37,8 @@ SKIP = {'[테스트용 — 에디터에서만 보임]', '다이아 +1000', '골�
 EN = {
     # ---------- 11-30 전투력 · 차원 균열 소탕 ----------
     '전투력': 'Power',
+    '전투력: 장착한 총알과 능력치를 합친 총 전투력이 다이아 아래에 보여요': 'Power: your total combat power from equipped ammo and stats is shown below gems',
+    '차원 균열 소탕: 모든 광고 제거 패키지 보유 시 깬 단계를 바로 소탕할 수 있어요': 'Rift Sweep: with the Remove All Ads pack, instantly sweep your highest cleared Rift level',
     '광고 없이 바로 보상 + 다이아 1000 · 비밀·보스·친구·균열 던전 소탕': 'No ads, instant rewards + 1000 gems · Sweep Secret/Boss/Friend/Rift',
     # ---------- 이벤트 1차 (11-24) ----------
     '{0} 랜덤 총알': 'Random {0} Ammo',

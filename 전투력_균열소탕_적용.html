@@ -28,7 +28,7 @@ button.cp{border:1px solid var(--line);background:#faf5ea;border-radius:6px;font
 #bar{position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:2;border-bottom:1px solid var(--line)}
 </style></head><body><main>
 <h1>전투력 · 차원 균열 소탕</h1>
-<p class="mut">2026-11-30 · 카치건 · 자동 시험 535줄 실패 0 · 영어 화면은 캡처로 확인 · AAB 는 굽지 않음</p>
+<p class="mut">2026-11-30 · 카치건 · 자동 시험 537줄 실패 0 · 영어 화면은 캡처로 확인 · 23번 AAB 구움</p>
 <div class="box warn"><b>제 해석 (다르면 의견 칸에)</b><ul>
 <li>지구 방위대 폴더에서 요청하셨지만 총알 · 차원 균열은 카치건에만 있어, 확인받고 카치건에 넣었습니다.</li>
 <li>전투력에 <b>광고 공격 버프는 안 넣음</b> (켜고 끌 때 숫자가 출렁이지 않게) · 금전 획득량 · 방치는 싸움과 상관없어 안 넣음.</li>
@@ -45,7 +45,7 @@ button.cp{border:1px solid var(--line);background:#faf5ea;border-radius:6px;font
 <tr><td>보스 / 일반 피해</td><td class="l">보급품 · 친구 · 유물 · 시너지 · 처형</td><td class="l">반반 섞음 (Power_Boss_W)</td></tr>
 <tr><td>추가 공격</td><td class="l">환영 카피 · 화염구(차원 시계) · 연쇄 번개 · 빙결 · 감속</td><td class="l">걸리는 시간 · 확률로 평균</td></tr>
 <tr><td>본진</td><td class="l">단단한 방패 (본진 체력 +%)</td><td class="l">1/10 만 (Power_Base_W)</td></tr></table></div>
-<p class="mut">Config 로 바꾸기: <code>Power_On</code> 0 = 끄고 예전 배치 · <code>Power_Mul</code> 숫자 크기 · <code>Power_Boss_W</code> · <code>Power_Base_W</code>. 숫자가 오르면 아이콘이 톡 커집니다.</p>
+<p class="mut">Config 로 바꾸기: <code>Power_On</code> 0 = 끄고 예전 배치 · <code>Power_Mul</code> 숫자 크기 · <code>Power_Boss_W</code> · <code>Power_Base_W</code>. 숫자가 오르면 아이콘이 톡 커집니다. 표기는 늘 숫자 4자리 (7.102m · 28.73k, 9999 까지는 그대로).</p>
 <h2>차원 균열 소탕</h2>
 <div class="box"><ul>
 <li>보상 = 가장 높이 깬 단계의 파편 x2 (예: Lv.5 = 100 x 2 = 200). 오늘의 변이 보상도 직접 깬 것과 같음 (거신 = 파편 배율 · 황금 = 골드 추가).</li>
@@ -54,6 +54,21 @@ button.cp{border:1px solid var(--line);background:#faf5ea;border-radius:6px;font
 <h2>화면 자리</h2>
 <div class="box">다이아 아래에 판을 넣느라 오른쪽 버튼(공격 · 골드 버프 · 절전 · 자동강화 · 이벤트)이 아래로 갔습니다. 간격을 좁혀 맨 아래 [이벤트]는 40만 내려갔습니다.</div>
 <div class="shots" id="shots"></div>
+<h2>23번(1.0.23) AAB</h2><div class="box ok"><code>Kachi_Gun/Builds/kachizombie-1.0.23-23.aab</code> 67.9MB · 점검 모두 통과 · 22번과 매니페스트 차이 = 버전 번호뿐<br>순서: 내부 테스트 → 폰 확인(전투력 · 균열 소탕) → 프로덕션<br>출시 노트 <button class="cp" type="button" data-t="&lt;ko-KR&gt;
+- 전투력: 장착한 총알과 능력치를 합친 총 전투력이 다이아 아래에 보여요
+- 차원 균열 소탕: 모든 광고 제거 패키지 보유 시 깬 단계를 바로 소탕할 수 있어요
+&lt;/ko-KR&gt;
+&lt;en-US&gt;
+- Power: your total combat power from equipped ammo and stats is shown below gems
+- Rift Sweep: with the Remove All Ads pack, instantly sweep your highest cleared Rift level
+&lt;/en-US&gt;">복사</button><pre>&lt;ko-KR&gt;
+- 전투력: 장착한 총알과 능력치를 합친 총 전투력이 다이아 아래에 보여요
+- 차원 균열 소탕: 모든 광고 제거 패키지 보유 시 깬 단계를 바로 소탕할 수 있어요
+&lt;/ko-KR&gt;
+&lt;en-US&gt;
+- Power: your total combat power from equipped ammo and stats is shown below gems
+- Rift Sweep: with the Remove All Ads pack, instantly sweep your highest cleared Rift level
+&lt;/en-US&gt;</pre></div>
 <h2>확인 · 결정</h2><ul class="todo">
 <li data-id="pw-look"><label><input type="checkbox"><span><span class="t">전투력 표시 모양 · 자리</span><div class="meta">다이아 아래 칼 아이콘 + 전투력. 괜찮으면 체크</div></span></label></li>
 
@@ -61,7 +76,6 @@ button.cp{border:1px solid var(--line);background:#faf5ea;border-radius:6px;font
 
 <li data-id="pw-sweep"><label><input type="checkbox"><span><span class="t">차원 균열 소탕 조건 · 보상</span><div class="meta">다른 던전과 같게 (x2). 괜찮으면 체크 — 파편이 많다 싶으면 의견에</div></span></label></li>
 
-<li data-id="pw-build"><label><input type="checkbox"><span><span class="t">23번(1.0.23) AAB 굽기</span><div class="meta">추천: 확인 뒤 진행. 체크하면 업데이트 내용에 두 줄을 넣고 굽습니다</div></span></label></li>
 
 </ul></main><script>
 (function(){
