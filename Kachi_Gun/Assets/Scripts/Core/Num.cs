@@ -21,6 +21,19 @@ namespace KachiGun
             return s + unit;
         }
 
+        /// <summary>11-30 사용자 "전투력은 4자리까지": 늘 숫자 4개 (7.104m · 28.74k · 226.3k), 9999 까지는 줄이지 않고 그대로. 내림 표기</summary>
+        public static string F4(double v)
+        {
+            if (double.IsNaN(v) || double.IsInfinity(v) || v < 0) return F(v);
+            if (v < 10000) return Math.Floor(v).ToString("0");
+            int k = (int)Math.Floor(Math.Log10(v) / 3);
+            double m = v / Math.Pow(10, k * 3);
+            if (m >= 1000) { k++; m /= 1000; }
+            else if (m < 1) { k--; m *= 1000; }     // 로그 계산 오차 보정
+            int d = m < 10 ? 3 : m < 100 ? 2 : 1;
+            return Trunc(m + 1e-9, d).ToString("F" + d, System.Globalization.CultureInfo.InvariantCulture) + Unit(k);
+        }
+
         static double Trunc(double v, int d) { double p = Math.Pow(10, d); return Math.Floor(v * p) / p; }
 
         static readonly string[] Named = { "", "k", "m", "b", "t" };

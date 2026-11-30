@@ -688,10 +688,12 @@ namespace KachiGun.EditorTools
                 for (int i = 0; i < sl0.Count; i++) S.slots[i] = sl0[i];
                 S.lvAtk = la0; S.lvSpd = ls0; S.lvGold = lg0; S.buffAtkEnd = bae0;
                 S.relicLv.Clear(); S.relicLv.AddRange(rl0); S.relicSlots.Clear(); S.relicSlots.AddRange(re0); S.supplies.Clear(); S.supplies.AddRange(sup0); S.friendLv.Clear(); S.friendLv.AddRange(fl0);
+                Check(Num.F4(0) == "0" && Num.F4(999.9) == "999" && Num.F4(1310) == "1310" && Num.F4(9999.9) == "9999" && Num.F4(28740) == "28.74k" && Num.F4(226399) == "226.3k" && Num.F4(999999) == "999.9k"
+                      && Num.F4(1e6) == "1.000m" && Num.F4(7104500) == "7.104m" && Num.F4(1e9) == "1.000b" && Num.F4(6.8234e15) == "6.823aa", "전투력 4자리 표기: 1310 · 28.74k · 226.3k · 7.104m · 6.823aa");
                 GM.Notify(); H.Refresh(); yield return Wait(0.3f);
-                Check(H.PowerShown == Num.F(Stats.CombatPower()) && H.PowerRect && H.PowerRect.gameObject.activeInHierarchy, $"HUD 전투력 {H.PowerShown}");
+                Check(H.PowerShown == Num.F4(Stats.CombatPower()) && H.PowerRect && H.PowerRect.gameObject.activeInHierarchy, $"HUD 전투력 {H.PowerShown}");
                 string before = H.PowerShown; S.lvAtk += 60; GM.Notify(); yield return Wait(0.4f);
-                Check(H.PowerShown != before && H.PowerShown == Num.F(Stats.CombatPower()), $"강화하면 HUD 전투력이 바로 바뀜 {before} → {H.PowerShown}");
+                Check(H.PowerShown != before && H.PowerShown == Num.F4(Stats.CombatPower()), $"강화하면 HUD 전투력이 바로 바뀜 {before} → {H.PowerShown}");
                 S.lvAtk = la0; GM.Notify();
                 // 자리: 다이아 바로 아래 · 오른쪽 버튼들과 안 겹침
                 var rtp = H.PowerRect; var cv = new Vector3[4]; rtp.GetWorldCorners(cv); Rect pr = new Rect(cv[0].x, cv[0].y, cv[2].x - cv[0].x, cv[2].y - cv[0].y); string ovl = "";
@@ -705,6 +707,12 @@ namespace KachiGun.EditorTools
                 Check(ovl == "", "전투력 판이 골드 · 다이아 · 오른쪽 버튼과 안 겹침" + (ovl == "" ? "" : " — " + ovl));
                 yield return Wait(0.3f);
                 Capture("24i_power_hud");
+                // 가장 넓은 글자도 판 안에 (4자리 + 두 글자 단위)
+                var ptx = H.PowerRect.GetComponentsInChildren<Text>(); Text pwt = null; foreach (var x in ptx) if (x.alignment == TextAnchor.MiddleRight) pwt = x;
+                S.lvAtk = 1400; S.lvSpd = 1500; GM.Notify(); H.Refresh(); Canvas.ForceUpdateCanvases(); yield return Wait(0.3f);
+                Check(pwt && pwt.cachedTextGenerator.characterCountVisible >= pwt.text.Length && pwt.cachedTextGenerator.fontSizeUsedForBestFit >= 24, $"전투력 글자가 판 안에 다 보임 \"{pwt?.text}\"");
+                Capture("24j_power_wide");
+                S.lvAtk = la0; S.lvSpd = ls0; GM.Notify();
             }
             S.noAds = noAds0; S.mineTickets = mt0; S.bossTickets = bt0; S.bossLv = blv0; S.statMines = sm0; S.friendBest = fb1; S.friendTickets = ft0; S.friendAdUsed = fau0;
             S.friendLv.Clear(); S.friendLv.AddRange(flv0); S.friendCards.Clear(); S.friendCards.AddRange(fc0); S.gems = gS; S.bestEver = beB; GM.Notify();

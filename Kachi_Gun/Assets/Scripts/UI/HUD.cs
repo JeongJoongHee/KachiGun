@@ -165,9 +165,9 @@ namespace KachiGun
             {
                 powerText = Pill(new Vector2(-20, -276), "UI/icon_swords", new Vector2(58, 54), out powerIcon);
                 powerText.transform.parent.name = "PowerPill";
-                var pl = UIKit.Fit(UIKit.Label(powerText.transform.parent, L.T("전투력"), 26, UIKit.Gold, TextAnchor.MiddleLeft, 2), 16);
-                pl.rectTransform.Place(0, 0.5f, new Vector2(54, 0), new Vector2(90, 40), new Vector2(0, 0.5f));
-                powerText.rectTransform.Fill(140, 0, 18, 0);
+                var pl = UIKit.Fit(UIKit.Label(powerText.transform.parent, L.T("전투력"), 24, UIKit.Gold, TextAnchor.MiddleLeft, 2), 16);
+                pl.rectTransform.Place(0, 0.5f, new Vector2(50, 0), new Vector2(76, 40), new Vector2(0, 0.5f));
+                powerText.rectTransform.Fill(126, 0, 14, 0);
                 UIKit.Fit(powerText, 24);
             }
 
@@ -614,7 +614,7 @@ namespace KachiGun
                 {
                     if (pw > shownPower * 1.0000001) powerBump = 1;   // 오르면 아이콘이 통 (처음 NaN 은 안 튐)
                     shownPower = pw;
-                    powerText.text = Num.F(pw);
+                    powerText.text = Num.F4(pw);
                 }
             }
             for (int i = 0; i < 3; i++)
