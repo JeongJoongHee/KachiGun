@@ -387,21 +387,17 @@ Stage {0} 에서 강화 후 다시 도전,Upgrade at Stage {0} and try again,Gam
 기믹 파훼!,Counter!,UI/SurvivalPopups.cs
 생존의 던전,Survival Dungeon,UI/SurvivalPopups.cs
 정복 보상,Reward,UI/SurvivalPopups.cs
+내 위치,Here,UI/SurvivalPopups.cs
+정복 보상 받기,Claim Reward,UI/SurvivalPopups.cs
 출격,Deploy,UI/SurvivalPopups.cs
 총알 변경,Change Ammo,UI/SurvivalPopups.cs
 이미 깬 스테이지예요.\n영구 능력치는 다시 받지 않고\n입장 횟수는 줄어들어요. 들어갈까요?,Already cleared.\nNo bonus will be given and\nan entry will be used. Enter?,UI/SurvivalPopups.cs
 누적 영구 능력치,Permanent Bonuses,UI/SurvivalPopups.cs
 정복 {0} / {1},Cleared {0} / {1},UI/SurvivalPopups.cs
-{0} 속성,{0} element,UI/SurvivalPopups.cs
 정복 {0}/5,Cleared {0}/5,UI/SurvivalPopups.cs
 정복 완료,Claimed,UI/SurvivalPopups.cs
-정복 보상 받기,Claim Reward,UI/SurvivalPopups.cs
 지배자,Ruler,UI/SurvivalPopups.cs
 {0}초마다 공성 충격파와 호위 좀비,Siege shockwave and escorts every {0}s,UI/SurvivalPopups.cs
-내 전투력,My Power,UI/SurvivalPopups.cs
-권장,Rec.,UI/SurvivalPopups.cs
-여유,Easy,UI/SurvivalPopups.cs
-위험,Danger,UI/SurvivalPopups.cs
 획득 완료,Earned,UI/SurvivalPopups.cs
 클리어 보상,Clear reward,UI/SurvivalPopups.cs
 영구,Permanent,UI/SurvivalPopups.cs
@@ -1347,6 +1343,10 @@ A등급 기본 무기,A Basic Weapon,Event_Milestone.Name
 S등급 기본 무기,S Basic Weapon,Event_Milestone.Name
 SS등급 기본 무기,SS Basic Weapon,Event_Milestone.Name
 SS등급 레이저 무기,SS Laser Weapon,Event_Milestone.Name
+생존의 던전 (Stage 30-1): 10개 구역 50스테이지 모험 맵! 레벨업 버프를 골라 지배자를 쓰러뜨리고 영구 능력치를 얻어요,"Survival Dungeon (Stage 30-1): an adventure map with 10 zones and 50 stages! Pick level-up buffs, beat the Rulers and earn permanent bonuses",Patch_Notes.Text
+카피바라 대사를 30가지 컨셉으로 새로 썼어요,All-new capybara lines in 30 themes,Patch_Notes.Text
+빨간 점은 창을 열어 보면 꺼져요,Red dots now turn off once you open the window,Patch_Notes.Text
+모든 던전에서 좀비가 화면 밖으로 밀려나지 않아요,Zombies no longer get pushed off screen in any dungeon,Patch_Notes.Text
 전투력: 장착한 총알과 능력치를 합친 총 전투력이 다이아 아래에 보여요,Power: your total combat power from equipped ammo and stats is shown below gems,Patch_Notes.Text
 차원 균열 소탕: 모든 광고 제거 패키지 보유 시 깬 단계를 바로 소탕할 수 있어요,"Rift Sweep: with the Remove All Ads pack, instantly sweep your highest cleared Rift level",Patch_Notes.Text
 크리스마스 이벤트 (11-25 ~ 12-15): 미션으로 코인을 모아 산타 뽑기! 산타클로스 코스튬 · 크리스마스 선물 상자,Christmas Event (11/25 - 12/15): Collect coins from missions and pull the Santa gacha! Santa Claus costume · Christmas Gift Box,Patch_Notes.Text
@@ -1361,6 +1361,11 @@ SS 등급 이상 단발 · 산탄 · 속사 · 관통 · 레이저 총알 공격
 상점: 연구 슬롯 · SSS 등급 랜덤 총알 · 무료 균열의 파편,Shop: research slots · random SSS bullet · free rift shards,Patch_Notes.Text
 던전 소탕: 모든 광고 제거 패키지 보유 시 비밀던전 · 보스 · 친구 던전을 바로 소탕할 수 있어요,"Dungeon Sweep: instant sweep for Secret, Boss and Friend dungeons with Remove All Ads",Patch_Notes.Text
 보스 체력은 화면 아래 막대로 · 업데이트 내용은 설정에서 다시 볼 수 있어요,Boss HP bar moved to the bottom · Update notes are in Settings,Patch_Notes.Text
+내 전투력,My Power,(지금은 안 씀) UI/SurvivalPopups.cs
+권장,Rec.,(지금은 안 씀) UI/SurvivalPopups.cs
+여유,Easy,(지금은 안 씀) UI/SurvivalPopups.cs
+위험,Danger,(지금은 안 씀) UI/SurvivalPopups.cs
+{0} 속성,{0} element,(지금은 안 씀) UI/SurvivalPopups.cs
 보스다!! 조심해!!,It's the boss!! Watch out!!,(지금은 안 씀) Speech_Lines.Text
 큰 놈이 온다!,Here comes a big one!,(지금은 안 씀) Speech_Lines.Text
 좀비가 몰려온다!,Zombies incoming!,(지금은 안 씀) Speech_Lines.Text

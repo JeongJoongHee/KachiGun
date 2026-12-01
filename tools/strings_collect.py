@@ -36,6 +36,11 @@ SKIP = {'[테스트용 — 에디터에서만 보임]', '다이아 +1000', '골�
         '100 다이아', '언어 · Language', '한국어', '에디터에서는 종료되지 않습니다'}
 
 EN = {
+    # ---------- 1.0.24 업데이트 내용 (tools/notes_1024.py) ----------
+    '생존의 던전 (Stage 30-1): 10개 구역 50스테이지 모험 맵! 레벨업 버프를 골라 지배자를 쓰러뜨리고 영구 능력치를 얻어요': 'Survival Dungeon (Stage 30-1): an adventure map with 10 zones and 50 stages! Pick level-up buffs, beat the Rulers and earn permanent bonuses',
+    '카피바라 대사를 30가지 컨셉으로 새로 썼어요': 'All-new capybara lines in 30 themes',
+    '빨간 점은 창을 열어 보면 꺼져요': 'Red dots now turn off once you open the window',
+    '모든 던전에서 좀비가 화면 밖으로 밀려나지 않아요': 'Zombies no longer get pushed off screen in any dungeon',
     # ---------- 11-30 전투력 · 차원 균열 소탕 ----------
     '전투력': 'Power',
     '전투력: 장착한 총알과 능력치를 합친 총 전투력이 다이아 아래에 보여요': 'Power: your total combat power from equipped ammo and stats is shown below gems',
