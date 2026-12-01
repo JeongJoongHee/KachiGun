@@ -14,4 +14,5 @@ EN = {
     '구역 정복 보상: 공격력 +{0}% · 다이아 {1}': 'Zone reward: Attack +{0}% · Gems {1}', '잠김': 'Locked', '광고 보고 출격': 'Watch Ad & Deploy', '다시 뽑기': 'Reroll', '내 빌드': 'My Build', '레벨 업! Lv.{0}': 'Level Up! Lv.{0}', '레벨 업!': 'Level Up!',
     '{0}번째': 'No. {0}', '한 번만': 'One time', '새로 얻음': 'New', '파훼': 'counter', '보유 버프 {0}개': '{0} buffs', '본진 {0}%': 'Base {0}%', '다시 뽑기 (무료 {0})': 'Reroll (free {0})', '광고 보고 다시 뽑기 ({0})': 'Watch Ad & Reroll ({0})',
     '다시 뽑기 끝': 'No rerolls left', '버프를 하나 골라 주세요': 'Pick one buff', '지금 기믹': 'Active Gimmicks', '아직 고른 버프가 없어요': 'No buffs yet', '빌드': 'Build', '지배자 결전!': 'Ruler Battle!', '보호막': 'Shield', '빌드 {0}': 'Build {0}',
+    '내 위치': 'Here',
 }

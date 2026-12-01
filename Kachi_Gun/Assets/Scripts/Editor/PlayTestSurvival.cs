@@ -38,6 +38,7 @@ namespace KachiGun.EditorTools
             }
             foreach (var g in Tables.SurvGimmicks) art &= Resources.Load<Texture2D>("Art/Survival/g_" + g.id) != null;
             art &= Resources.Load<Texture2D>("Art/Survival/nav_survival") != null;
+            for (int c = 1; c <= 10; c++) art &= Resources.Load<Texture2D>($"Art/Survival/map_z{c:00}") != null;
             foreach (var c in Tables.SurvConcepts) { art &= Resources.Load<Texture2D>("Art/Map/" + c.map) != null; foreach (var z in c.normals) art &= Tables.Zombie(z).id == z; foreach (var z in c.heavies) art &= Tables.Zombie(z).id == z; foreach (var z in c.elites) art &= Tables.Zombie(z).id == z; foreach (var z in c.bosses) art &= Tables.Zombie(z).id == z; }
             Check(Tables.SurvConcepts.Count == 10 && Tables.SurvStages.Count == 50 && cb == 36 && cu == 6 && cs == 5 && cc == 20 && Tables.SurvGimmicks.Count == 13,
                   $"생존 표: 구역 {Tables.SurvConcepts.Count} · 스테이지 {Tables.SurvStages.Count} · 버프 {cb}+{cu}+{cs}+{cc} · 기믹 {Tables.SurvGimmicks.Count}");
@@ -77,7 +78,7 @@ namespace KachiGun.EditorTools
             Check(sp && sp.gameObject.activeSelf && sp.ShownStage == 0 && sp.GoText == L.T("출격"), $"[생존] → 로비 (고른 스테이지 {sp.ShownStage} · {sp.GoText})");
             Capture("30a_surv_lobby");
             sp.Go(4); yield return Wait(0.15f); Capture("30b_surv_lobby_locked");
-            Check(sp.ShownConcept == 4 && sp.GoText == L.T("잠김"), "잠긴 구역도 구경 · 출격은 잠김");
+            Check(sp.ShownConcept == 4 && sp.GoText == L.T("잠김") && sp.CapyNode == 0, "잠긴 구역도 맵 스크롤 구경 · 출격은 잠김 · 카피바라는 열린 노드 유지");
             CloseAll(); yield return Wait(0.2f);
             Check(!DotOn("Nav_survival"), "4차 의견 \"방문하면 레드닷 사라지게\": 생존 로비를 봤더니 빨간 점 꺼짐 (입장은 그대로 남음)");
 
@@ -275,8 +276,11 @@ namespace KachiGun.EditorTools
                   $"1-1 돌파 → 영구 공격력 +{Stats.SurvAtk}% · 공격력 x{Stats.AtkMul / atk1:0.0000} · 레벨 {levelUps}");
             H.Get<ResultPopup>().Close(); yield return Wait(0.3f);
             Check(GM.mode == GameManager.Mode.Stage && Stats.CombatPower() > pw1, $"결과 닫음 → 스테이지 · 전투력 {Num.F4(pw1)} → {Num.F4(Stats.CombatPower())}");
-            // 이미 깬 스테이지 = 확인 창
-            H.Open<SurvivalPopup>(); sp.Go(1); sp.Pick(0); yield return Wait(0.2f);
+            // 이미 깬 스테이지 = 확인 창 · 전체 맵에서 카피바라가 다음 노드로 이동 & 선택 이동 확인
+            H.Open<SurvivalPopup>(); yield return Wait(0.55f);
+            Check(sp.ShownStage == 1 && sp.CapyNode == 1, $"1-1 돌파 뒤 로비 → 카피바라가 1-2로 이동 (노드 {sp.CapyNode})");
+            sp.SelectStage(0); yield return Wait(0.45f);
+            Check(sp.ShownStage == 0 && sp.CapyNode == 0, $"열린 노드 1-1 선택 → 카피바라가 1-1로 이동 (노드 {sp.CapyNode})");
             int tk = S.survivalTickets; Btn("SurvGo").onClick.Invoke(); yield return Wait(0.3f);
             Check(H.Get<ConfirmPopup>().gameObject.activeSelf && S.survivalTickets == tk, "이미 깬 스테이지 [출격] → 한 번 물어봄 (입장 그대로)");
             CloseAll();
