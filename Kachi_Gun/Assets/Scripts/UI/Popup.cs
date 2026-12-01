@@ -18,6 +18,8 @@ namespace KachiGun
         protected virtual bool PillTitle => false;
         /// <summary>11-20 위 탭 줄 높이 (PopupTabs) — 내용(content)이 이만큼 아래에서 시작</summary>
         protected virtual float TabsOff => 0;
+        /// <summary>12-01 이 창을 열면 꺼지는 빨간 점들 (Dots)</summary>
+        protected virtual string[] DotKeys => null;
 
         protected static SaveData S => SaveData.Cur;
         protected static GameManager GM => GameManager.I;
@@ -77,11 +79,13 @@ namespace KachiGun
             transform.SetAsLastSibling();
             H.openPopups.Remove(this); H.openPopups.Add(this);   // 마지막 = 맨 위 창 (뒤로 가기가 이 창부터 닫음)
             panel.localScale = Vector3.one * 0.9f;
+            Dots.Visit(DotKeys);
             Refresh();
         }
 
         public virtual void Close()
         {
+            Dots.Visit(DotKeys);   // 창 안에서 새로 생긴 까닭(다음 단계 받기 등)도 이미 본 것
             gameObject.SetActive(false);
             H.openPopups.Remove(this);
         }
@@ -195,6 +199,7 @@ namespace KachiGun
             }
             var p = HUD.I.Open<ConfirmPopup>();
             p.SetBox(null, null);
+            Dots.Visit(k == Kind.Challenge ? "challenge" : k == Kind.Mine ? "mine" : "boss");   // 12-01 열어 보면 빨간 점 끔
             p.title.text = L.T(k == Kind.Challenge ? "도전" : k == Kind.Mine ? "비밀던전" : "보스");
             p.body.text = text;
             p.onOk = go;
@@ -593,6 +598,18 @@ namespace KachiGun
                 p.body.text = L.T("균열의 파편") + $" +{shards:0}" + extra;
                 ((RectTransform)p.body.transform).sizeDelta = new Vector2(620, 170);
             }
+        }
+
+        /// <summary>12-01 생존의 던전 결과: 영구 능력치 글 (보상은 이미 줌 · 광고 x2 없음)</summary>
+        public static void ShowSurvival(string t, bool win, string body)
+        {
+            Show(t, win, 0);
+            var p = HUD.I.Get<ResultPopup>();
+            p.body.text = body;
+            var rt = (RectTransform)p.body.transform;
+            rt.sizeDelta = new Vector2(760, 250); rt.anchoredPosition = new Vector2(0, -50);
+            p.panel.sizeDelta = new Vector2(860, 860);
+            UIKit.LabelOf(p.take).text = L.T(win ? "확인" : "돌아가기");
         }
 
         public static void Show(string t, bool win, double reward)

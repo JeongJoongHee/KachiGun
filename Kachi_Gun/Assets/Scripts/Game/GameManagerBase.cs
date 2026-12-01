@@ -54,7 +54,7 @@ namespace KachiGun
                 Notify();
                 return;
             }
-            if (mode == Mode.Mine || dungeonOver) { RefillBase(); return; }
+            if (mode == Mode.Mine || dungeonOver) { if (mode != Mode.Survival) RefillBase(); return; }
             baseBroke = true;
             foreach (var t in Target.All.ToArray()) if (t is Zombie z && z.Alive && !z.isBoss) z.Retreat();
             EndDungeon(false);

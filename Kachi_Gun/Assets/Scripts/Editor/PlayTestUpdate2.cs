@@ -359,12 +359,13 @@ namespace KachiGun.EditorTools
             GM.UnequipRelic(dragon); GM.UnequipRelic(clock); GM.EquipRelic(fang); S.relicLv[dragon] = 0; S.relicLv[clock] = 0;
             S.relicPieces[fang] = 1;
             Check(GM.RelicReady(Tables.Relics[fang]) && GM.RelicLevelUp(fang) == null && S.relicLv[fang] == 2 && S.relicPieces[fang] == 0, "조각 1개 → 송곳니 Lv.2");
-            S.riftShards = 250; S.shardAdUsed = 0;
+            S.riftShards = 250; S.shardAdUsed = 0; Dots.ResetAll(); GM.Notify(); yield return Wait(0.25f);
+            bool wdot0 = DotOn("Nav_weapon");   // 12-01 열어 보기 전 = 켜짐
             H.Open<WeaponPopup>(); yield return Wait(0.25f);
             GameObject.Find("Tab_relic").GetComponent<Button>().onClick.Invoke(); yield return Wait(0.35f);
             var rlp = H.Get<RelicPopup>();
             var wdot = GameObject.Find("Nav_weapon")?.transform.Find("Dot");
-            Check(rlp.gameObject.activeSelf && wdot && wdot.gameObject.activeSelf && GameObject.Find("OwnBox"), "[총알] → [유물] 탭 · 보유 효과 상자 · 아래 [총알] 버튼 빨간 점 (무료 파편 남음)");
+            Check(rlp.gameObject.activeSelf && wdot0 && wdot && !wdot.gameObject.activeSelf && GameObject.Find("OwnBox"), "[총알] → [유물] 탭 · 보유 효과 상자 · 아래 [총알] 버튼 빨간 점 (무료 파편 남음) → 열어 보면 꺼짐");
             Capture("22l_relic");
             RelicInfoPopup.Show(fang); yield return Wait(0.3f);
             var rip = H.Get<RelicInfoPopup>();

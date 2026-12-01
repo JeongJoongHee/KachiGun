@@ -16,6 +16,7 @@ namespace KachiGun
     /// </summary>
     public class WeaponPopup : Popup
     {
+        protected override string[] DotKeys => new[] { "weapon" };   // 12-01
         // 11-20 2차 업데이트: 위 탭 [총알 | 유물] (TabsOff) + 장착 카드 아래 시너지 띠 (SynH)
         public const float TabH = 100f, SynH = 76f;
         protected override Vector2 Size => new(1010, 1590 + TabH + SynH);

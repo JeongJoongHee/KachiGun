@@ -56,7 +56,7 @@ namespace KachiGun
             {
                 bool open = gm.Unlocked(Tabs[i].unlock);
                 btns[i].lk.gameObject.SetActive(!open);
-                btns[i].dot.SetActive(open && (i == FriendTab && gm.AnyFriendReady || i == CodexTab && (gm.AnyCodexReady || gm.AnyResearchReady)));
+                btns[i].dot.SetActive(open && (i == FriendTab && Dots.Show("c_friend") || i == CodexTab && Dots.Show("c_codex")));   // 12-01 그 탭에 가면 끔
             }
         }
 
@@ -79,6 +79,7 @@ namespace KachiGun
     /// <summary>11-18 카피친구 (Friend.xlsx): 친구 던전에서 카드를 모아 레벨 업 → 보유 효과(공격력·공격속도·금전·보스 피해). 최대 Friend_Level 줄 수</summary>
     public class FriendPopup : Popup
     {
+        protected override string[] DotKeys => new[] { "collection", "c_friend" };   // 12-01
         protected override Vector2 Size => new(1010, 1660);
         protected override string Title => CollectionTabs.Title;
         CollectionTabs tabs;
@@ -238,6 +239,7 @@ namespace KachiGun
     /// <summary>11-18 친구 던전 입장 창 (기획 3~7번): 단계 고르기 ◀ ▶ (1 ~ 깬 단계 + 1) · 보스 3마리 · 받을 카드 · 오늘 입장(무료 2 + 광고 3)</summary>
     public class FriendDungeonPopup : Popup
     {
+        protected override string[] DotKeys => new[] { "friend", "d_friend" };   // 12-01
         protected override Vector2 Size => new(900, 1240 + PopupTabs.H);
         protected override string Title => "던전";
         protected override float TabsOff => PopupTabs.H;   // 11-20 [친구 던전 | 차원 균열]

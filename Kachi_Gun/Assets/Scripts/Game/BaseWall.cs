@@ -51,7 +51,7 @@ namespace KachiGun
         void Awake() { I = this; }
 
         /// <summary>최대 체력 = Base_Hp x (1 + 단단한 방패 %)</summary>
-        public static double MaxHp => Tables.C("Base_Hp", 100) * (1 + Tactics.ShieldPct / 100);
+        public static double MaxHp => Tables.C("Base_Hp", 100) * (1 + (Tactics.ShieldPct + Stats.SurvBase) / 100) * (SurvivalRun.Cur != null ? SurvivalRun.Cur.BaseHpMul : 1);   // 12-01 생존의 던전 영구 본진 체력 · 한 판 요새
         public void Refill() { maxHp = MaxHp; hp = maxHp; lastHitT = -99f; UpdateBar(); }
 
         /// <summary>울타리 앞면 x (분대 맨 앞 카피바라 + Base_Gap)</summary>
@@ -75,7 +75,7 @@ namespace KachiGun
             {
                 var gm = GameManager.I;
                 // 11-20 의견 "보스전 · 친구 던전 · 차원 균열엔 본진 없어야": 스테이지 · 도전만
-                return On && gm != null && (gm.mode == GameManager.Mode.Stage || gm.mode == GameManager.Mode.Challenge) && Field.I != null;
+                return On && gm != null && (gm.mode == GameManager.Mode.Stage || gm.mode == GameManager.Mode.Challenge || gm.mode == GameManager.Mode.Survival) && Field.I != null;
             }
         }
 
@@ -86,6 +86,8 @@ namespace KachiGun
             hits++;
             if (GameManager.Demo || GameManager.HoldFire || Invincible) return true;   // 시험 촬영 · 사격 멈춤 중엔 체력이 안 줆
             if (FarmSafe) return true;   // 결함_01: 반복 사냥 중엔 무적
+            var run = SurvivalRun.Cur;
+            if (run != null) { dmg = run.Absorb(run.OnBaseHit(z, dmg)); if (hp <= 0) return true; }   // 12-01 생존의 던전 (가시 반격 중에 무너졌을 수도)
             hp -= dmg;
             lastHitT = Time.time;
             shakeT = 0.18f;
@@ -97,6 +99,21 @@ namespace KachiGun
             }
             return true;
         }
+        /// <summary>12-01 생존의 던전: 좀비 주먹이 아닌 피해 (독 · 안개 · 자폭 · 보스 충격파)</summary>
+        public void RunDamage(double d)
+        {
+            if (!Active || hp <= 0 || d <= 0 || Invincible || GameManager.Demo || GameManager.HoldFire) return;
+            var run = SurvivalRun.Cur;
+            if (run != null) d = run.Absorb(d);
+            hp -= d;
+            lastHitT = Time.time;
+            UpdateBar();
+            if (hp <= 0) { hp = 0; GameManager.I.BaseBroken(); }
+        }
+        public void RunHeal(double d) { if (hp <= 0 || d <= 0) return; hp = System.Math.Min(maxHp, hp + d); UpdateBar(); }
+        /// <summary>최대 체력이 바뀜 (비율 그대로)</summary>
+        public void RunSync() { double m = MaxHp; if (maxHp > 0 && System.Math.Abs(m - maxHp) > 1e-6) { hp = hp / maxHp * m; maxHp = m; UpdateBar(); } }
+        public double Ratio => maxHp > 0 ? hp / maxHp : 1;
         /// <summary>시험용: 체력이 줄지 않음</summary>
         public static bool Invincible;
         /// <summary>결함_01 (11-20 사용자 "스테이지를 못 깨서 이전 스테이지로 넘어가면 본진은 무적 · 그 지역에서만 파밍"):
@@ -194,7 +211,7 @@ namespace KachiGun
             if (bar == null) return;
             float r = maxHp > 0 ? (float)(hp / maxHp) : 1f;
             bar.Set(r);
-            bar.gameObject.SetActive(r < 0.999f);   // 가득이면 막대를 숨겨 화면을 덜 어지럽게
+            bar.gameObject.SetActive(r < 0.999f || SurvivalRun.Cur != null);   // 가득이면 막대를 숨겨 화면을 덜 어지럽게
         }
 
         /// <summary>시험용: 울타리 칸 수</summary>

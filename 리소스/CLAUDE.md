@@ -1,6 +1,17 @@
 # 카치건 (좀비 키우기) — 세로 방치형 분대 슈팅, Unity 6000.0.84f1 · 2D URP
 
-## ▶ 재개 메모 (2026-11-30 — **전투력 + 차원 균열 소탕 + 23번(1.0.23) AAB 구움** · 사용자 차례: 내부 테스트 → 프로덕션 · push 는 사용자 몫)
+## ▶ 재개 메모 (2026-12-01 — **4차 업데이트(생존의 던전 · 빨간 점 · 던전 좀비 · 대사 30컨셉) 코드 적용** · 사용자 확인 대기 · AAB 안 구움 · push 는 사용자 몫)
+- 근거: `업데이트/4차 업데이트/생존의_던전_기획서.md` + HTML 의견 7개(키 kachigun-survival-1201). 보고 = `4차_업데이트_적용.html` (키 **kachigun-update4-1201**, 도구 tools/update4_report.py) — 결정 u4-play · u4-stat · u4-aoe · u4-aab
+- 사용자 결정: 6버튼 · 하루 무료 2 + 광고 1 · 레벨업 즉시 멈춤 3택1 · 광고 공격 x2 미적용 · 1-1 Ch.30 ~ 10-5 Ch.200 · 영구 능력치 합 = 보급품 25종의 70%
+- 코드: Game/SurvivalRun.cs(한 판 버프 · 기믹) · Game/GameManagerSurvival.cs(입장 · 웨이브 · 보상) · UI/SurvivalPopups.cs · Core/TablesSurvival.cs · Core/Dots.cs(빨간 점: 창을 열면 꺼지고 새 까닭이면 다시 · PlayerPrefs) · Zombie.KeepIn(던전 좀비 화면 안) · Bullet/Capy/BaseWall 훅 (SurvivalRun.Cur 가 null 이면 예전과 같음) · **세이브 판 7**
+- 표 = `tools/survival_1201.py`(--force-config 로 Surv_* 값도) → Table/Survival.xlsx · Unlock · Config / 대사 = `tools/speech_1201.py`(옛 speech_add_1111.py 는 돌리지 말 것) / 영어 = 그 도구들 + survival_en.py → strings_collect.py / 그림 = `tools/survival_icons.py`(PowerShell)
+- 시험 595줄 오류 0 · 영어 0 (Editor/PlayTestSurvival.cs, 스크래치 복사본) · 자동 플레이 밸런스 = `SurvSim.Run` (환경 변수 SURV_STAGES · SURV_RATIOS · SURV_LOADS · SURV_REPS, [SURV] 줄)
+- 기획에 없던 것: 범위로 같이 맞는 두 번째부터 피해 x0.22 (Surv_Aoe_Mul, 생존만) · 남은 밸런스: 범위 조합은 45% 로도 이김 · 단발 조합은 120% 로도 짐 · 10구역은 마지막 값으로 안 잼
+- 성장 기간(tools/survival_balance.py): 150챕터 광고 다 봄 94 → 69일 · 안 봄 399 → 287일
+- 주의: MonoBehaviour 창에 `void Start()` 를 만들면 Unity 가 저절로 부름(로비가 열리자마자 입장되던 결함)
+- 다음 = 문서 체크 · 의견 반영 → 밸런스 → 업데이트 내용 · 24번(1.0.24) AAB
+
+## 지난 재개 메모 (2026-11-30 — **전투력 + 차원 균열 소탕 + 23번(1.0.23) AAB 구움** · 사용자 차례: 내부 테스트 → 프로덕션 · push 는 사용자 몫)
 - **23번 AAB** `Kachi_Gun/Builds/kachizombie-1.0.23-23.aab` 67.9MB · aab_check 통과 · 22번과 매니페스트 차이 = 버전 번호뿐 · 출시 노트 = `전투력_균열소탕_적용.html` [복사] · 업데이트 내용 도구 `tools/notes_1023.py`
 - 요청(지구 방위대 세션에서, 카치건에 적용으로 확인받음): 전투력 = 지금 스탯 + 장착 총알 DPS 를 다이아 아래 표시 · 차원 균열도 소탕. 보고 = `전투력_균열소탕_적용.html` (키 kachigun-power-1130, 캡처 `전투력_균열소탕_그림/`) — 확인 pw-look · pw-formula · pw-sweep
 - 코드: Stats.CombatPower · HUD PowerPill(RightY = 오른쪽 버튼 높이) · GameManagerSweep.SweepRift · RiftPopup [소탕] · Config Power_On · Power_Mul · Power_Boss_W · Power_Base_W · 표 도구 `tools/power_1130.py` → strings_collect.py

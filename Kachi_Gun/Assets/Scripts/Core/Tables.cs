@@ -78,7 +78,7 @@ namespace KachiGun
     /// 기획 표 (원본 = Kachi_Gun/Table/*.xlsx → [카치건 → 표 변환] 또는 재생할 때 자동으로 Resources/Tables/*.csv).
     /// 시트 하나 = csv 하나. 표 끝(750 스테이지·강화 1500 레벨 등)을 넘으면 마지막 줄의 성장률로 이어서 계산.
     /// </summary>
-    public static class Tables
+    public static partial class Tables
     {
         static bool loaded;
         static readonly Dictionary<string, double> config = new();
@@ -324,6 +324,7 @@ namespace KachiGun
             foreach (var r in Read("Patch_Notes"))
                 if (r.S("Text").Length > 0) PatchNotes.Add(new PatchNoteRow { ver = r.S("Version"), date = r.S("Date"), text = r.S("Text"), order = r.I("Order") });
             LoadEvent();
+            LoadSurvival();   // 12-01 4차 업데이트 생존의 던전
         }
 
         /// <summary>11-24 이벤트 1차 표 (시작·끝을 못 읽으면 이벤트를 끔)</summary>

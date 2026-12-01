@@ -26,6 +26,7 @@ TABLE_COLS = [
     ('Unlock_Roadmap', ['Lock_Toast_Message', 'Unlock_Banner_Message', 'Intro_Text', 'Content_Name']), ('Mine_Ore_Spec', ['Name_KR']),
     ('Speech_Lines', ['Text']),
     ('Friend_List', ['Name']),
+    ('Survival_Concept', ['Name', 'Element']), ('Survival_Stage', ['Sub_Type', 'Sub_Name']), ('Survival_Buff', ['Name', 'Desc']), ('Survival_Gimmick', ['Element', 'Name', 'Desc', 'Hint']),   # 12-01 생존의 던전
     ('Bullet_Synergy', ['Name', 'Desc']), ('Research_Tree', ['Name', 'Desc', 'Branch', 'Short']), ('Relic_Master', ['Name', 'Desc']), ('Rift_Affix', ['Name', 'Desc', 'Good_For']),
     ('Event_Config', ['Title']), ('Event_Mission', ['Name']), ('Event_Gacha_Pool', ['Name']), ('Event_Milestone', ['Name']),   # 11-24 이벤트 1차
     ('Patch_Notes', ['Text']),   # 11-20 업데이트 내용   # 11-20 2차 업데이트   # 11-18 카피친구 이름   # 11-14 말풍선 대사 (speech_add_1111.py 가 넣은 줄이 '안 씀'으로 밀리지 않게)
@@ -555,6 +556,11 @@ def table_strings():
                 v = (r.get(c) or '').strip()
                 if v and v != '-' and KO.search(v): out.append((v.replace('\n', '\\n'), name + '.' + c))
     return out
+
+
+# 12-01 4차 업데이트: 생존의 던전 · 새 대사 · 화면 글자의 영어는 그 도구들 안에
+import survival_1201, speech_1201, survival_en
+for m in (survival_1201, speech_1201, survival_en): EN.update(m.EN)
 
 
 def main():

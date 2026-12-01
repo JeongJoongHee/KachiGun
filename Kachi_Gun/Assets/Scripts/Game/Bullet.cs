@@ -18,6 +18,12 @@ namespace KachiGun
         public int src;                     // 11-20 피해 종류 (GameManager.Src*)
         public double pierceStep;           // 11-20 관통 일섬: 꿰뚫을 때마다 피해 + 이 몫
         int hits;
+        // 12-01 생존의 던전 (SurvivalRun.Tag): 탄종 번호 · 도탄 · 파편 · 폭발탄 · 지나간 자리 · 핵
+        public int wtype = -1, ric;
+        int ricHits;
+        public double ricMul = 1, frag;
+        public float burst, trailT;
+        public bool trail, nuke;
         SpriteRenderer auraOut, auraIn;     // 11-04 요청_02: A 등급부터 일반탄 네온 오오라 (등급 색)
         float auraT;
         public Target homing;
@@ -44,6 +50,7 @@ namespace KachiGun
             b.gameObject.SetActive(true);
             var k = KindOf(spec.kind);
             b.kind = k; b.grade = grade; b.dmg = dmg; b.pierceLeft = pierce; b.dir = dir.normalized; b.homing = null; b.splash = 0; b.bossMul = bossMul;
+            b.wtype = -1; b.ric = 0; b.ricMul = 1; b.frag = 0; b.burst = 0; b.trail = false; b.nuke = false; b.trailT = 0; b.ricHits = 0;
             b.src = k == Kind.Drill ? GameManager.SrcPierce : k == Kind.Missile ? GameManager.SrcMissile : GameManager.SrcBullet; b.pierceStep = 0; b.hits = 0;   // 11-20 검증 C-1: 미사일 = SrcMissile (번개 · 빙결이 걸림)
             b.speed = Mathf.Max(0.5f, spec.speed); b.maxSpeed = Mathf.Max(b.speed, spec.maxSpeed); b.accel = spec.accel; b.turn = spec.turn; b.hitBonus = spec.hitBonus;
             string path = string.IsNullOrEmpty(spec.sprite) ? "Bullet/bullet_basic" : spec.sprite;
@@ -119,6 +126,7 @@ namespace KachiGun
             Vector2 p0 = transform.position;
             Vector2 p1 = p0 + dir * speed * dt;
             transform.position = p1;
+            if (trail && SurvivalRun.Cur != null) SurvivalRun.Cur.Trail(this);
 
             // 맞았는지: 선분과 대상 원
             foreach (var t in Target.All)
@@ -128,22 +136,61 @@ namespace KachiGun
                     DistToSeg(t.Pos + Vector2.up * 0.25f, p0, p1) > t.radius) continue;
                 if (kind == Kind.Missile) { Explode(); Recycle(); return; }
                 hitSet.Add(t);
+                SurvivalRun.hitType = wtype;
+                SurvivalRun.second = hits > 0 && ricHits < hits;   // 꿰뚫은 뒤 (도탄은 빼고)
                 GameManager.I.Damage(t, dmg * (1 + pierceStep * hits), p0, bossMul, true, src);
+                SurvivalRun.hitType = -1; SurvivalRun.second = false;
                 hits++;
                 Fx.I?.Spark(p1, kind == Kind.Drill);
+                var run = SurvivalRun.Cur;
+                if (run != null && wtype >= 0)
+                {
+                    if (frag > 0) run.Eject(this, p1, dir);
+                    if (burst > 0) run.Splash(p1, burst, dmg * 1.5, bossMul, 0f, t as Zombie);
+                    if (ric > 0 && Bounce()) { dmg *= ricMul; ric--; ricHits = hits; continue; }   // 도탄: 관통을 쓰지 않고 다음 적에게
+                }
                 pierceLeft--;
                 if (pierceLeft <= 0) { Recycle(); return; }
             }
+        }
+
+        /// <summary>12-01 도탄: 아직 안 맞은 가장 가까운 적 쪽으로 꺾음 (없으면 false)</summary>
+        bool Bounce()
+        {
+            Target best = null; float bd = 4.5f * 4.5f;
+            Vector2 p = transform.position;
+            foreach (var t in Target.All)
+            {
+                if (!t.Alive || hitSet.Contains(t)) continue;
+                float d = (t.Center - p).sqrMagnitude;
+                if (d < bd) { bd = d; best = t; }
+            }
+            if (best == null) return false;
+            dir = (best.Center - p).normalized;
+            life = Mathf.Max(life, 5f / Mathf.Max(1f, speed));
+            Face();
+            return true;
         }
 
         void Explode()
         {
             Vector2 c = transform.position;
             Fx.I?.Boom(c, splash, grade);
-            hitBuf.Clear(); hitBuf.AddRange(Target.All);
-            foreach (var t in hitBuf)
+            var run = SurvivalRun.Cur;
+            SurvivalRun.hitType = wtype;
+            var hb = run != null ? new List<Target>(Target.All) : hitBuf;   // 생존: 연쇄 폭발 안에서 또 터질 수 있어 따로
+            if (run == null) { hitBuf.Clear(); hitBuf.AddRange(Target.All); }
+            Target main = null;   // 생존: 직접 맞은 하나만 피해 그대로, 나머지는 Surv_Aoe_Mul
+            if (run != null) { float bd = float.MaxValue; foreach (var t in hb) { if (!t.Alive) continue; float d = (t.Center - c).sqrMagnitude; if (d < bd) { bd = d; main = t; } } }
+            foreach (var t in hb)
                 if (t.Alive && (t.Center - c).magnitude <= splash + t.radius)
-                    GameManager.I.Damage(t, dmg, c, bossMul, false, src);   // 11-04 요청_02: 미사일은 넉백 없음 · 11-20 피해 종류 = 쏜 쪽이 정함 (화염구 = SrcProc)
+                {
+                    SurvivalRun.second = run != null && t != main;
+                        GameManager.I.Damage(t, dmg, c, bossMul, false, src);   // 11-04 요청_02: 미사일은 넉백 없음 · 11-20 피해 종류 = 쏜 쪽이 정함 (화염구 = SrcProc)
+                    SurvivalRun.second = false;
+                }
+            SurvivalRun.hitType = -1;
+            if (run != null && wtype >= 0) run.OnMissile(this, c);
         }
 
         void Recycle()
@@ -157,9 +204,19 @@ namespace KachiGun
         {
             Vector2 to = from + dir.normalized * len;
             hitBuf.Clear(); hitBuf.AddRange(Target.All);
-            foreach (var t in hitBuf)
+            Target main = null;
+            if (SurvivalRun.Cur != null)
+            {
+                float bd = float.MaxValue;
+                foreach (var t in hitBuf) { if (!t.Alive || DistToSeg(t.Center, from, to) > t.radius + hitBonus) continue; float d = (t.Center - from).sqrMagnitude; if (d < bd) { bd = d; main = t; } }
+            }
+            foreach (var t in SurvivalRun.Cur != null ? new List<Target>(hitBuf) : hitBuf)
                 if (t.Alive && DistToSeg(t.Center, from, to) <= t.radius + hitBonus)
+                {
+                    SurvivalRun.second = SurvivalRun.Cur != null && t != main;
                     GameManager.I.Damage(t, dmg, from, bossMul, true, GameManager.SrcLaser);
+                    SurvivalRun.second = false;
+                }
         }
 
         public static void ClearAll()

@@ -13,6 +13,7 @@ namespace KachiGun
     /// </summary>
     public class EventPopup : Popup
     {
+        protected override string[] DotKeys => new[] { "event" };   // 12-01
         public static readonly Color Mint = new(0.42f, 0.83f, 0.64f);
         static readonly Color Paper = new(1f, 0.97f, 0.9f), SkyBox = new(0.9f, 0.96f, 1f);
         protected override Vector2 Size => new(1010, 1660);
@@ -337,8 +338,9 @@ namespace KachiGun
             if (!gachaView || Tables.Event == null) return;
             var e = Tables.Event;
             Set(bannerText, L.F("산타 뽑기 대축제 · 남은 기간 D-{0}", GM.EventDaysLeft));
-            if (tabGachaDot) tabGachaDot.SetActive(GM.EventMileDot);
-            if (tabMissionDot) tabMissionDot.SetActive(GM.EventMissionDot);
+            if (gameObject.activeInHierarchy) Dots.Visit(tab == 0 ? "e_mile" : "e_mission", tab == 0 ? "event" : "e_day" + selDay);   // 12-01 보고 있는 탭 · 일차의 빨간 점은 끔
+            if (tabGachaDot) tabGachaDot.SetActive(Dots.Show("e_mile"));
+            if (tabMissionDot) tabMissionDot.SetActive(Dots.Show("e_mission"));
             if (tab == 0) RefreshGacha(e); else RefreshMissions(e);
         }
 
@@ -378,7 +380,7 @@ namespace KachiGun
                 bool locked = d > open, done = GM.EventDayDone(d), sel = d == selDay;
                 days[i].bg.color = sel ? new Color(1f, 0.82f, 0.4f) : locked ? new Color(0.74f, 0.72f, 0.68f) : done ? new Color(0.62f, 0.85f, 0.55f) : Color.white;
                 Set(days[i].label, done ? L.F("{0}일 완료", d) : L.F("{0}일", d));
-                days[i].dot.SetActive(!locked && GM.EventDayReady(d));
+                days[i].dot.SetActive(!locked && Dots.Show("e_day" + d));
             }
             Set(missionNote, open < e.missionDays ? L.T("앞 일차를 다 깨지 않아도 매일 다음 일차가 열려요") : L.T("14일차까지 모두 열렸어요"));
             for (int i = 0; i < missionRows.Count; i++)

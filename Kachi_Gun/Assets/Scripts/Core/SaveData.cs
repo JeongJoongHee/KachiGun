@@ -88,6 +88,13 @@ namespace KachiGun
         public string eventAdDay = "";           // eventAdUsed 를 마지막으로 채운 날 (yyyyMMdd)
         public bool eventSettled;                // 끝난 뒤 정산함 (다시 열리지 않음)
 
+        // 12-01 4차 업데이트 생존의 던전 (세이브 판 7)
+        public int survivalCleared;              // 깬 스테이지 수 0~50 (차례로 열림 → 도전할 수 있는 번호 0 ~ survivalCleared)
+        public int survivalSel = -1;             // 마지막으로 고른 스테이지 번호 (-1 = 다음 스테이지)
+        public List<int> survivalConceptClaimed = new();   // 정복 보상(5/5)을 받은 구역 번호 1~10
+        public int survivalTickets, survivalAdUsed;        // 오늘 남은 무료 입장 · 광고로 들어간 수
+        public string survivalDay = "";          // 위 둘을 마지막으로 채운 날
+
         // 방치 보상 (11-04): 저장할 때마다 시각을 남김 → 다시 켜거나 백그라운드에서 돌아오면 비운 시간만큼 골드
         public long lastSeen;                    // 마지막 저장 시각 (유닉스 초, 0 = 아직 없음)
         [NonSerialized] public long loadedLastSeen;   // 켤 때 읽은 값 (켜자마자 저장해도 안 사라지게)
@@ -110,8 +117,8 @@ namespace KachiGun
 
         // 11-12 세이브 판 번호: 세이브 칸을 더하거나 뜻을 바꾸면 Version 을 +1 (PlayTest 가 칸 목록 지문 FieldSig 로 잊지 않게 잡아 줌).
         //   옛 판 앱은 모르는 칸을 읽을 때 버리므로, 클라우드에서 더 높은 판의 세이브를 만나면 받지도 올리지도 않고 업데이트 안내만 (CloudSync.TooNew)
-        public const int Version = 6;            // 6 = 11-24 이벤트 1차 · 2 = 11-12 쿠폰 칸(coupons) · 3 = 11-13 1회 한정 상품(iapOnce) · 기다리는 총알(pendingBullets) · 4 = 11-18 카피친구 · 5 = 11-20 도감 · 연구소 · 균열 · 유물
-        public const uint FieldSig = 4143614182;   // 11-24 판 6 이벤트 1차 칸 (11-20 판 5 = 1829998599) · 11-20 판 5 도감 · 연구소 · 균열 · 유물 칸 (2차 수정: 연구 장착 researchEq · 무료 파편 shardAdUsed — 판 5 는 아직 안 나가서 번호 그대로) (11-18 판 4 = 3628762232)   // 11-18 판 4 카피친구 · 친구 던전 · 무료 총알 칸 (11-13 판 3 = 861651913)    // 11-13 iapOnce · pendingBullets · starterSeenAt 칸 (판 3 은 12번이 처음이라 판 번호 그대로 · 11-12 coupons 2593409011)
+        public const int Version = 7;            // 7 = 12-01 생존의 던전 · 6 = 11-24 이벤트 1차 · 2 = 11-12 쿠폰 칸(coupons) · 3 = 11-13 1회 한정 상품(iapOnce) · 기다리는 총알(pendingBullets) · 4 = 11-18 카피친구 · 5 = 11-20 도감 · 연구소 · 균열 · 유물
+        public const uint FieldSig = 431267714;   // 12-01 판 7 생존의 던전 칸 · (판 6 = 4143614182) 11-24 판 6 이벤트 1차 칸 (11-20 판 5 = 1829998599) · 11-20 판 5 도감 · 연구소 · 균열 · 유물 칸 (2차 수정: 연구 장착 researchEq · 무료 파편 shardAdUsed — 판 5 는 아직 안 나가서 번호 그대로) (11-18 판 4 = 3628762232)   // 11-18 판 4 카피친구 · 친구 던전 · 무료 총알 칸 (11-13 판 3 = 861651913)    // 11-13 iapOnce · pendingBullets · starterSeenAt 칸 (판 3 은 12번이 처음이라 판 번호 그대로 · 11-12 coupons 2593409011)
         public int ver;   // 4 = 11-18 카피친구 · 친구 던전 (friendLv · friendCards · friendBest …)                          // 이 세이브를 마지막으로 쓴 앱의 세이브 판 (0 = 판 번호가 없던 1.0.8 까지)
 
         // 11-12 방치 보상 창을 띄워 놓고 못 받은 시간(초) — 창이 뜬 채로 앱이 꺼져도 다음에 켤 때 이어서 줌 (받으면 0)
@@ -236,6 +243,22 @@ namespace KachiGun
             DeliverPending();
             FixUpdate2();
             FixEvent();
+            FixSurvival();
+        }
+
+        /// <summary>12-01 생존의 던전 칸 정리 (옛 세이브 = 처음부터)</summary>
+        void FixSurvival()
+        {
+            survivalConceptClaimed ??= new(); survivalDay ??= "";
+            int n = Math.Max(0, Tables.SurvStages.Count);
+            survivalCleared = n > 0 ? Mathf.Clamp(survivalCleared, 0, n) : Math.Max(0, survivalCleared);
+            survivalSel = Mathf.Clamp(survivalSel, -1, Math.Max(0, Math.Min(survivalCleared, n - 1)));
+            survivalTickets = Math.Max(0, survivalTickets); survivalAdUsed = Math.Max(0, survivalAdUsed);
+            for (int i = survivalConceptClaimed.Count - 1; i >= 0; i--)
+            {
+                int c = survivalConceptClaimed[i];
+                if (c < 1 || n > 0 && c * 5 > survivalCleared || survivalConceptClaimed.IndexOf(c) < i) survivalConceptClaimed.RemoveAt(i);   // 아직 5/5 가 아닌 구역 · 두 번 적힌 것
+            }
         }
 
         /// <summary>11-24 이벤트 칸 정리 (옛 세이브 = 빈 값 · 미션 줄 수에 맞춤)</summary>
@@ -350,6 +373,7 @@ namespace KachiGun
             PlayerPrefs.DeleteKey(Key);
             PlayerPrefs.DeleteKey(BakKey);
             PlayerPrefs.DeleteKey(BrokenKey);
+            Dots.ResetAll();   // 12-01 본 빨간 점 기록도
             PlayerPrefs.Save();
             cur = null;
             lastBak = -999f;
@@ -393,6 +417,12 @@ namespace KachiGun
                 riftDay = today;
                 riftAdUsed = 0; shardAdUsed = 0;
                 riftTickets = Math.Max(riftTickets, Tables.Ci("Rift_Tickets"));
+            }
+            if (IsLaterDay(today, survivalDay))
+            {
+                survivalDay = today;   // 12-01 생존의 던전: 하루 무료 Surv_Tickets + 광고 Surv_Ad_Daily
+                survivalAdUsed = 0;
+                survivalTickets = Math.Max(survivalTickets, Tables.Ci("Surv_Tickets"));
             }
             if (!IsLaterDay(today, ticketDay)) return;
             ticketDay = today;

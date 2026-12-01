@@ -1,0 +1,68 @@
+﻿Id,Category,Bullet_Type,Tier,Branch,Req_Id,Req_Lv,Min_Char_Lv,Max_Lv,Weight,Icon,Name,Desc,V1,V1_Max,V2,V2_Max,Gimmick
+s_aim,Bullet,single,1,,,0,1,3,10,aim,정밀 조준,단발 치명타 확률 +{0}% · 피해 +{1}%,12,36,20,60,
+s_cal,Bullet,single,1,,,0,1,3,10,shell,대구경 탄두,단발 크기 +{0}% · 치명타 피해 +{1}%,20,60,35,105,
+s_weak,Bullet,single,2,A,s_aim,1,1,3,10,skull,약점 저격,단발이 엘리트 · 보스에게 주는 피해 +{0}%,40,120,0,0,
+s_exec,Bullet,single,3,A,s_weak,2,12,1,30,exec,헤드샷 처형탄,단발 치명타마다 충격파 · 체력 20% 아래 좀비 즉시 처치,60,60,20,20,
+s_ric,Bullet,single,2,B,s_cal,1,1,3,10,bounce,분열 도탄,단발이 가까운 적에게 {0}번 더 튕김,1,3,0,0,
+s_storm,Bullet,single,3,B,s_ric,2,12,1,30,storm,리코셰 스톰,도탄 5번 · 튕길 때마다 피해 +25%,5,5,25,25,
+g_mag,Bullet,shotgun,1,,,0,1,3,10,shell,확장 탄창,산탄 알 +{0} · 피해 +{1}%,2,4,15,45,
+g_knock,Bullet,shotgun,1,,,0,1,3,10,push,충격 펠릿,산탄 넉백 +{0}% · 사정거리 +{1}%,40,120,15,45,
+g_push,Bullet,shotgun,2,A,g_knock,1,1,3,10,push,밀어내기 폭풍,산탄 넉백 +{0}% · 2초 동안 감속 {1}%,40,100,35,50,
+g_fort,Bullet,shotgun,3,A,g_push,2,12,1,30,fort,요새 충격포,5발마다 본진 앞 좀비를 크게 밀치고 본진 보호막 {0}%,5,5,0,0,
+g_burn,Bullet,shotgun,2,B,g_mag,1,1,3,10,flame,소이 펠릿,산탄 명중 시 3초 화상 (피해의 {0}%),40,100,0,0,
+g_dragon,Bullet,shotgun,3,B,g_burn,2,12,1,30,dragon,드래곤 브레스,"불꽃 탄 3발을 함께 뿜고, 화상 좀비가 쓰러지면 연쇄 폭발",70,70,20,20,
+f_rate,Bullet,fast,1,,,0,1,3,10,haste,탄막 가속,속사 연사 +{0}%,28,84,0,0,
+f_twin,Bullet,fast,1,,,0,1,3,10,multi,쌍열 기관총,속사 줄 +{0} (한 발 피해 {1}%),1,2,85,95,
+f_heat,Bullet,fast,2,A,f_rate,1,1,3,10,flame,가열 탄두,계속 쏘면 초당 피해 +12% (최대 +{0}%),60,120,0,0,
+f_gat,Bullet,fast,3,A,f_heat,2,12,1,30,gatling,개틀링 오버드라이브,속사 줄 +1 · 10발마다 폭발탄,1,1,100,100,
+f_shock,Bullet,fast,2,B,f_twin,1,1,3,10,bolt,감전 탄환,속사 명중 시 {0}% 확률로 연쇄 번개,15,30,60,60,
+f_tesla,Bullet,fast,3,B,f_shock,2,12,1,30,tesla,테슬라 스톰,번개가 6마리까지 튀고 맞은 좀비가 잠깐 마비,6,6,0.4,0.4,
+p_drill,Bullet,pierce,1,,,0,1,3,10,drill,초경량 드릴,관통 +{0} · 탄속 +{1}%,2,6,20,60,
+p_spin,Bullet,pierce,1,,,0,1,3,10,blade,증폭 회전날,꿰뚫을 때마다 피해 +{0}%,15,45,0,0,
+p_big,Bullet,pierce,2,A,p_drill,1,1,3,10,drill,거대 드릴탄,드릴 크기 +{0}% · 피해 +{1}%,40,80,25,75,
+p_dim,Bullet,pierce,3,A,p_big,2,12,1,30,vortex,차원 뚫기 드릴,화면 끝까지 관통 · 지나간 자리에 2초 동안 회전 피해,35,35,2,2,
+p_frag,Bullet,pierce,2,B,p_spin,1,1,3,10,split,파편 사출,꿰뚫을 때 위아래로 파편 2발 (피해 {0}%),25,55,0,0,
+p_blade,Bullet,pierce,3,B,p_frag,2,12,1,30,bladestorm,블레이드 샤워,3발마다 파편 폭우 · 관통탄 치명타 확률 2배,5,5,60,60,
+l_lens,Bullet,laser,1,,,0,1,3,10,lens,고출력 렌즈,레이저 굵기 +{0}% · 피해 +{1}%,35,105,22,66,
+l_scorch,Bullet,laser,1,,,0,1,3,10,flame,열선 조사,레이저 명중 시 1.5초 열상 (피해의 {0}%),30,90,0,0,
+l_prism,Bullet,laser,2,A,l_lens,1,1,3,10,prism,프리즘 굴절,첫 명중 자리에서 보조 레이저 {0}갈래 (피해 {1}%),2,3,35,60,
+l_solar,Bullet,laser,3,A,l_prism,2,12,1,30,solar,솔라 매트릭스,4갈래 교차 빔 + 맞은 좀비 화상,4,4,80,80,
+l_focus,Bullet,laser,2,B,l_scorch,1,1,3,10,aim,열선 집중,같은 적을 계속 맞히면 피해가 쌓임 (최대 +{0}%),60,150,0,0,
+l_orbit,Bullet,laser,3,B,l_focus,2,12,1,30,orbit,오비탈 캐논,4초마다 가장 센 적 머리 위로 초대형 빔,4,4,260,260,
+m_he,Bullet,missile,1,,,0,1,3,10,bomb,고폭 탄두,폭발 반경 +{0}% · 피해 +{1}%,28,84,20,60,
+m_multi,Bullet,missile,1,,,0,1,3,10,multi,다연장 발사기,미사일 +{0} (한 발 피해 {1}%),1,2,85,95,
+m_sub,Bullet,missile,2,A,m_he,1,1,3,10,cluster,자탄 분리,터질 때 작은 자탄 {0}발 (피해 {1}%),2,4,30,40,
+m_carpet,Bullet,missile,3,A,m_sub,2,12,1,30,cluster,융단 클러스터,자탄 6발 + 맞은 좀비 0.6초 기절,6,6,45,45,
+m_track,Bullet,missile,2,B,m_multi,1,1,3,10,track,열추적 증폭,엘리트 · 보스 피해 +{0}% · 터진 자리에 불길,45,135,25,25,
+m_nuke,Bullet,missile,3,B,m_track,2,12,1,30,nuke,전술 네이팜 핵,4발마다 초대형 핵폭발 · 4초 불장판 위 좀비 방어력 -30%,300,300,30,30,
+uni_atk,Uni,,0,,,0,1,5,12,sword,전원 화력 증폭,모든 카피바라 공격력 +{0}%,22,110,0,0,
+uni_spd,Uni,,0,,,0,1,5,12,haste,전원 오버클럭,모든 카피바라 공격속도 +{0}%,20,100,0,0,
+uni_crit,Uni,,0,,,0,1,4,10,aim,전원 약점 포착,치명타 확률 +{0}% · 치명타 피해 +{1}%,10,40,35,140,
+uni_multi,Uni,,0,,,0,1,2,3,multi,분대 멀티샷,모든 카피바라 총알 +{0} (한 발 피해 {1}%),1,2,85,85,
+uni_boss,Uni,,0,,,0,1,4,9,skull,거인 사냥꾼,엘리트 · 보스에게 주는 피해 +{0}%,35,140,0,0,
+uni_ghost,Uni,,0,,,0,1,3,7,ghost,환영 분대 지원,환영 카피가 함께 싸움 (리더 피해의 {0}%),25,65,0,0,
+base_repair,Base,,0,,,0,1,99,10,repair,긴급 목공 수리,본진 체력 35% 회복 · 최대 체력 +10%,35,35,10,10,
+base_fortify,Base,,0,,,0,1,4,9,fort,강철 덩굴 요새,본진 최대 체력 +{0}% · 받는 피해 -{1}%,35,140,12,40,
+base_thorns,Base,,0,,,0,1,3,8,thorns,가시 덩굴 반격,본진을 때린 좀비에게 최대 체력의 {0}% 피해 · 공격 느려짐,6,15,35,35,
+base_regen,Base,,0,,,0,1,3,8,drone,자동 수리 드론,맞는 중에도 본진이 매초 {0}% 회복,1.2,3.5,0,0,
+base_pulse,Base,,0,,,0,1,2,6,pulse,위기 충격 방벽,본진 체력 50% · 25% 가 되면 모두 밀치고 {0}초 빙결,2,3,0,0,
+c_coat,Counter,,0,,,0,1,2,12,antidote,해독 코팅,본진 독 피해 -{0}% · 본진 회복 +50%,65,90,50,50,poison
+c_purify,Counter,,0,,,0,1,2,12,antidote,정화 탄환,주는 피해 +{0}% · 넉백 +{1}%,35,65,40,40,poison
+c_heat,Counter,,0,,,0,1,2,12,flame,발열 코어,한파 공속 저하 -{0}% · 공격속도 +{1}%,60,100,15,15,cold
+c_ray,Counter,,0,,,0,1,2,12,flame,열선 탄두,주는 피해 +{0}% · 감속 저항 무시,40,75,0,0,cold
+c_cryo,Counter,,0,,,0,1,2,12,snow,극저온 빙결탄,명중 시 이동속도 -{0}% · 돌진 취소,45,65,0,0,wind
+c_field,Counter,,0,,,0,1,2,12,push,충격 넉백 필드,넉백 x{0} · 본진 앞에 감속 지대,1.8,2.5,50,50,wind
+c_pen,Counter,,0,,,0,1,2,12,drill,철갑 관통탄,중장갑 {0}% 무시 · 관통 +{1},60,90,1,2,steel
+c_break,Counter,,0,,,0,1,2,12,armor,장갑 분쇄기,맞을 때마다 방어력 -8% (최대 -{0}%),50,75,0,0,steel
+c_fwall,Counter,,0,,,0,1,2,12,firewall,소화 방화벽,자폭 피해 -{0}% · 자폭이 주변 좀비를 다치게 함,60,85,25,25,fire
+c_scope,Counter,,0,,,0,1,2,12,scope,장거리 조준경,사정거리 감소 무시 · 사정거리 +{0}%,25,45,0,0,fire
+c_block,Counter,,0,,,0,1,2,12,healblock,치유 억제탄,4초 동안 체력 재생 -{0}%,65,90,0,0,regen
+c_reap,Counter,,0,,,0,1,2,12,exec,사신의 처형,체력 {0}% 아래 좀비 즉시 처치 · 보스 피해 +{1}%,25,35,35,50,regen
+c_holy,Counter,,0,,,0,1,2,12,holy,성광 필중탄,유령 회피 무시 · 치명타 확률 +{0}%,18,30,0,0,dark
+c_chain,Counter,,0,,,0,1,2,12,bomb,연쇄 정화 폭발,쓰러지면 주변 폭발 ({0}%) · 망령 분열 없음,40,60,0,0,dark
+c_emp,Counter,,0,,,0,1,2,12,emp,고주파 파쇄탄,방어막을 {0}배 빨리 깸 · 깨지면 주변 기절,2,3,1.5,1.5,shock
+c_rod,Counter,,0,,,0,1,2,12,rod,피뢰침 장벽,본진 피해 -{0}% · 맞으면 낙뢰로 되갚음,30,45,60,60,shock
+c_snipe,Counter,,0,,,0,1,2,12,scope,지휘관 저격,엘리트 피해 +{0}% · 엘리트가 쓰러지면 주변이 물러남,70,120,0,0,swarm
+c_spread,Counter,,0,,,0,1,2,12,bounce,도탄 · 광역 확산,총알 도탄 +{0} · 폭발 · 레이저 범위 +{1}%,1,2,25,45,swarm
+c_adapt,Counter,,0,,,0,1,2,12,adapt,만능 적응 모듈,지금 걸린 혼돈 기믹 효과 -{0}%,50,75,0,0,chaos
+c_over,Counter,,0,,,0,1,2,12,over,궁극 과부하,궁극 진화 피해 x{0},1.35,1.65,0,0,chaos

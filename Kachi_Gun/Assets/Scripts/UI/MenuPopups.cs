@@ -7,6 +7,7 @@ namespace KachiGun
     /// <summary>스킨 (기획서 7.1): 사면 바로 입고, 가진 스킨의 능력치는 입지 않아도 전부 합산</summary>
     public class SkinPopup : Popup
     {
+        protected override string[] DotKeys => new[] { "collection" };   // 12-01
         protected override Vector2 Size => new(1010, 1660);
         protected override string Title => CollectionTabs.Title;   // 11-05 아래 탭 이름 스킨 → 코스튬 · 11-18 코스튬·보급품·카피친구 = 컬렉션 (탭)
         CollectionTabs tabs;
@@ -135,6 +136,7 @@ namespace KachiGun
     /// <summary>상점 (기획서 11장) = Shop_Products 표. 광고 버프 · 광고 무료 다이아(하루 N번) · 다이아로 사는 골드 상자는 동작, 현금 결제는 [임시] "준비 중"</summary>
     public class ShopPopup : Popup
     {
+        protected override string[] DotKeys => new[] { "shop" };   // 12-01
         protected override Vector2 Size => new(1000, 1600);
         protected override string Title => "상점";
         Button adGemBtn, adBulletBtn, adRelicBtn;
@@ -345,7 +347,8 @@ namespace KachiGun
         /// <summary>광고 무료 다이아: 남은 횟수 "광고 2/3"</summary>
         public override void Refresh()
         {
-            foreach (var kv in tabDots) if (kv.Value) kv.Value.SetActive(GM.Unlocked("shop") && (GM.AdGemsLeft > 0 || GM.AdBulletsLeft > 0 || GM.ShardAdLeft > 0));   // 11-17 무료 탭 빨간 점 · 11-18 무료 총알도 · 11-20 유물
+            if (tabDots.ContainsKey(tab) && gameObject.activeInHierarchy) Dots.Visit("shop_free");   // 12-01 그 탭을 보고 있으면 끔
+            foreach (var kv in tabDots) if (kv.Value) kv.Value.SetActive(Dots.Show("shop_free"));   // 11-17 무료 탭 빨간 점 · 11-18 무료 총알도 · 11-20 유물
             if (adBulletBtn)
             {
                 int bl = GM.AdBulletsLeft;
@@ -405,6 +408,7 @@ namespace KachiGun
     /// </summary>
     public class SupplyPopup : Popup
     {
+        protected override string[] DotKeys => new[] { "collection" };   // 12-01
         protected override Vector2 Size => new(1010, 1660);
         protected override string Title => CollectionTabs.Title;   // 11-18 컬렉션 안 [보급품] 탭
         CollectionTabs tabs;
@@ -521,6 +525,7 @@ namespace KachiGun
     {
         protected override Vector2 Size => new(1000, 1320);
         protected override string Title => "미션";
+        protected override string[] DotKeys => new[] { "mission" };
         readonly List<(Text name, Text prog, Image fill, Button claim)> rows = new();
 
         protected override void Build()
@@ -587,6 +592,7 @@ namespace KachiGun
         protected override Vector2 Size => new(1000, CloudAuth.Configured ? 1520 : 1370);   // 11-20 [업데이트 내용] +150   // 11-07 진동 줄 삭제로 -150 · 11-12 [쿠폰] 줄 +150 · 11-14 [화면 진동] 줄 +150
 #endif
         protected override string Title => "설정";
+        protected override string[] DotKeys => new[] { "gear" };
         Button bgm, sfx, lang, shake;
         GameObject notesDot;
         readonly Image[] icons = new Image[4];   // 배경음·효과음·언어·화면 진동

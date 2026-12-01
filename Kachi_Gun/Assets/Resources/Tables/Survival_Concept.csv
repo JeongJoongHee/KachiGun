@@ -1,0 +1,11 @@
+﻿Concept_Id,Name,Element,Gimmick_Id,Map_Sprite,Tint_Hex,Normals,Heavies,Elites,Boss_Id,Clear_Atk_Pct,Clear_Gems,Note
+1,부식의 늪,맹독,poison,side_map_waste,#B9E08A,basic|hat|farmer|patient|mummy,bucketw|hazmat,fat|reaper,ogre,9.2,300,구역 5/5 정복 보상 = 공격력 + 다이아 (직접 받기)
+2,혹한의 빙원,냉기,cold,side_map_dead,#A9DDF5,ski|student|tube|sport,padding|yetiz,armor|reaper,yeti,12.8,300,
+3,폭주의 도로,질풍,wind,side_map_pine,#F0DFA0,delivery|sport|biker|dog,helmet|bucketw,chainsaw|reaper,captain,17.8,300,
+4,강철 요새,철갑,steel,side_map,#C3CAD3,miner|bucketw|helmet|basic,armor|hazmat,shield|golem,gasgiant,24.7,400,
+5,작열의 사막,화염,fire,side_map_pine,#F6BE86,mummy|cowboy|suit|drum,firefighter|camper,werewolf|armor,pharaoh,34.3,400,
+6,혈액의 실험실,재생,regen,side_map,#E59AA8,scientist|patient|vampire|suit,hazmat|padding,werewolf|fat,jason,47.7,400,
+7,망령의 묘지,암흑,dark,side_map_dead,#B49BDD,ghost|skeleton|jiangshi|mummy,padding|armor,vampire|reaper,minotaur,66.3,500,
+8,폭풍의 첨탑,전격,shock,side_map_waste,#9DB7F2,eyeball|flag|helmet|biker,shield|golem,cyclops|centaur,wyvern,92.2,500,
+9,군단의 둥지,군단,swarm,side_map,#E8897E,spider|dog|basic|student,kraken|bucketw,centaur|chainsaw,dragon,128.1,500,
+10,종말의 균열,혼돈,chaos,side_map_dead,#C77A86,skeleton|werewolf|spider|vampire|eyeball,golem|yetiz,cyclops|shield,dragon|minotaur,177.9,1000,

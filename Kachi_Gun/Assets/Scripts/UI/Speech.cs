@@ -79,8 +79,15 @@ namespace KachiGun
         {
             if (I == null || Squad.I == null || GM == null || GM.eco) return;
             if (trigger == "Random" && (I.ActiveCount > 0 || I.replyLine != null)) return;   // 가끔 대사는 다른 말풍선·대화 중이면 쉼 (클리어·보스는 덮어씀)
-            SayLine(Pick(trigger));
+            if (trigger != "Random") { SayLine(Pick(trigger)); return; }
+            // 12-01 대사 30컨셉: 최근에 나온 Speech_Recent 개는 빼고 고름 (같은 말이 금방 또 나오지 않게)
+            var line = PickWhere(l => l.trigger == "Random" && !recent.Contains(l.id)) ?? Pick("Random");
+            if (line == null) return;
+            recent.Enqueue(line.id);
+            while (recent.Count > Mathf.Max(0, (int)Tables.C("Speech_Recent", 10))) recent.Dequeue();
+            SayLine(line);
         }
+        static readonly Queue<string> recent = new();
 
         /// <summary>대사 한 줄 띄우고, 답이 달린 대사면 받아치기를 예약 (always = 확률 무시, 시험용)</summary>
         public static void SayLine(Line l, bool always = false)

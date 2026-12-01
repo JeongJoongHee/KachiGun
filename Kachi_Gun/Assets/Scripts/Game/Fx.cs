@@ -49,8 +49,10 @@ namespace KachiGun
         Sprite[] boom;
         Sprite[] glow, boomG;
         /// <summary>grade = 미사일 등급 (11-04 요청_02: 터질 때 등급 색으로 — 뒤에 등급 색 빛 + 불꽃을 그 색으로 물들임). -1 = 원래 주황</summary>
-        public void Boom(Vector2 p, float radius, int grade = -1)
+        /// 12-01 quiet = 소리 · 화면 흔들림 없이 (생존의 던전 연쇄 폭발이 아주 많아서), 효과가 이미 많으면 안 그림
+        public void Boom(Vector2 p, float radius, int grade = -1, bool quiet = false)
         {
+            if (quiet && anims.Count > 110) return;
             boom ??= new[] { Art.Get("Gen/boom_0", 100), Art.Get("Gen/boom_1", 100), Art.Get("Gen/boom_2", 100) };
             float sc = Mathf.Max(0.6f, radius * 0.85f);
             // 11-14 요청_05: 미사일(등급 폭발) 그림이 커서 보스 체력 바를 가림 → 그림만 Missile_Fx_Scale 배 (피해 범위 splash 는 그대로)
@@ -70,6 +72,7 @@ namespace KachiGun
                 g.fade = true; g.scale = -1;
                 g.sr.color = new Color(c.r, c.g, c.b, 0.85f);
             }
+            if (quiet) return;
             AudioManager.Play(AudioManager.Sfx.Boom);
             CamShake(0.12f);
         }

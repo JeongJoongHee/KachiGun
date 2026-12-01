@@ -198,3 +198,31 @@ Power_On,1,0/1,전투력,Config.xlsx,11-30 1 = 다이아 아래에 총 전투력
 Power_Mul,1,배,전투력,Config.xlsx,11-30 화면에 보이는 전투력 크기 (1 = 초당 피해 기준 그대로)
 Power_Boss_W,0.5,비율,전투력,Config.xlsx,11-30 전투력에서 보스 피해가 차지하는 몫 (0 = 일반 몬스터 피해만 · 1 = 보스 피해만)
 Power_Base_W,0.1,비율,전투력,Config.xlsx,11-30 본진 체력 + % (단단한 방패) 를 전투력에 넣는 몫 (0.1 = 체력 +100% 면 전투력 +10%)
+Surv_On,1,0/1,생존의 던전,Config.xlsx,12-01 1 = 생존의 던전 · 0 = 아래 [생존] 버튼도 숨김
+Surv_Tickets,2,번,생존의 던전,Config.xlsx,하루 무료 입장 (사용자 결정)
+Surv_Ad_Daily,1,번,생존의 던전,Config.xlsx,하루 광고 입장 (사용자 결정)
+Surv_Max_Lv,20,Lv,생존의 던전,Config.xlsx,한 판 최대 레벨
+Surv_Reroll_Free,1,번,생존의 던전,Config.xlsx,한 판 무료 다시 뽑기
+Surv_Reroll_Ad,1,번,생존의 던전,Config.xlsx,한 판 광고 다시 뽑기
+Surv_Hp_Mul,0.5,배,생존의 던전,Config.xlsx,좀비 체력 = 기준 챕터 첫 스테이지 체력 x 이 값 x 스테이지 Hp_Mul x 웨이브 오름
+Surv_Wave_Start,0.25,배,생존의 던전,Config.xlsx,첫 웨이브 체력 배율
+Surv_Wave_End,3.6,배,생존의 던전,Config.xlsx,마지막 웨이브 체력 배율 (사이는 곱으로 고르게)
+Surv_Elite_Hp,5,배,생존의 던전,Config.xlsx,엘리트 체력
+Surv_Leader_Hp,11,배,생존의 던전,Config.xlsx,정예 리더 체력 (X-1 · X-3 마지막 웨이브)
+Surv_Boss_Hp,45,배,생존의 던전,Config.xlsx,지배자 보스 체력 = 일반 좀비 마지막 웨이브 체력 x 이 값
+Surv_Siege,0.35,배,생존의 던전,Config.xlsx,본진이 맞는 피해 배율 (스테이지 공성 배율과 곱)
+Surv_Alive_Max,42,마리,생존의 던전,Config.xlsx,화면 동시 최대
+Surv_Wave_Time,18,초,생존의 던전,Config.xlsx,한 웨이브가 다 나오는 시간
+Surv_Wave_Gap,1.5,초,생존의 던전,Config.xlsx,다음 웨이브까지
+Surv_Time_Max,330,초,생존의 던전,Config.xlsx,이 시간이 지나면 실패
+Surv_Slam_Gap,9,초,생존의 던전,Config.xlsx,보스 공성 충격파 간격
+Surv_Slam_Pct,9,%,생존의 던전,Config.xlsx,보스 공성 충격파 = 본진 최대 체력의 %
+Surv_Summon,6,마리,생존의 던전,Config.xlsx,보스가 충격파마다 부르는 호위 좀비
+Surv_Heavy_Exp,2,EXP,생존의 던전,Config.xlsx,중갑 경험치 (일반 1)
+Surv_Elite_Exp,5,EXP,생존의 던전,Config.xlsx,엘리트 경험치
+Surv_Leader_Exp,15,EXP,생존의 던전,Config.xlsx,정예 리더 경험치
+Surv_T3_Lv,12,Lv,생존의 던전,Config.xlsx,궁극 진화가 나오는 레벨 (표 Min_Char_Lv 와 같게)
+Surv_Rec_Mul,1,배,생존의 던전,Config.xlsx,권장 전투력 = 기준 챕터 보스 체력 ÷ 보스 시간 x 이 값
+Surv_Gimmick_Sub4,1.25,배,생존의 던전,Config.xlsx,X-4 · X-5 메인 기믹 세기
+Speech_Recent,10,개,말풍선,Config.xlsx,12-01 최근에 나온 가끔 대사는 이만큼 지날 때까지 다시 안 나옴
+Surv_Aoe_Mul,0.22,배,생존의 던전,Config.xlsx,폭발 · 레이저 · 관통으로 같이 맞는 두 번째 좀비부터의 피해 (생존에서만 · 1 = 줄이지 않음)

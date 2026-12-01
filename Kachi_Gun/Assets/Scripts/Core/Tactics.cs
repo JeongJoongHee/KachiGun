@@ -145,7 +145,7 @@ namespace KachiGun
         /// <summary>치명타 확률 (%): 연구 치명타 훈련 · 치명타 증폭(덤) · 정밀 사격(덤) · 약점 포착 · 송곳니(덤) · 왕관</summary>
         public static double CritChance => Math.Min(100, Res("res_crit_rate") + Res2("res_crit_dmg") + Syn("CritDmg", 2) + Syn("Crit", 1) + Relic2("Fang") + Relic2("Crown"));
         /// <summary>치명타 피해 배율 (1.5 = 150%)</summary>
-        public static double CritMul => (Tables.C("Crit_Base_Mul", 150) + Res("res_crit_dmg") + Syn("CritDmg", 1) + Relic("Fang") + Relic3("Crown")) / 100.0;
+        public static double CritMul => (Tables.C("Crit_Base_Mul", 150) + Res("res_crit_dmg") + Syn("CritDmg", 1) + Relic("Fang") + Relic3("Crown") + Stats.SurvCrit) / 100.0;   // 12-01 생존의 던전 치명타 피해
         /// <summary>치명타를 평균 낸 피해 배율 (방치 보상 · 분대 초당 피해)</summary>
         public static double ExpectedCritMul => 1 + CritChance / 100.0 * Math.Max(0, CritMul - 1);
         public static double ChainChance => Res("res_chain");
@@ -160,7 +160,7 @@ namespace KachiGun
         /// <summary>골드 배율 (전술 분대 · 도적의 주머니 — 스테이지 · 방치 · 미션 모두. 검증 C-3)</summary>
         public static double GoldMul => (1 + Syn("Gold", 1) / 100) * (1 + Relic("Pouch") / 100);
         /// <summary>보스에게 주는 피해 배율 (프리즘 과부하 · 광전사의 뿔)</summary>
-        public static double BossDmgMul => (1 + Syn("LaserBoss", 1) / 100) * (1 + Relic("Horn") / 100);
+        public static double BossDmgMul => (1 + Syn("LaserBoss", 1) / 100) * (1 + Relic("Horn") / 100) * (1 + Stats.SurvBoss / 100);   // 12-01 생존의 던전 보스 피해 (따로 곱)
         /// <summary>일반 몬스터(보스 아님)에게 주는 피해 배율 (융단 폭격 · 화약통 인형)</summary>
         public static double NormalDmgMul => (1 + Syn("NormalDmg", 1) / 100) * (1 + Relic("Keg") / 100);
         /// <summary>탄종 피해 배율 (근접 제압 = 산탄 · 관통 일섬 = 관통)</summary>

@@ -19,12 +19,12 @@ namespace KachiGun
         {
             new Tab { name = "총알", unlock = "weapon", open = () => HUD.I.Open<WeaponPopup>() },
             new Tab { name = "시너지", unlock = "synergy", open = () => HUD.I.Open<SynergyListPopup>() },   // 11-20 2차 수정: 총알 조합 정보 탭
-            new Tab { name = "유물", unlock = "relic", open = () => HUD.I.Open<RelicPopup>(), dot = () => GameManager.I.AnyRelicReady },
+            new Tab { name = "유물", unlock = "relic", open = () => HUD.I.Open<RelicPopup>(), dot = () => Dots.Show("relic") },
         };
         public static Tab[] Dungeon => new[]
         {
-            new Tab { name = "친구 던전", unlock = "friend", open = () => HUD.I.Open<FriendDungeonPopup>(), dot = () => SaveData.Cur.friendTickets > 0 },
-            new Tab { name = "차원 균열", unlock = "rift", open = () => HUD.I.Open<RiftPopup>(), dot = () => GameManager.I.RiftTickets > 0 },
+            new Tab { name = "친구 던전", unlock = "friend", open = () => HUD.I.Open<FriendDungeonPopup>(), dot = () => Dots.Show("d_friend") },
+            new Tab { name = "차원 균열", unlock = "rift", open = () => HUD.I.Open<RiftPopup>(), dot = () => Dots.Show("d_rift") },
         };
 
         readonly Tab[] tabs;
@@ -218,6 +218,7 @@ namespace KachiGun
     // =====================================================================
     public class RelicPopup : Popup
     {
+        protected override string[] DotKeys => new[] { "weapon", "relic" };   // 12-01
         protected override Vector2 Size => new(1010, 1590 + WeaponPopup.TabH + WeaponPopup.SynH);
         protected override string Title => "유물";
         protected override bool PillTitle => true;
@@ -367,7 +368,7 @@ namespace KachiGun
                 float w = ((RectTransform)c.fill.transform.parent).sizeDelta.x - 6;
                 c.fill.rectTransform.sizeDelta = new Vector2(w * k, -6);
                 c.fill.gameObject.SetActive(k > 0);
-                c.dot.SetActive(GM.RelicReady(c.r));
+                c.dot.SetActive(Dots.Show("relic_" + c.r.index));   // 12-01 그 유물 정보를 열어 보면 끔
             }
             int ad = GM.ShardAdLeft;
             UIKit.LabelOf(adBtn).text = L.T("광고 파편") + $" +{Tables.Ci("AdShards_Amount")}\n<size=26>{ad}/{Tables.Ci("AdShards_Daily")}</size>";
@@ -408,7 +409,7 @@ namespace KachiGun
             UIKit.Fit(UIKit.LabelOf(equip), 20); UIKit.Fit(UIKit.LabelOf(up), 20);
         }
 
-        public static void Show(int k) { var p = HUD.I.Open<RelicInfoPopup>(); p.k = k; p.Refresh(); }
+        public static void Show(int k) { Dots.Visit("relic_" + k); var p = HUD.I.Open<RelicInfoPopup>(); p.k = k; p.Refresh(); }
 
         public override void Refresh()
         {
@@ -505,6 +506,7 @@ namespace KachiGun
     // =====================================================================
     public class CodexPopup : Popup
     {
+        protected override string[] DotKeys => new[] { "collection", "c_codex" };   // 12-01
         protected override Vector2 Size => new(1010, 1660);
         protected override string Title => CollectionTabs.Title;
         public static bool showResearch;
@@ -648,6 +650,7 @@ namespace KachiGun
 
     public class ResearchPopup : Popup
     {
+        protected override string[] DotKeys => new[] { "collection", "c_codex" };   // 12-01
         protected override Vector2 Size => new(1010, 1660);
         protected override string Title => CollectionTabs.Title;
         CollectionTabs tabs;
@@ -833,6 +836,7 @@ namespace KachiGun
     // =====================================================================
     public class RiftPopup : Popup
     {
+        protected override string[] DotKeys => new[] { "friend", "d_rift" };   // 12-01
         protected override Vector2 Size => new(900, 1240 + PopupTabs.H);
         protected override string Title => "던전";
         protected override float TabsOff => PopupTabs.H;

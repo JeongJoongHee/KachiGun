@@ -123,7 +123,8 @@ namespace KachiGun
             gunSr.enabled = true;
 
             // 대상 고르기: 지금 대상이 살아 있고 사거리 안이면 유지
-            float range = weapon.range;
+            var run = SurvivalRun.Cur;   // 12-01 생존의 던전
+            float range = weapon.range * (run != null ? run.RangeMul(weapon.type) : 1f);
             if (target == null || !target.Alive || ((Vector2)target.transform.position - (Vector2)transform.position).magnitude > range + 0.5f)
                 target = Target.Nearest(transform.position, range);
 
@@ -140,7 +141,7 @@ namespace KachiGun
             fireT -= dt;
             if (fireT <= 0 && target != null && GameManager.I.CanShoot)
             {
-                fireT = Stats.Interval(weapon, slot);
+                fireT = run != null ? run.Interval(weapon, slot) : Stats.Interval(weapon, slot);
                 gunAngle = want;            // 쏘는 순간엔 정확히 대상 쪽
                 PlaceGun();
                 Fire();
@@ -282,6 +283,8 @@ namespace KachiGun
             int count = weapon.count;
             int pierce = weapon.pierce + (weapon.type == "pierce" ? Tactics.ExtraPierce : 0);
             dmg *= dmgMul;   // 무한의 카피바라 환영 = 리더 피해의 n%
+            var run = SurvivalRun.Cur;
+            if (run != null) { FireSurv(run, m, dir, dmg, bm, spec, range, jit, count, pierce); return; }
             switch (weapon.type)
             {
                 case "laser":
@@ -304,6 +307,41 @@ namespace KachiGun
                     }
                     break;
             }
+        }
+
+        /// <summary>12-01 생존의 던전: 한 판 버프를 넣어 쏨 (SurvivalRun.Shape · Tag · AfterFire)</summary>
+        void FireSurv(SurvivalRun run, Vector2 m, Vector2 dir, double dmg, double bm, BulletRow spec, float range, float jit, int count, int pierce)
+        {
+            var s = new SurvivalRun.Shot { count = count, pierce = pierce, spread = weapon.spread, splash = weapon.splash, range = range * run.RangeMul(weapon.type), size = 1f, speed = 1f, thick = 1f, dmg = dmg };
+            run.Shape(weapon, slot, ref s);
+            int shot = run.NextShot(slot);
+            int n = Mathf.Max(1, s.count);
+            if (weapon.type == "laser")
+            {
+                n = Mathf.Max(1, 1 + s.count - count);   // 멀티샷 = 레이저 줄
+                for (int i = 0; i < n; i++)
+                {
+                    var d2 = Rot(dir, n == 1 ? 0 : Mathf.Lerp(-4f * (n - 1), 4f * (n - 1), i / (float)(n - 1)));
+                    Fx.I.Beam(m, d2, s.range, weapon.grade, Tactics.BeamThick * s.thick);
+                    float hb = spec.hitBonus + 0.18f * (s.thick - 1f);
+                    SurvivalRun.hitType = 4;
+                    Bullet.LaserHit(m, d2, s.range, s.dmg, hb, bm);
+                    SurvivalRun.hitType = -1;
+                    if (i == 0) run.Refract(m, d2, s.range, s.dmg, hb, bm, weapon.grade);
+                }
+            }
+            else
+            {
+                bool mis = weapon.type == "missile";
+                for (int i = 0; i < n; i++)
+                {
+                    float a = n == 1 ? 0 : Mathf.Lerp(-s.spread / 2, s.spread / 2, i / (float)(n - 1));
+                    var b = Bullet.Fire(spec, m, Rot(dir, a + Random.Range(-jit, jit)), s.dmg, mis ? 1 : s.pierce, s.range, bm, weapon.grade);
+                    if (mis) { b.homing = target; b.splash = s.splash; }
+                    run.Tag(b, weapon, ref s, shot, bm);
+                }
+            }
+            run.AfterFire(this, weapon, m, dir, ref s, shot, bm);
         }
 
         /// <summary>11-20 무한의 카피바라: 환영 카피 (반투명 · 그림자 없음). 피해 = 리더 피해 x mul</summary>

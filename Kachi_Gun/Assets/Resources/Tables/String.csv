@@ -133,11 +133,34 @@ Stage {0} 에서 강화 후 다시 도전,Upgrade at Stage {0} and try again,Gam
 받지 않은 누적 보상,Unclaimed pull rewards,Game/GameManagerEvent.cs
 이벤트 정산,Event Rewards,Game/GameManagerEvent.cs
 확인,OK,Game/GameManagerEvent.cs
+아직 정복하지 못했습니다,Not conquered yet,Game/GameManagerSurvival.cs
+구역 정복! 공격력 +{0}% · 다이아 +{1},Zone conquered! Attack +{0}% · Gems +{1},Game/GameManagerSurvival.cs
+공격력,Attack,Game/GameManagerSurvival.cs
+골드 획득량,Gold,Game/GameManagerSurvival.cs
+공격속도,Attack Speed,Game/GameManagerSurvival.cs
+치명타 피해,Crit Damage,Game/GameManagerSurvival.cs
+본진 체력,Base HP,Game/GameManagerSurvival.cs
+보스 피해,Boss DMG,Game/GameManagerSurvival.cs
+앞 스테이지를 먼저 깨야 합니다,Clear the previous stage first,Game/GameManagerSurvival.cs
+지배자 등장!,The Ruler appears!,Game/GameManagerSurvival.cs
+공성 충격파!,Siege shockwave!,Game/GameManagerSurvival.cs
+생존의 던전 {0} 돌파!,Survival {0} cleared!,Game/GameManagerSurvival.cs
+영구 능력치,Permanent Bonus,Game/GameManagerSurvival.cs
+구역 정복! 로비에서 정복 보상을 받으세요,Zone conquered! Claim the reward in the lobby,Game/GameManagerSurvival.cs
+이미 깬 스테이지예요,Already cleared,Game/GameManagerSurvival.cs
+영구 능력치는 처음 한 번만 받아요,Permanent bonuses are one-time,Game/GameManagerSurvival.cs
+웨이브 {0} · Lv.{1} 까지 버텼어요,Held out to wave {0} · Lv.{1},Game/GameManagerSurvival.cs
+추천 파훼: {0},Tip: {0},Game/GameManagerSurvival.cs
+강화하거나 다른 버프를 골라 다시 도전!,Upgrade or try other buffs and retry!,Game/GameManagerSurvival.cs
 소탕은 모든 광고 제거 패키지가 있으면 쓸 수 있어요,Sweep is available with the Remove All Ads pack,Game/GameManagerSweep.cs
 지금은 할 수 없습니다,You can't do that right now,Game/GameManagerSweep.cs
 한 번 깬 뒤에 소탕할 수 있습니다,Clear it once to unlock Sweep,Game/GameManagerSweep.cs
 받은 것,Rewards,Game/GameManagerSweep.cs
 소탕 완료!,Sweep complete!,Game/GameManagerSweep.cs
+한파!,Cold wave!,Game/SurvivalRun.cs
+산성 안개!,Acid fog!,Game/SurvivalRun.cs
+회피,Dodge,Game/SurvivalRun.cs
+위기 충격 방벽!,Emergency pulse!,Game/SurvivalRun.cs
 클라우드 저장,Cloud Save,UI/CloudPopups.cs
 지금 저장,Save Now,UI/CloudPopups.cs
 불러오기,Load,UI/CloudPopups.cs
@@ -222,10 +245,7 @@ Stage {0} 에서 강화 후 다시 도전,Upgrade at Stage {0} and try again,Gam
 카피친구,Capy Friends,UI/FriendPopups.cs
 보급품,Supplies,UI/FriendPopups.cs
 도감,Codex,UI/FriendPopups.cs
-공격력,Attack,UI/FriendPopups.cs
-공격속도,Attack Speed,UI/FriendPopups.cs
 금전,Gold,UI/FriendPopups.cs
-보스 피해,Boss DMG,UI/FriendPopups.cs
 카드 {0}/{1},Cards {0}/{1},UI/FriendPopups.cs
 보유 효과 합계 ({0}/{1}),Total owned bonus ({0}/{1}),UI/FriendPopups.cs
 공격력 +{0}% · 공격속도 +{1}% · 금전 +{2}% · 보스 +{3}%,ATK +{0}% · SPD +{1}% · Gold +{2}% · Boss +{3}%,UI/FriendPopups.cs
@@ -261,6 +281,7 @@ Stage {0} 에서 강화 후 다시 도전,Upgrade at Stage {0} and try again,Gam
 비어 있음,Empty,UI/HUD.cs
 총알,Ammo,UI/HUD.cs
 보스,Boss,UI/HUD.cs
+생존,Survive,UI/HUD.cs
 포기,Give Up,UI/HUD.cs
 던전을 포기할까요?\n(사용한 티켓은 돌아오지 않습니다),Give up the dungeon?\n(Used tickets are not refunded),UI/HUD.cs
 눌러서 강화!,Tap to upgrade!,UI/HUD.cs
@@ -359,6 +380,53 @@ Stage {0} 에서 강화 후 다시 도전,Upgrade at Stage {0} and try again,Gam
 사용한 입장은 돌아오지 않습니다,Used entries are not refunded,UI/Popup.cs
 돌아가기,Back,UI/Popup.cs
 첫 돌파 보너스: 다이아 {0} · 파편 {1},First clear bonus: {0} gems · {1} shards,UI/Popup.cs
+궁극 진화: {0},Ultimate: {0},UI/SurvivalPopups.cs
+탄종: {0},Ammo: {0},UI/SurvivalPopups.cs
+전원 공용,Whole Squad,UI/SurvivalPopups.cs
+본진 수비,Base defense,UI/SurvivalPopups.cs
+기믹 파훼!,Counter!,UI/SurvivalPopups.cs
+생존의 던전,Survival Dungeon,UI/SurvivalPopups.cs
+정복 보상,Reward,UI/SurvivalPopups.cs
+출격,Deploy,UI/SurvivalPopups.cs
+총알 변경,Change Ammo,UI/SurvivalPopups.cs
+이미 깬 스테이지예요.\n영구 능력치는 다시 받지 않고\n입장 횟수는 줄어들어요. 들어갈까요?,Already cleared.\nNo bonus will be given and\nan entry will be used. Enter?,UI/SurvivalPopups.cs
+누적 영구 능력치,Permanent Bonuses,UI/SurvivalPopups.cs
+정복 {0} / {1},Cleared {0} / {1},UI/SurvivalPopups.cs
+{0} 속성,{0} element,UI/SurvivalPopups.cs
+정복 {0}/5,Cleared {0}/5,UI/SurvivalPopups.cs
+정복 완료,Claimed,UI/SurvivalPopups.cs
+정복 보상 받기,Claim Reward,UI/SurvivalPopups.cs
+지배자,Ruler,UI/SurvivalPopups.cs
+{0}초마다 공성 충격파와 호위 좀비,Siege shockwave and escorts every {0}s,UI/SurvivalPopups.cs
+내 전투력,My Power,UI/SurvivalPopups.cs
+권장,Rec.,UI/SurvivalPopups.cs
+여유,Easy,UI/SurvivalPopups.cs
+위험,Danger,UI/SurvivalPopups.cs
+획득 완료,Earned,UI/SurvivalPopups.cs
+클리어 보상,Clear reward,UI/SurvivalPopups.cs
+영구,Permanent,UI/SurvivalPopups.cs
+구역 정복 보상: 공격력 +{0}% · 다이아 {1},Zone reward: Attack +{0}% · Gems {1},UI/SurvivalPopups.cs
+잠김,Locked,UI/SurvivalPopups.cs
+광고 보고 출격,Watch Ad & Deploy,UI/SurvivalPopups.cs
+다시 뽑기,Reroll,UI/SurvivalPopups.cs
+내 빌드,My Build,UI/SurvivalPopups.cs
+레벨 업! Lv.{0},Level Up! Lv.{0},UI/SurvivalPopups.cs
+{0}번째,No. {0},UI/SurvivalPopups.cs
+한 번만,One time,UI/SurvivalPopups.cs
+새로 얻음,New,UI/SurvivalPopups.cs
+파훼,counter,UI/SurvivalPopups.cs
+보유 버프 {0}개,{0} buffs,UI/SurvivalPopups.cs
+본진 {0}%,Base {0}%,UI/SurvivalPopups.cs
+다시 뽑기 (무료 {0}),Reroll (free {0}),UI/SurvivalPopups.cs
+광고 보고 다시 뽑기 ({0}),Watch Ad & Reroll ({0}),UI/SurvivalPopups.cs
+다시 뽑기 끝,No rerolls left,UI/SurvivalPopups.cs
+버프를 하나 골라 주세요,Pick one buff,UI/SurvivalPopups.cs
+지금 기믹,Active Gimmicks,UI/SurvivalPopups.cs
+아직 고른 버프가 없어요,No buffs yet,UI/SurvivalPopups.cs
+빌드,Build,UI/SurvivalPopups.cs
+지배자 결전!,Ruler Battle!,UI/SurvivalPopups.cs
+보호막,Shield,UI/SurvivalPopups.cs
+빌드 {0},Build {0},UI/SurvivalPopups.cs
 새 기능!,New!,UI/UnlockIntroPopup.cs
 알겠어!,Got it!,UI/UnlockIntroPopup.cs
 시너지,Synergy,UI/Update2Popups.cs
@@ -721,43 +789,179 @@ Stage 35-1 에서 열립니다,Unlocks at Stage 35-1,Unlock_Roadmap.Lock_Toast_M
 차원 균열 (2부),Dimension Rift (Part 2),Unlock_Roadmap.Content_Name
 유물이 열렸습니다! (총알 [유물] 탭),Relics unlocked! (Ammo > Relics tab),Unlock_Roadmap.Unlock_Banner_Message
 유물이 열렸어! 균열의 파편으로 소환해서 장착하면 신기한 힘이 생겨~,Relics unlocked! Summon them with rift shards and equip for amazing powers~,Unlock_Roadmap.Intro_Text
+Stage 30-1 에서 열립니다,Unlocks at Stage 30-1,Unlock_Roadmap.Lock_Toast_Message
+생존의 던전이 열렸습니다!,Survival Dungeon unlocked!,Unlock_Roadmap.Unlock_Banner_Message
+생존의 던전이 열렸어! 좀비를 잡아 레벨을 올리고 버프를 골라 본진을 지켜 내자. 깨면 영원히 강해진다구~,"Survival Dungeon is open! Level up by beating zombies, pick buffs and protect the base. Clearing makes us stronger forever~",Unlock_Roadmap.Intro_Text
 큰 푸른 보석,Big Blue Gem,Mine_Ore_Spec.Name_KR
 작은 푸른 보석,Small Blue Gem,Mine_Ore_Spec.Name_KR
 회색 바위,Gray Rock,Mine_Ore_Spec.Name_KR
 거대 황금 크리스탈,Huge Gold Crystal,Mine_Ore_Spec.Name_KR
-스테이지 클리어!,Stage clear!,Speech_Lines.Text
-보스다!! 조심해!!,It's the boss!! Watch out!!,Speech_Lines.Text
-큰 놈이 온다!,Here comes a big one!,Speech_Lines.Text
-좀비가 몰려온다!,Zombies incoming!,Speech_Lines.Text
-다 쓸어버리자!,Let's wipe them out!,Speech_Lines.Text
-모두 힘내!,"Hang in there, everyone!",Speech_Lines.Text
-한 마리도 놓치지 마!,Don't let a single one through!,Speech_Lines.Text
-끝까지 버티자!,Hold the line!,Speech_Lines.Text
-조준 똑바로!,Aim steady!,Speech_Lines.Text
-숲은 우리가 지킨다!,We'll protect the forest!,Speech_Lines.Text
-아직 멀었어!,We're just getting started!,Speech_Lines.Text
-조금 더 힘을 내!,Just a little more!,Speech_Lines.Text
-껄껄껄!,Hahaha!,Speech_Lines.Text
-카피바라는 귀엽다!!,Capybaras are cute!!,Speech_Lines.Text
-고되다. 고돼!,So tiring. So tiring!,Speech_Lines.Text
-우닫다다다닫,Ratatatatat!,Speech_Lines.Text
 배고프당!,I'm hungry~!,Speech_Lines.Text
-머리에 새싹 올려 줄 사람?,Who'll put a sprout on me?,Speech_Lines.Text
-온천 가고 싶다...,I want a hot spring...,Speech_Lines.Text
-좀비랑 눈 마주쳤어.,I locked eyes with a zombie.,Speech_Lines.Text
-구구~,Coo coo~,Speech_Lines.Text
-내 꼬리 어디 갔지?,Where did my tail go?,Speech_Lines.Text
-오늘 저녁은 풀이다!,Grass for dinner tonight!,Speech_Lines.Text
-나 지금 진지해.,I'm serious right now.,Speech_Lines.Text
-좀비한테 명함 줬어.,I gave a zombie my card.,Speech_Lines.Text
-쏘다가 졸려...,Getting sleepy...,Speech_Lines.Text
-총알이 떨어지면 박치기 하자!,Out of ammo? Headbutt!,Speech_Lines.Text
+방금 먹었잖아.,You just ate.,Speech_Lines.Text
+그건 간식이었어.,That was a snack.,Speech_Lines.Text
+"저 좀비, 수박 닮았다.",That zombie looks like melon.,Speech_Lines.Text
+먹지 마!,Don't eat it!,Speech_Lines.Text
+이 일 끝나면 온천이다.,Hot spring after this.,Speech_Lines.Text
+몇 시간짜리?,For how long?,Speech_Lines.Text
+내일까지.,Until tomorrow.,Speech_Lines.Text
+어깨가 뭉쳤어...,My shoulders ache...,Speech_Lines.Text
+좀비가 더 뻣뻣해.,Zombies are stiffer.,Speech_Lines.Text
+눈 감고 쏘는 중.,Shooting with eyes shut.,Speech_Lines.Text
+그래서 안 맞는구나!,So that's why you miss!,Speech_Lines.Text
+5분만 더...,Five more minutes...,Speech_Lines.Text
+전투 중이야!,We're in battle!,Speech_Lines.Text
+그럼 4분.,"Four, then.",Speech_Lines.Text
+좀비는 왜 걷는가.,Why do zombies walk?,Speech_Lines.Text
+차가 없어서.,No car.,Speech_Lines.Text
+고되다. 고돼!,So tiring. So tiring!,Speech_Lines.Text
+인생이 그런 거야.,That's life.,Speech_Lines.Text
+좀비가 타는 버스는?,What bus do zombies ride?,Speech_Lines.Text
+"몰라, 뭔데?",No idea. Which?,Speech_Lines.Text
+좀비싼 버스!,The dead-end line!,Speech_Lines.Text
+껄껄껄!,Hahaha!,Speech_Lines.Text
+아직 말도 안 했어.,I haven't said it yet.,Speech_Lines.Text
+뭐가 그렇게 웃겨?,What's so funny?,Speech_Lines.Text
+한 손으로도 이겨.,I can win one-handed.,Speech_Lines.Text
+총이 두 손이잖아.,It's a two-handed gun.,Speech_Lines.Text
+나 보러 몰려온 거야.,They came to see me.,Speech_Lines.Text
+그럼 사인해 줘.,Then sign for them.,Speech_Lines.Text
+나 떨고 있어?,Am I shaking?,Speech_Lines.Text
+땅이 울리는데?,The ground is rattling.,Speech_Lines.Text
+그거 나야.,That's me.,Speech_Lines.Text
+눈 마주치면 지는 거야.,Don't make eye contact.,Speech_Lines.Text
+이미 윙크했어.,I already winked.,Speech_Lines.Text
+전원 위치로!,"Everyone, positions!",Speech_Lines.Text
+이미 서 있어!,Already standing!,Speech_Lines.Text
+보고한다. 풀 부족!,Report: low on grass!,Speech_Lines.Text
+그게 작전이야?,Is that a mission?,Speech_Lines.Text
+범인은 이 안에 있다.,The culprit is here.,Speech_Lines.Text
+다 좀비인데?,They're all zombies.,Speech_Lines.Text
+그럼 다 범인이야.,"All guilty, then.",Speech_Lines.Text
+발자국이 수상해.,Suspicious footprints.,Speech_Lines.Text
+그거 네 거야.,Those are yours.,Speech_Lines.Text
+"오늘의 요리, 좀비 구이!",Today: grilled zombie!,Speech_Lines.Text
+주문 취소요.,Cancel my order.,Speech_Lines.Text
+불 조절이 중요해.,Heat control is key.,Speech_Lines.Text
+그거 총알이야.,That's a bullet.,Speech_Lines.Text
+팬들이 너무 많아!,So many fans!,Speech_Lines.Text
+표정이 안 좋은데?,They look upset.,Speech_Lines.Text
+앙코르를 안 해서 그래.,"No encore, that is why.",Speech_Lines.Text
+카피바라는 귀엽다!!,Capybaras are cute!!,Speech_Lines.Text
+본인 입으로?,You said it yourself?,Speech_Lines.Text
+퇴근하고 싶다...,I want to clock out...,Speech_Lines.Text
+출근한 지 5분 됐어.,It's been 5 minutes.,Speech_Lines.Text
+"부장님, 좀비입니다.","Sir, it's a zombie.",Speech_Lines.Text
+결재 올려.,File the paperwork.,Speech_Lines.Text
+불멍하기 좋은 날이네.,Nice day for a campfire.,Speech_Lines.Text
+저 불은 폭발이야.,That's an explosion.,Speech_Lines.Text
+텐트 누가 챙겼어?,Who packed the tent?,Speech_Lines.Text
+네 차례였잖아!,It was your turn!,Speech_Lines.Text
 물속이면 내가 무적인데.,"In water, I'm unbeatable.",Speech_Lines.Text
-"저 녀석, 백 년은 안 씻었다!",No bath in 100 years!,Speech_Lines.Text
-"보스님, 그냥 가 주세요!","Boss, please just go home!",Speech_Lines.Text
-크다...! 몇 끼 분량이지?,Huge...! How many meals?,Speech_Lines.Text
-귀여움으로 이겼다!,Cuteness wins!,Speech_Lines.Text
-"자, 낮잠 시간이다!","Okay, nap time!",Speech_Lines.Text
+여긴 흙길이야.,This is a dirt road.,Speech_Lines.Text
+비 오면 보자.,Wait till it rains.,Speech_Lines.Text
+접영 보여 줄까?,Want to see butterfly?,Speech_Lines.Text
+땅에서?,On land?,Speech_Lines.Text
+큰 놈 걸렸다!,Got a big one!,Speech_Lines.Text
+그거 좀비야.,That's a zombie.,Speech_Lines.Text
+방생하자.,"Let it go, then.",Speech_Lines.Text
+미끼가 필요해.,We need bait.,Speech_Lines.Text
+나 보지 마.,Don't look at me.,Speech_Lines.Text
+내 계산은 완벽해.,My math is perfect.,Speech_Lines.Text
+3 더하기 4는?,3 plus 4?,Speech_Lines.Text
+많이.,A lot.,Speech_Lines.Text
+좀비는 중력에 약해.,Zombies fear gravity.,Speech_Lines.Text
+우리도 그래.,So do we.,Speech_Lines.Text
+"네 이놈, 멈추거라!","Halt, you scoundrel!",Speech_Lines.Text
+말이 안 통하옵니다.,"They won't listen, sire.",Speech_Lines.Text
+과인은 배가 고프다.,We are royally hungry.,Speech_Lines.Text
+"전하, 풀이옵니다.","Grass, Your Majesty.",Speech_Lines.Text
+오늘 노을 참 예쁘다.,What a lovely sunset.,Speech_Lines.Text
+지금 대낮이야.,It's broad daylight.,Speech_Lines.Text
+첫눈에 반했어.,Love at first sight.,Speech_Lines.Text
+좀비한테?,With a zombie?,Speech_Lines.Text
+총알한테.,With this bullet.,Speech_Lines.Text
+우닫다다다닫,Ratatatatat!,Speech_Lines.Text
+그거 랩이야?,Is that rap?,Speech_Lines.Text
+총소리야.,Gun noise.,Speech_Lines.Text
+내 박자에 쓰러져!,Fall to my beat!,Speech_Lines.Text
+음 이탈했어.,You're off-key.,Speech_Lines.Text
+이거 난이도 뭐야?,What difficulty is this?,Speech_Lines.Text
+쉬움인데?,Easy mode.,Speech_Lines.Text
+저장했어?,Did you save?,Speech_Lines.Text
+자동 저장이야.,It's autosaved.,Speech_Lines.Text
+구독 눌러 주세요!,Hit subscribe!,Speech_Lines.Text
+누구한테 말해?,Who are you talking to?,Speech_Lines.Text
+저 뒤 좀비한테.,That zombie back there.,Speech_Lines.Text
+오늘은 좀비 먹방!,Today: zombie feast!,Speech_Lines.Text
+우리가 먹히겠어.,We'd be the meal.,Speech_Lines.Text
+"오늘 운세, 좀비 조심.",Fortune: avoid zombies.,Speech_Lines.Text
+매일 똑같잖아!,Same every day!,Speech_Lines.Text
+앞날이 보인다...,I see the future...,Speech_Lines.Text
+뭐가 보여?,What is it?,Speech_Lines.Text
+더 많은 좀비.,More zombies.,Speech_Lines.Text
+하체 하는 날이야.,It's leg day.,Speech_Lines.Text
+다리가 짧은데?,Your legs are short.,Speech_Lines.Text
+조금 더 힘을 내!,Just a little more!,Speech_Lines.Text
+세 개만 더!,Three more reps!,Speech_Lines.Text
+저 좀비 옷 어디 거지?,Where's that outfit from?,Speech_Lines.Text
+무덤 거.,The grave.,Speech_Lines.Text
+내 모자 삐뚤어졌어?,Is my hat crooked?,Speech_Lines.Text
+원래 그래.,It always is.,Speech_Lines.Text
+또 어질러졌네.,What a mess again.,Speech_Lines.Text
+누가 치워?,Who cleans up?,Speech_Lines.Text
+가위바위보.,Rock paper scissors.,Speech_Lines.Text
+발 닦고 들어와!,Wipe your feet!,Speech_Lines.Text
+좀비가 듣겠니?,Will zombies listen?,Speech_Lines.Text
+바람이 분다. 쏴라.,Wind blows. Fire.,Speech_Lines.Text
+좀 멋있는데?,Kinda cool.,Speech_Lines.Text
+별 하나에 총알 하나.,"One star, one bullet.",Speech_Lines.Text
+총알값 비싸.,Bullets cost a lot.,Speech_Lines.Text
+나 쉬 마려워.,I need to pee.,Speech_Lines.Text
+출발 전에 갔어야지!,You should've gone!,Speech_Lines.Text
+언제 도착해?,Are we there yet?,Speech_Lines.Text
+열 번째 물었어.,Tenth time asking.,Speech_Lines.Text
+나 젊을 땐 말이야...,Back in my day...,Speech_Lines.Text
+또 시작이다.,Here we go again.,Speech_Lines.Text
+아이고 허리야.,"Oh, my back.",Speech_Lines.Text
+몇 살인데?,How old are you?,Speech_Lines.Text
+세 살.,Three.,Speech_Lines.Text
+삐빅. 지구인 발견.,Beep. Earthling found.,Speech_Lines.Text
+나 카피바라야.,I'm a capybara.,Speech_Lines.Text
+"본부, 응답하라.","HQ, come in.",Speech_Lines.Text
+바나나 들고 뭐 해?,Why the banana?,Speech_Lines.Text
+모든 게 평온해.,All is calm.,Speech_Lines.Text
+뒤에 좀비 백 마리.,100 zombies behind you.,Speech_Lines.Text
+그래도 평온해.,Still calm.,Speech_Lines.Text
+머리에 새가 앉았어.,A bird sat on my head.,Speech_Lines.Text
+"움직이지 마, 귀여워.","Don't move, so cute.",Speech_Lines.Text
+스테이지 클리어!,Stage clear!,Speech_Lines.Text
+이 정도면 산책이지.,That was just a stroll.,Speech_Lines.Text
+풀 한 접시 벌었다!,Earned a plate of grass!,Speech_Lines.Text
+다들 다친 데 없지?,Everyone okay?,Speech_Lines.Text
+오늘 할 일 끝!,Done for today!,Speech_Lines.Text
+꼬리 흔들어! 이겼다!,Wag your tails! We won!,Speech_Lines.Text
+"수고했어, 다음!","Nice work, next!",Speech_Lines.Text
+너 숨차 보이는데?,You're out of breath.,Speech_Lines.Text
+배만 고파.,Just hungry.,Speech_Lines.Text
+다음 스테이지 있는데.,There's a next stage.,Speech_Lines.Text
+...못 들은 걸로.,...didn't hear that.,Speech_Lines.Text
+우리 꼬리 없잖아.,We don't have tails.,Speech_Lines.Text
+큰일 났다. 큰 놈이다!,Big trouble. It's a big one!,Speech_Lines.Text
+"저 덩치, 월세는 내나?",Does that one pay rent?,Speech_Lines.Text
+"보스님, 예약하셨어요?","Boss, got a reservation?",Speech_Lines.Text
+다들 내 뒤로 숨어!,"Everyone, hide behind me!",Speech_Lines.Text
+"심호흡하고, 조준!","Deep breath, and aim!",Speech_Lines.Text
+저건 몇 인분이야?,How many servings is that?,Speech_Lines.Text
+말장난할 때야?,Is this pun time?,Speech_Lines.Text
+그냥 들어오셨어.,It just walked in.,Speech_Lines.Text
+네 뒤가 제일 좁아.,Your back is too narrow.,Speech_Lines.Text
+먹지 말라니까!,I said don't eat it!,Speech_Lines.Text
+좀비다! 잠시 멈춰!,Zombies! Hold it!,Speech_Lines.Text
+"쉿, 앞에 누가 있어.","Shh, someone's ahead.",Speech_Lines.Text
+여기가 오늘 방어선!,Today's line is here!,Speech_Lines.Text
+빨간불! 멈춤!,Red light! Stop!,Speech_Lines.Text
+차원문이 열렸다! 2부 시작이야!,The rift is open! Part 2 begins!,Speech_Lines.Text
+"저 너머, 공기가 달라.",The air feels different there.,Speech_Lines.Text
 여긴 내 구역이다!,This is my turf!,Speech_Lines.Text
 킁킁... 맛있는 냄새!,Sniff... smells tasty!,Speech_Lines.Text
 감히 여기까지 와?,You dare come this far?,Speech_Lines.Text
@@ -770,73 +974,18 @@ Stage 35-1 에서 열립니다,Unlocks at Stage 35-1,Unlock_Roadmap.Lock_Toast_M
 이따 또 만나!,See you later!,Speech_Lines.Text
 엄마... 보고 싶어...,I miss my mom...,Speech_Lines.Text
 크하하! 더 강해져서 와라!,Haha! Come back stronger!,Speech_Lines.Text
-밥이라도 먹고 할까?,Wanna grab a bite first?,Speech_Lines.Text
-좋아! 수박 먹자!,Yes! Watermelon time!,Speech_Lines.Text
-이것만 끝내고 먹자!,Let's eat after this!,Speech_Lines.Text
-조금만 더 버텨!,Hang in a bit longer!,Speech_Lines.Text
-나도 힘들어...,Me too...,Speech_Lines.Text
-뭐가 그렇게 웃겨?,What's so funny?,Speech_Lines.Text
-그냥~,Nothing~,Speech_Lines.Text
-당연하지!,Obviously!,Speech_Lines.Text
-지금 그럴 때야?!,Is this really the time?!,Speech_Lines.Text
-입으로 쏘는 거야?,Are you shooting with your mouth?,Speech_Lines.Text
-기분이야!,It's for the vibe!,Speech_Lines.Text
-오케이!,Okay!,Speech_Lines.Text
-너나 잘해~,Worry about yourself~,Speech_Lines.Text
-언제 끝나...,When does it end...,Speech_Lines.Text
-다 덤벼라!,Bring it on!,Speech_Lines.Text
-하고 있거든!,I am!,Speech_Lines.Text
-맡겨 둬!,Leave it to me!,Speech_Lines.Text
-세게 한 방 먹이자!,Let's hit it hard!,Speech_Lines.Text
-수고했어!,Good work!,Speech_Lines.Text
-다음 가자!,On to the next!,Speech_Lines.Text
-지금 그게 중요해?!,Is that important now?!,Speech_Lines.Text
-새싹은 늘 중요해.,Sprouts always matter.,Speech_Lines.Text
-좀비도 데려갈까?,Bring the zombies too?,Speech_Lines.Text
-걔넨 때부터 밀자.,Scrub them first.,Speech_Lines.Text
-그래서?,And?,Speech_Lines.Text
-...윙크해 줬어.,...I winked.,Speech_Lines.Text
-그거 무슨 뜻이야?,What does that mean?,Speech_Lines.Text
-나도 몰라.,No idea.,Speech_Lines.Text
-원래 없잖아!,You never had one!,Speech_Lines.Text
-어제도 풀이었잖아.,It was grass yesterday too.,Speech_Lines.Text
-내일도 풀이야.,And tomorrow too.,Speech_Lines.Text
-표정이 맨날 똑같은데?,You always look the same.,Speech_Lines.Text
-뭐라고 적었는데?,What did it say?,Speech_Lines.Text
-카피바라. 끝.,Capybara. The end.,Speech_Lines.Text
-자면 안 돼!!,Don't fall asleep!!,Speech_Lines.Text
-쿨... 탕! 쿨... 탕!,Zzz... bang! Zzz... bang!,Speech_Lines.Text
-머리 단단해?,Is your head hard?,Speech_Lines.Text
-말랑해...,It's squishy...,Speech_Lines.Text
-여긴 땅이야.,This is land.,Speech_Lines.Text
-...그럼 반쯤 무적.,...Then half unbeatable.,Speech_Lines.Text
-냄새가 여기까지 와!,I can smell it from here!,Speech_Lines.Text
-부탁해도 소용없어!,Asking won't work!,Speech_Lines.Text
-저거 먹는거야 아니야!!,That's not food!!,Speech_Lines.Text
-총도 쐈거든?,We shot things too!,Speech_Lines.Text
-지금 대낮이야.,It's broad daylight.,Speech_Lines.Text
-그러니까 낮잠이지.,That's why it's a nap.,Speech_Lines.Text
-빗자루 가져올게!,I'll get the broom!,Speech_Lines.Text
-숲 주인이 누군데?,Whose forest is it?,Speech_Lines.Text
-...몰라..일단 지켜보자..,...Dunno.. let's just guard it..,Speech_Lines.Text
-나보다 커?,Bigger than me?,Speech_Lines.Text
-너보단 다 커.,Everything's bigger than you.,Speech_Lines.Text
-여긴 우리 산책로야!,This is our walking path!,Speech_Lines.Text
-그거 우리 샴푸 냄새야!,That's our shampoo!,Speech_Lines.Text
+등기부 등본 보여 줘.,Show us the deed.,Speech_Lines.Text
+샴푸 바꿨거든!,We changed shampoo!,Speech_Lines.Text
 ...무슨 샴푸 쓰냐?,...Which shampoo?,Speech_Lines.Text
-아니 저기까지 왔는데?,We came all the way!,Speech_Lines.Text
-털뭉치 아니고 카피바라!,"Not furballs, capybaras!",Speech_Lines.Text
-풀 좀 나눠 줄까?,Want some grass?,Speech_Lines.Text
+길이 하나뿐이던데?,There was only one road.,Speech_Lines.Text
+털은 네가 더 많아!,You're the hairy one!,Speech_Lines.Text
+풀 반만 줄게.,I'll share half my grass.,Speech_Lines.Text
 ...풀은 됐다.,...I'll pass on grass.,Speech_Lines.Text
-아직 몸풀기야!,Just warming up!,Speech_Lines.Text
-곧 안 간지러울걸!,Won't tickle for long!,Speech_Lines.Text
-이제 알았어?,Took you long enough?,Speech_Lines.Text
+이제 2절이야!,Verse two's coming!,Speech_Lines.Text
+긁어 줄까?,Want a scratch?,Speech_Lines.Text
+칭찬 고마워!,Thanks for that!,Speech_Lines.Text
+반창고 있어!,We have bandages!,Speech_Lines.Text
 ㅇㅋ 기달!,"OK, wait for us!",Speech_Lines.Text
-차원문이 열렸다! 2부 시작이야!,The rift is open! Part 2 begins!,Speech_Lines.Text
-저 너머에서 처음 보는 좀비들이 와!,New zombies are coming through!,Speech_Lines.Text
-좀비다! 잠시 멈춰!,Zombies! Hold it!,Speech_Lines.Text
-멈춰! 여기서 막자!,Stop! Let's hold them here!,Speech_Lines.Text
-좀비 떼 발견! 다들 멈춰!,Zombie horde! Everyone stop!,Speech_Lines.Text
 토끼,Rabbit,Friend_List.Name
 다람쥐,Squirrel,Friend_List.Name
 햄스터,Hamster,Friend_List.Name
@@ -852,6 +1001,255 @@ Stage 35-1 에서 열립니다,Unlocks at Stage 35-1,Unlock_Roadmap.Lock_Toast_M
 강아지,Puppy,Friend_List.Name
 젖소,Cow,Friend_List.Name
 당나귀,Donkey,Friend_List.Name
+부식의 늪,Corroded Swamp,Survival_Concept.Name
+맹독,Poison,Survival_Concept.Element
+혹한의 빙원,Frozen Plain,Survival_Concept.Name
+냉기,Frost,Survival_Concept.Element
+폭주의 도로,Runaway Road,Survival_Concept.Name
+질풍,Gale,Survival_Concept.Element
+강철 요새,Iron Fortress,Survival_Concept.Name
+철갑,Steel,Survival_Concept.Element
+작열의 사막,Scorching Desert,Survival_Concept.Name
+화염,Fire,Survival_Concept.Element
+혈액의 실험실,Blood Laboratory,Survival_Concept.Name
+재생,Regen,Survival_Concept.Element
+망령의 묘지,Wraith Graveyard,Survival_Concept.Name
+암흑,Dark,Survival_Concept.Element
+폭풍의 첨탑,Storm Spire,Survival_Concept.Name
+전격,Shock,Survival_Concept.Element
+군단의 둥지,Legion Nest,Survival_Concept.Name
+군단,Legion,Survival_Concept.Element
+종말의 균열,Rift of the End,Survival_Concept.Name
+혼돈,Chaos,Survival_Concept.Element
+전초전,Outpost,Survival_Stage.Sub_Type
+늪지 입구,Swamp Gate,Survival_Stage.Sub_Name
+파도 방어,Wave Defense,Survival_Stage.Sub_Type
+맹독 떼의 습격,Toxic Swarm,Survival_Stage.Sub_Name
+정예 돌파,Elite Breach,Survival_Stage.Sub_Type
+방호복 경비대,Hazmat Guards,Survival_Stage.Sub_Name
+복합 시련,Mixed Trial,Survival_Stage.Sub_Type
+산성 안개 지대,Acid Fog Zone,Survival_Stage.Sub_Name
+지배자 결전,Ruler Battle,Survival_Stage.Sub_Type
+늪의 군주,Lord of the Swamp,Survival_Stage.Sub_Name
+얼어붙은 길,Frozen Trail,Survival_Stage.Sub_Name
+눈보라 떼,Blizzard Swarm,Survival_Stage.Sub_Name
+털가죽 중갑대,Furred Heavies,Survival_Stage.Sub_Name
+백야의 한기,Polar Chill,Survival_Stage.Sub_Name
+설원의 거인,Giant of the Snow,Survival_Stage.Sub_Name
+무너진 고속도로,Broken Highway,Survival_Stage.Sub_Name
+폭주족 행렬,Biker Parade,Survival_Stage.Sub_Name
+전기톱 돌격대,Chainsaw Raiders,Survival_Stage.Sub_Name
+광란의 교차로,Frenzy Junction,Survival_Stage.Sub_Name
+닻 선장의 부두,Anchor Captain's Pier,Survival_Stage.Sub_Name
+녹슨 성문,Rusty Gate,Survival_Stage.Sub_Name
+양철 행진,Tin March,Survival_Stage.Sub_Name
+방패 밀집대,Shield Phalanx,Survival_Stage.Sub_Name
+압착 공장,Crusher Factory,Survival_Stage.Sub_Name
+뜨거운 모래언덕,Hot Dunes,Survival_Stage.Sub_Name
+자폭 대행진,Bomber Rush,Survival_Stage.Sub_Name
+불길 속의 정예,Elites in Flame,Survival_Stage.Sub_Name
+모래폭풍 협곡,Sandstorm Canyon,Survival_Stage.Sub_Name
+파라오의 왕좌,Pharaoh's Throne,Survival_Stage.Sub_Name
+피 묻은 복도,Bloody Hallway,Survival_Stage.Sub_Name
+실험체 탈출,Subject Breakout,Survival_Stage.Sub_Name
+변이 강화병,Mutant Troopers,Survival_Stage.Sub_Name
+수혈 탱크실,Transfusion Room,Survival_Stage.Sub_Name
+하키 가면의 밤,Night of the Mask,Survival_Stage.Sub_Name
+안개 낀 묘역,Misty Graves,Survival_Stage.Sub_Name
+깨어난 망령들,Risen Wraiths,Survival_Stage.Sub_Name
+저주받은 기사,Cursed Knights,Survival_Stage.Sub_Name
+영혼의 소용돌이,Soul Vortex,Survival_Stage.Sub_Name
+미궁의 주인,Master of the Maze,Survival_Stage.Sub_Name
+번개 계단,Lightning Stairs,Survival_Stage.Sub_Name
+전류 폭주,Current Surge,Survival_Stage.Sub_Name
+외눈 파수꾼,One-Eyed Wardens,Survival_Stage.Sub_Name
+자기장 감옥,Magnetic Prison,Survival_Stage.Sub_Name
+폭풍의 와이번,Storm Wyvern,Survival_Stage.Sub_Name
+꿈틀대는 굴,Wriggling Den,Survival_Stage.Sub_Name
+끝없는 파도,Endless Tide,Survival_Stage.Sub_Name
+군단장들의 행차,Commanders' March,Survival_Stage.Sub_Name
+여왕의 산란실,Brood Chamber,Survival_Stage.Sub_Name
+둥지의 용,Dragon of the Nest,Survival_Stage.Sub_Name
+균열의 문턱,Threshold of the Rift,Survival_Stage.Sub_Name
+뒤섞인 파도,Mixed Waves,Survival_Stage.Sub_Name
+종말의 선봉,Vanguard of the End,Survival_Stage.Sub_Name
+무너지는 세계,Collapsing World,Survival_Stage.Sub_Name
+최후의 두 지배자,The Last Two Rulers,Survival_Stage.Sub_Name
+정밀 조준,Precision Aim,Survival_Buff.Name
+단발 치명타 확률 +{0}% · 피해 +{1}%,Single: crit chance +{0}% · damage +{1}%,Survival_Buff.Desc
+대구경 탄두,Large Caliber,Survival_Buff.Name
+단발 크기 +{0}% · 치명타 피해 +{1}%,Single: bullet size +{0}% · crit damage +{1}%,Survival_Buff.Desc
+약점 저격,Weak Spot,Survival_Buff.Name
+단발이 엘리트 · 보스에게 주는 피해 +{0}%,Single: damage to elites and bosses +{0}%,Survival_Buff.Desc
+헤드샷 처형탄,Headshot Execution,Survival_Buff.Name
+단발 치명타마다 충격파 · 체력 20% 아래 좀비 즉시 처치,Single crits release a shockwave and execute zombies below 20% HP,Survival_Buff.Desc
+분열 도탄,Split Ricochet,Survival_Buff.Name
+단발이 가까운 적에게 {0}번 더 튕김,Single: ricochets {0} more time(s),Survival_Buff.Desc
+리코셰 스톰,Ricochet Storm,Survival_Buff.Name
+도탄 5번 · 튕길 때마다 피해 +25%,"5 ricochets, +25% damage each bounce",Survival_Buff.Desc
+확장 탄창,Extended Mag,Survival_Buff.Name
+산탄 알 +{0} · 피해 +{1}%,Shotgun: pellets +{0} · damage +{1}%,Survival_Buff.Desc
+충격 펠릿,Impact Pellets,Survival_Buff.Name
+산탄 넉백 +{0}% · 사정거리 +{1}%,Shotgun: knockback +{0}% · range +{1}%,Survival_Buff.Desc
+밀어내기 폭풍,Push Storm,Survival_Buff.Name
+산탄 넉백 +{0}% · 2초 동안 감속 {1}%,Shotgun: knockback +{0}% · slows {1}% for 2s,Survival_Buff.Desc
+요새 충격포,Fortress Cannon,Survival_Buff.Name
+5발마다 본진 앞 좀비를 크게 밀치고 본진 보호막 {0}%,"Every 5 shots, blast back zombies at the base and gain a {0}% shield",Survival_Buff.Desc
+소이 펠릿,Incendiary Pellets,Survival_Buff.Name
+산탄 명중 시 3초 화상 (피해의 {0}%),Shotgun: burns for 3s ({0}% of damage),Survival_Buff.Desc
+드래곤 브레스,Dragon Breath,Survival_Buff.Name
+"불꽃 탄 3발을 함께 뿜고, 화상 좀비가 쓰러지면 연쇄 폭발",Breathes 3 flame shots; burning zombies explode on death,Survival_Buff.Desc
+탄막 가속,Barrage Boost,Survival_Buff.Name
+속사 연사 +{0}%,Rapid: fire rate +{0}%,Survival_Buff.Desc
+쌍열 기관총,Twin Barrel,Survival_Buff.Name
+속사 줄 +{0} (한 발 피해 {1}%),Rapid: +{0} line(s) (each deals {1}%),Survival_Buff.Desc
+가열 탄두,Heated Rounds,Survival_Buff.Name
+계속 쏘면 초당 피해 +12% (최대 +{0}%),Sustained fire: +12% damage per second (max +{0}%),Survival_Buff.Desc
+개틀링 오버드라이브,Gatling Overdrive,Survival_Buff.Name
+속사 줄 +1 · 10발마다 폭발탄,+1 line · every 10th shot explodes,Survival_Buff.Desc
+감전 탄환,Shock Rounds,Survival_Buff.Name
+속사 명중 시 {0}% 확률로 연쇄 번개,Rapid: {0}% chance of chain lightning,Survival_Buff.Desc
+테슬라 스톰,Tesla Storm,Survival_Buff.Name
+번개가 6마리까지 튀고 맞은 좀비가 잠깐 마비,Lightning hits 6 zombies and stuns them briefly,Survival_Buff.Desc
+초경량 드릴,Light Drill,Survival_Buff.Name
+관통 +{0} · 탄속 +{1}%,Pierce: +{0} pierce · speed +{1}%,Survival_Buff.Desc
+증폭 회전날,Amplified Blades,Survival_Buff.Name
+꿰뚫을 때마다 피해 +{0}%,Pierce: +{0}% damage per zombie pierced,Survival_Buff.Desc
+거대 드릴탄,Giant Drill,Survival_Buff.Name
+드릴 크기 +{0}% · 피해 +{1}%,Pierce: drill size +{0}% · damage +{1}%,Survival_Buff.Desc
+차원 뚫기 드릴,Dimension Drill,Survival_Buff.Name
+화면 끝까지 관통 · 지나간 자리에 2초 동안 회전 피해,Pierces everything and leaves spinning damage for 2s,Survival_Buff.Desc
+파편 사출,Shard Eject,Survival_Buff.Name
+꿰뚫을 때 위아래로 파편 2발 (피해 {0}%),Pierce: ejects 2 shards on hit ({0}% damage),Survival_Buff.Desc
+블레이드 샤워,Blade Shower,Survival_Buff.Name
+3발마다 파편 폭우 · 관통탄 치명타 확률 2배,Every 3rd shot rains shards · Pierce crit chance x2,Survival_Buff.Desc
+고출력 렌즈,Power Lens,Survival_Buff.Name
+레이저 굵기 +{0}% · 피해 +{1}%,Laser: thickness +{0}% · damage +{1}%,Survival_Buff.Desc
+열선 조사,Heat Ray,Survival_Buff.Name
+레이저 명중 시 1.5초 열상 (피해의 {0}%),Laser: scorches for 1.5s ({0}% of damage),Survival_Buff.Desc
+프리즘 굴절,Prism Split,Survival_Buff.Name
+첫 명중 자리에서 보조 레이저 {0}갈래 (피해 {1}%),Splits {0} extra beams on first hit ({1}% damage),Survival_Buff.Desc
+솔라 매트릭스,Solar Matrix,Survival_Buff.Name
+4갈래 교차 빔 + 맞은 좀비 화상,4 crossing beams that burn zombies,Survival_Buff.Desc
+열선 집중,Focused Ray,Survival_Buff.Name
+같은 적을 계속 맞히면 피해가 쌓임 (최대 +{0}%),Damage stacks on the same target (max +{0}%),Survival_Buff.Desc
+오비탈 캐논,Orbital Cannon,Survival_Buff.Name
+4초마다 가장 센 적 머리 위로 초대형 빔,Every 4s a giant beam hits the toughest enemy,Survival_Buff.Desc
+고폭 탄두,High Explosive,Survival_Buff.Name
+폭발 반경 +{0}% · 피해 +{1}%,Missile: radius +{0}% · damage +{1}%,Survival_Buff.Desc
+다연장 발사기,Multi Launcher,Survival_Buff.Name
+미사일 +{0} (한 발 피해 {1}%),Missile: +{0} (each deals {1}%),Survival_Buff.Desc
+자탄 분리,Submunitions,Survival_Buff.Name
+터질 때 작은 자탄 {0}발 (피해 {1}%),Releases {0} bomblets ({1}% damage),Survival_Buff.Desc
+융단 클러스터,Carpet Cluster,Survival_Buff.Name
+자탄 6발 + 맞은 좀비 0.6초 기절,6 bomblets that stun for 0.6s,Survival_Buff.Desc
+열추적 증폭,Heat Seeker,Survival_Buff.Name
+엘리트 · 보스 피해 +{0}% · 터진 자리에 불길,Elite and boss damage +{0}% · leaves a fire,Survival_Buff.Desc
+전술 네이팜 핵,Tactical Nuke,Survival_Buff.Name
+4발마다 초대형 핵폭발 · 4초 불장판 위 좀비 방어력 -30%,Every 4th volley is a nuke; its 4s fire cuts defense by 30%,Survival_Buff.Desc
+전원 화력 증폭,Squad Firepower,Survival_Buff.Name
+모든 카피바라 공격력 +{0}%,All capybaras: attack +{0}%,Survival_Buff.Desc
+전원 오버클럭,Squad Overclock,Survival_Buff.Name
+모든 카피바라 공격속도 +{0}%,All capybaras: attack speed +{0}%,Survival_Buff.Desc
+전원 약점 포착,Squad Weak Spot,Survival_Buff.Name
+치명타 확률 +{0}% · 치명타 피해 +{1}%,Crit chance +{0}% · Crit DMG +{1}%,Survival_Buff.Desc
+분대 멀티샷,Squad Multishot,Survival_Buff.Name
+모든 카피바라 총알 +{0} (한 발 피해 {1}%),All capybaras: +{0} shot(s) (each deals {1}%),Survival_Buff.Desc
+거인 사냥꾼,Giant Hunter,Survival_Buff.Name
+엘리트 · 보스에게 주는 피해 +{0}%,Damage to elites and bosses +{0}%,Survival_Buff.Desc
+환영 분대 지원,Phantom Support,Survival_Buff.Name
+환영 카피가 함께 싸움 (리더 피해의 {0}%),A phantom capybara joins ({0}% of leader damage),Survival_Buff.Desc
+긴급 목공 수리,Emergency Repair,Survival_Buff.Name
+본진 체력 35% 회복 · 최대 체력 +10%,Restore 35% base HP · max HP +10%,Survival_Buff.Desc
+강철 덩굴 요새,Iron Vine Fort,Survival_Buff.Name
+본진 최대 체력 +{0}% · 받는 피해 -{1}%,Base max HP +{0}% · damage taken -{1}%,Survival_Buff.Desc
+가시 덩굴 반격,Thorn Vines,Survival_Buff.Name
+본진을 때린 좀비에게 최대 체력의 {0}% 피해 · 공격 느려짐,Attackers take {0}% of their max HP and attack slower,Survival_Buff.Desc
+자동 수리 드론,Repair Drone,Survival_Buff.Name
+맞는 중에도 본진이 매초 {0}% 회복,Base recovers {0}% per second even under attack,Survival_Buff.Desc
+위기 충격 방벽,Emergency Pulse,Survival_Buff.Name
+본진 체력 50% · 25% 가 되면 모두 밀치고 {0}초 빙결,"At 50% and 25% base HP, knock back and freeze all for {0}s",Survival_Buff.Desc
+해독 코팅,Antidote Coating,Survival_Buff.Name
+본진 독 피해 -{0}% · 본진 회복 +50%,Base poison damage -{0}% · base recovery +50%,Survival_Buff.Desc
+정화 탄환,Purifying Rounds,Survival_Buff.Name
+주는 피해 +{0}% · 넉백 +{1}%,Damage +{0}% · knockback +{1}%,Survival_Buff.Desc
+발열 코어,Heat Core,Survival_Buff.Name
+한파 공속 저하 -{0}% · 공격속도 +{1}%,Cold wave slow -{0}% · attack speed +{1}%,Survival_Buff.Desc
+열선 탄두,Thermal Rounds,Survival_Buff.Name
+주는 피해 +{0}% · 감속 저항 무시,Damage +{0}% · ignores slow resistance,Survival_Buff.Desc
+극저온 빙결탄,Cryo Rounds,Survival_Buff.Name
+명중 시 이동속도 -{0}% · 돌진 취소,Hits slow by {0}% and cancel dashes,Survival_Buff.Desc
+충격 넉백 필드,Repulsor Field,Survival_Buff.Name
+넉백 x{0} · 본진 앞에 감속 지대,Knockback x{0} · slow field in front of the base,Survival_Buff.Desc
+철갑 관통탄,AP Rounds,Survival_Buff.Name
+중장갑 {0}% 무시 · 관통 +{1},Ignores {0}% of plating · pierce +{1},Survival_Buff.Desc
+장갑 분쇄기,Armor Crusher,Survival_Buff.Name
+맞을 때마다 방어력 -8% (최대 -{0}%),Each hit cuts defense by 8% (max -{0}%),Survival_Buff.Desc
+소화 방화벽,Firewall,Survival_Buff.Name
+자폭 피해 -{0}% · 자폭이 주변 좀비를 다치게 함,Self-destruct damage -{0}% · blasts hurt zombies instead,Survival_Buff.Desc
+장거리 조준경,Long Scope,Survival_Buff.Name
+사정거리 감소 무시 · 사정거리 +{0}%,Ignores range penalty · range +{0}%,Survival_Buff.Desc
+치유 억제탄,Anti-Heal Rounds,Survival_Buff.Name
+4초 동안 체력 재생 -{0}%,Cuts regeneration by {0}% for 4s,Survival_Buff.Desc
+사신의 처형,Reaper's Verdict,Survival_Buff.Name
+체력 {0}% 아래 좀비 즉시 처치 · 보스 피해 +{1}%,Executes zombies below {0}% HP · boss damage +{1}%,Survival_Buff.Desc
+성광 필중탄,Holy Rounds,Survival_Buff.Name
+유령 회피 무시 · 치명타 확률 +{0}%,Ignores dodge · crit chance +{0}%,Survival_Buff.Desc
+연쇄 정화 폭발,Purge Chain,Survival_Buff.Name
+쓰러지면 주변 폭발 ({0}%) · 망령 분열 없음,Zombies explode on death ({0}%) and never split,Survival_Buff.Desc
+고주파 파쇄탄,EMP Rounds,Survival_Buff.Name
+방어막을 {0}배 빨리 깸 · 깨지면 주변 기절,Breaks shields {0}x faster and stuns nearby,Survival_Buff.Desc
+피뢰침 장벽,Lightning Rod,Survival_Buff.Name
+본진 피해 -{0}% · 맞으면 낙뢰로 되갚음,Base damage -{0}% · strikes back with lightning,Survival_Buff.Desc
+지휘관 저격,Leader Sniper,Survival_Buff.Name
+엘리트 피해 +{0}% · 엘리트가 쓰러지면 주변이 물러남,Elite damage +{0}% · nearby zombies flee when one falls,Survival_Buff.Desc
+도탄 · 광역 확산,Ricochet Spread,Survival_Buff.Name
+총알 도탄 +{0} · 폭발 · 레이저 범위 +{1}%,Ricochet +{0} · blast and beam size +{1}%,Survival_Buff.Desc
+만능 적응 모듈,Adaptive Module,Survival_Buff.Name
+지금 걸린 혼돈 기믹 효과 -{0}%,Active chaos gimmicks -{0}%,Survival_Buff.Desc
+궁극 과부하,Ultimate Overload,Survival_Buff.Name
+궁극 진화 피해 x{0},Ultimate evolution damage x{0},Survival_Buff.Desc
+부식 독액,Corrosive Venom,Survival_Gimmick.Name
+본진이 맞으면 3초 동안 독 피해를 입어요,"When hit, the base takes poison damage for 3s",Survival_Gimmick.Desc
+해독 · 넉백,Antidote · Knockback,Survival_Gimmick.Hint
+동상 한파,Frostbite Wave,Survival_Gimmick.Name
+"10초마다 한파가 와서 4초 동안 공격속도가 느려지고, 좀비는 감속이 잘 안 통해요",Every 10s a cold wave slows your attacks for 4s; zombies resist slows,Survival_Gimmick.Desc
+발열 · 화상,Heat · Burn,Survival_Gimmick.Hint
+광란 질주,Mad Dash,Survival_Gimmick.Name
+"좀비가 45% 빠르고, 체력이 절반 아래면 본진으로 돌진해요",Zombies are 45% faster and dash at the base below half HP,Survival_Gimmick.Desc
+감속 · 넉백,Slow · Knockback,Survival_Gimmick.Hint
+중장갑 외피,Heavy Plating,Survival_Gimmick.Name
+받는 피해가 55% 줄어요 (관통탄 · 레이저는 30%),Takes 55% less damage (30% less from Pierce and Laser),Survival_Gimmick.Desc
+관통 · 방어 분쇄,Pierce · Armor break,Survival_Gimmick.Hint
+자폭 소이체,Firebomb Bodies,Survival_Gimmick.Name
+본진 가까이서 쓰러지면 터져서 본진이 다쳐요 · 사정거리 -20%,Zombies that die near the base explode on it · Range -20%,Survival_Gimmick.Desc
+사정거리 · 방화벽,Range · Firewall,Survival_Gimmick.Hint
+초고속 재생,Hyper Regen,Survival_Gimmick.Name
+좀비와 보스가 매초 최대 체력의 3%씩 회복해요,Zombies and bosses recover 3% of max HP every second,Survival_Gimmick.Desc
+치유 억제 · 처형,Heal block · Execute,Survival_Gimmick.Hint
+유령 회피 · 분열,Ghost Dodge & Split,Survival_Gimmick.Name
+"총알을 30% 확률로 피하고, 쓰러지면 작은 망령 둘로 나뉘어요",Dodges bullets 30% of the time and splits into two wraiths on death,Survival_Gimmick.Desc
+필중 · 연쇄 폭발,True hit · Chain blast,Survival_Gimmick.Hint
+전자기 방어막,EM Shield,Survival_Gimmick.Name
+"8초마다 여러 번 맞아야 깨지는 방어막이 생기고, 본진 피해가 40% 커요",Gains a multi-hit shield every 8s and hits the base 40% harder,Survival_Gimmick.Desc
+연사 · 방어막 파쇄,Rapid fire · Shield break,Survival_Gimmick.Hint
+무한 증식 파도,Endless Swarm,Survival_Gimmick.Name
+"좀비가 1.8배 몰려오고, 지휘관 엘리트 주변 좀비가 빠르고 세져요",1.8x zombies; those near commander elites are faster and stronger,Survival_Gimmick.Desc
+지휘관 저격 · 광역,Snipe leaders · Splash,Survival_Gimmick.Hint
+혼돈 변이,Chaos Shift,Survival_Gimmick.Name
+웨이브마다 다른 속성 기믹 2가지가 무작위로 겹쳐요,Each wave mixes two random gimmicks,Survival_Gimmick.Desc
+만능 적응 · 궁극기,Adapt · Ultimates,Survival_Gimmick.Hint
+안개,Fog,Survival_Gimmick.Element
+산성 안개,Acid Fog,Survival_Gimmick.Name
+15초마다 안개가 덮쳐 본진 체력이 깎여요,Every 15s a fog eats away at the base,Survival_Gimmick.Desc
+본진 수리,Base repair,Survival_Gimmick.Hint
+공성,Siege,Survival_Gimmick.Element
+공성 강화,Siege Boost,Survival_Gimmick.Name
+좀비가 본진을 50% 더 세게 때려요,Zombies hit the base 50% harder,Survival_Gimmick.Desc
+오라,Aura,Survival_Gimmick.Element
+지휘관 오라,Commander Aura,Survival_Gimmick.Name
+엘리트 주변 좀비가 25% 빨라져요,Zombies near elites are 25% faster,Survival_Gimmick.Desc
+엘리트 처치,Kill elites,Survival_Gimmick.Hint
 정밀 사격,Precision Fire,Bullet_Synergy.Name
 치명타 피해 +{0}% · 치명타 확률 +{1}%,Crit damage +{0}% · Crit chance +{1}%,Bullet_Synergy.Desc
 근접 제압,Close Suppression,Bullet_Synergy.Name
@@ -963,6 +1361,91 @@ SS 등급 이상 단발 · 산탄 · 속사 · 관통 · 레이저 총알 공격
 상점: 연구 슬롯 · SSS 등급 랜덤 총알 · 무료 균열의 파편,Shop: research slots · random SSS bullet · free rift shards,Patch_Notes.Text
 던전 소탕: 모든 광고 제거 패키지 보유 시 비밀던전 · 보스 · 친구 던전을 바로 소탕할 수 있어요,"Dungeon Sweep: instant sweep for Secret, Boss and Friend dungeons with Remove All Ads",Patch_Notes.Text
 보스 체력은 화면 아래 막대로 · 업데이트 내용은 설정에서 다시 볼 수 있어요,Boss HP bar moved to the bottom · Update notes are in Settings,Patch_Notes.Text
+보스다!! 조심해!!,It's the boss!! Watch out!!,(지금은 안 씀) Speech_Lines.Text
+큰 놈이 온다!,Here comes a big one!,(지금은 안 씀) Speech_Lines.Text
+좀비가 몰려온다!,Zombies incoming!,(지금은 안 씀) Speech_Lines.Text
+다 쓸어버리자!,Let's wipe them out!,(지금은 안 씀) Speech_Lines.Text
+모두 힘내!,"Hang in there, everyone!",(지금은 안 씀) Speech_Lines.Text
+한 마리도 놓치지 마!,Don't let a single one through!,(지금은 안 씀) Speech_Lines.Text
+끝까지 버티자!,Hold the line!,(지금은 안 씀) Speech_Lines.Text
+조준 똑바로!,Aim steady!,(지금은 안 씀) Speech_Lines.Text
+숲은 우리가 지킨다!,We'll protect the forest!,(지금은 안 씀) Speech_Lines.Text
+아직 멀었어!,We're just getting started!,(지금은 안 씀) Speech_Lines.Text
+머리에 새싹 올려 줄 사람?,Who'll put a sprout on me?,(지금은 안 씀) Speech_Lines.Text
+온천 가고 싶다...,I want a hot spring...,(지금은 안 씀) Speech_Lines.Text
+좀비랑 눈 마주쳤어.,I locked eyes with a zombie.,(지금은 안 씀) Speech_Lines.Text
+구구~,Coo coo~,(지금은 안 씀) Speech_Lines.Text
+내 꼬리 어디 갔지?,Where did my tail go?,(지금은 안 씀) Speech_Lines.Text
+오늘 저녁은 풀이다!,Grass for dinner tonight!,(지금은 안 씀) Speech_Lines.Text
+나 지금 진지해.,I'm serious right now.,(지금은 안 씀) Speech_Lines.Text
+좀비한테 명함 줬어.,I gave a zombie my card.,(지금은 안 씀) Speech_Lines.Text
+쏘다가 졸려...,Getting sleepy...,(지금은 안 씀) Speech_Lines.Text
+총알이 떨어지면 박치기 하자!,Out of ammo? Headbutt!,(지금은 안 씀) Speech_Lines.Text
+"저 녀석, 백 년은 안 씻었다!",No bath in 100 years!,(지금은 안 씀) Speech_Lines.Text
+"보스님, 그냥 가 주세요!","Boss, please just go home!",(지금은 안 씀) Speech_Lines.Text
+크다...! 몇 끼 분량이지?,Huge...! How many meals?,(지금은 안 씀) Speech_Lines.Text
+귀여움으로 이겼다!,Cuteness wins!,(지금은 안 씀) Speech_Lines.Text
+"자, 낮잠 시간이다!","Okay, nap time!",(지금은 안 씀) Speech_Lines.Text
+밥이라도 먹고 할까?,Wanna grab a bite first?,(지금은 안 씀) Speech_Lines.Text
+좋아! 수박 먹자!,Yes! Watermelon time!,(지금은 안 씀) Speech_Lines.Text
+이것만 끝내고 먹자!,Let's eat after this!,(지금은 안 씀) Speech_Lines.Text
+조금만 더 버텨!,Hang in a bit longer!,(지금은 안 씀) Speech_Lines.Text
+나도 힘들어...,Me too...,(지금은 안 씀) Speech_Lines.Text
+그냥~,Nothing~,(지금은 안 씀) Speech_Lines.Text
+당연하지!,Obviously!,(지금은 안 씀) Speech_Lines.Text
+지금 그럴 때야?!,Is this really the time?!,(지금은 안 씀) Speech_Lines.Text
+입으로 쏘는 거야?,Are you shooting with your mouth?,(지금은 안 씀) Speech_Lines.Text
+기분이야!,It's for the vibe!,(지금은 안 씀) Speech_Lines.Text
+오케이!,Okay!,(지금은 안 씀) Speech_Lines.Text
+너나 잘해~,Worry about yourself~,(지금은 안 씀) Speech_Lines.Text
+언제 끝나...,When does it end...,(지금은 안 씀) Speech_Lines.Text
+다 덤벼라!,Bring it on!,(지금은 안 씀) Speech_Lines.Text
+하고 있거든!,I am!,(지금은 안 씀) Speech_Lines.Text
+맡겨 둬!,Leave it to me!,(지금은 안 씀) Speech_Lines.Text
+세게 한 방 먹이자!,Let's hit it hard!,(지금은 안 씀) Speech_Lines.Text
+수고했어!,Good work!,(지금은 안 씀) Speech_Lines.Text
+다음 가자!,On to the next!,(지금은 안 씀) Speech_Lines.Text
+지금 그게 중요해?!,Is that important now?!,(지금은 안 씀) Speech_Lines.Text
+새싹은 늘 중요해.,Sprouts always matter.,(지금은 안 씀) Speech_Lines.Text
+좀비도 데려갈까?,Bring the zombies too?,(지금은 안 씀) Speech_Lines.Text
+걔넨 때부터 밀자.,Scrub them first.,(지금은 안 씀) Speech_Lines.Text
+그래서?,And?,(지금은 안 씀) Speech_Lines.Text
+...윙크해 줬어.,...I winked.,(지금은 안 씀) Speech_Lines.Text
+그거 무슨 뜻이야?,What does that mean?,(지금은 안 씀) Speech_Lines.Text
+나도 몰라.,No idea.,(지금은 안 씀) Speech_Lines.Text
+원래 없잖아!,You never had one!,(지금은 안 씀) Speech_Lines.Text
+어제도 풀이었잖아.,It was grass yesterday too.,(지금은 안 씀) Speech_Lines.Text
+내일도 풀이야.,And tomorrow too.,(지금은 안 씀) Speech_Lines.Text
+표정이 맨날 똑같은데?,You always look the same.,(지금은 안 씀) Speech_Lines.Text
+뭐라고 적었는데?,What did it say?,(지금은 안 씀) Speech_Lines.Text
+카피바라. 끝.,Capybara. The end.,(지금은 안 씀) Speech_Lines.Text
+자면 안 돼!!,Don't fall asleep!!,(지금은 안 씀) Speech_Lines.Text
+쿨... 탕! 쿨... 탕!,Zzz... bang! Zzz... bang!,(지금은 안 씀) Speech_Lines.Text
+머리 단단해?,Is your head hard?,(지금은 안 씀) Speech_Lines.Text
+말랑해...,It's squishy...,(지금은 안 씀) Speech_Lines.Text
+여긴 땅이야.,This is land.,(지금은 안 씀) Speech_Lines.Text
+...그럼 반쯤 무적.,...Then half unbeatable.,(지금은 안 씀) Speech_Lines.Text
+냄새가 여기까지 와!,I can smell it from here!,(지금은 안 씀) Speech_Lines.Text
+부탁해도 소용없어!,Asking won't work!,(지금은 안 씀) Speech_Lines.Text
+저거 먹는거야 아니야!!,That's not food!!,(지금은 안 씀) Speech_Lines.Text
+총도 쐈거든?,We shot things too!,(지금은 안 씀) Speech_Lines.Text
+그러니까 낮잠이지.,That's why it's a nap.,(지금은 안 씀) Speech_Lines.Text
+빗자루 가져올게!,I'll get the broom!,(지금은 안 씀) Speech_Lines.Text
+숲 주인이 누군데?,Whose forest is it?,(지금은 안 씀) Speech_Lines.Text
+...몰라..일단 지켜보자..,...Dunno.. let's just guard it..,(지금은 안 씀) Speech_Lines.Text
+나보다 커?,Bigger than me?,(지금은 안 씀) Speech_Lines.Text
+너보단 다 커.,Everything's bigger than you.,(지금은 안 씀) Speech_Lines.Text
+여긴 우리 산책로야!,This is our walking path!,(지금은 안 씀) Speech_Lines.Text
+그거 우리 샴푸 냄새야!,That's our shampoo!,(지금은 안 씀) Speech_Lines.Text
+아니 저기까지 왔는데?,We came all the way!,(지금은 안 씀) Speech_Lines.Text
+털뭉치 아니고 카피바라!,"Not furballs, capybaras!",(지금은 안 씀) Speech_Lines.Text
+풀 좀 나눠 줄까?,Want some grass?,(지금은 안 씀) Speech_Lines.Text
+아직 몸풀기야!,Just warming up!,(지금은 안 씀) Speech_Lines.Text
+곧 안 간지러울걸!,Won't tickle for long!,(지금은 안 씀) Speech_Lines.Text
+이제 알았어?,Took you long enough?,(지금은 안 씀) Speech_Lines.Text
+저 너머에서 처음 보는 좀비들이 와!,New zombies are coming through!,(지금은 안 씀) Speech_Lines.Text
+멈춰! 여기서 막자!,Stop! Let's hold them here!,(지금은 안 씀) Speech_Lines.Text
+좀비 떼 발견! 다들 멈춰!,Zombie horde! Everyone stop!,(지금은 안 씀) Speech_Lines.Text
 광고 없이 바로 보상 + 다이아 1000 · 비밀던전·보스·친구 던전 소탕,"No ads, instant rewards · Sweep for Secret/Boss/Friend dungeons",(지금은 안 씀) Shop_Products.Description
 모든 일차를 끝냈습니다!,All days completed!,(지금은 안 씀) UI/EventPopup.cs
 {0}일차 미션 5개를 모두 받으면 다음 일차가 열려요,Claim all 5 Day {0} missions to open the next day,(지금은 안 씀) UI/EventPopup.cs
@@ -979,7 +1462,6 @@ Stage 45-1 에서 열립니다,Unlocks at Stage 45-1,(지금은 안 씀) Unlock_
 없음 — 3칸 탄종 조합을 맞춰 보세요 (눌러서 목록),None — match your 3 ammo types (tap for list),(지금은 안 씀) UI/WeaponPopup.cs
 광고 1편 · 균열의 파편 40개 · 하루 3번 (차원 균열이 열리면),1 ad · 40 Rift Shards · 3 per day (after the Rift opens),(지금은 안 씀) Shop_Products.Description
 카피바라 왕관 x{0},Capybara Crown x{0},(지금은 안 씀) UI/Update2Popups.cs
-치명타 확률 +{0}% · 치명타 피해 +{1}%,Crit chance +{0}% · Crit DMG +{1}%,(지금은 안 씀) Bullet_Synergy.Desc
 산탄 +{0}발,+{0} pellets,(지금은 안 씀) Bullet_Synergy.Desc
 관통 +{0} · 꿰뚫을 때마다 피해 +{1}%,Pierce +{0} · +{1}% DMG per pierce,(지금은 안 씀) Bullet_Synergy.Desc
 보스 피해 +{0}%,Boss DMG +{0}%,(지금은 안 씀) Bullet_Synergy.Desc
@@ -1014,7 +1496,6 @@ Stage 45-1 에서 열립니다,Unlocks at Stage 45-1,(지금은 안 씀) Unlock_
 무료 유물 소환,Free Relic Summon,(지금은 안 씀) Shop_Products.Name
 광고 1편 · 유물 1회 소환 · 하루 1번 (차원 균열이 열리면),1 ad · 1 relic summon · once a day (after the Rift opens),(지금은 안 씀) Shop_Products.Description
 Stage 8-1 에서 열립니다,Unlocks at Stage 8-1,(지금은 안 씀) Unlock_Roadmap.Lock_Toast_Message
-Stage 30-1 에서 열립니다,Unlocks at Stage 30-1,(지금은 안 씀) Unlock_Roadmap.Lock_Toast_Message
 산탄 +{0}발 · 넉백 x{1},+{0} pellets · Knockback x{1},(지금은 안 씀) Bullet_Synergy.Desc
 보스 피해 +{0}% · 레이저 굵게,Boss DMG +{0}% · thicker laser,(지금은 안 씀) Bullet_Synergy.Desc
 폭발 범위 +{0}% · {1}발마다 대형 미사일(피해 2배),Blast radius +{0}% · big missile every {1} shots (2x DMG),(지금은 안 씀) Bullet_Synergy.Desc

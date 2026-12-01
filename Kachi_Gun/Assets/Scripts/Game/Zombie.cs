@@ -30,6 +30,11 @@ namespace KachiGun
         bool shaderFlash;      // 번쩍임 = 그림을 하얗게 물들임(SpriteFlash). false = 예전 흰 실루엣 덮기
         int tint;              // 11-11 색 변형 0 = 원래 초록 · 1 붉은 · 2 푸르딩딩 · 3 보라 (Art.TintColor)
         bool blastPending;     // 11-11 드럼통: 쓰러진 뒤 잠깐 있다 펑
+        // 12-01 생존의 던전: 한 판 상태(없으면 null) · 이동 배율 · 이번에 맞을 넉백 배율
+        public SurvMark sm;
+        public float runMul = 1f, runKnock = 1f;
+        float halfW = 0.65f;   // 그림 반 너비 (화면 끝에 걸치지 않게)
+        bool entered;          // 화면 안에 들어왔음 (던전: 그 뒤로는 밖으로 못 나감)
         static readonly System.Collections.Generic.List<Target> blastBuf = new();
 
         const float HitTime = 0.16f, FlashTime = 0.09f;
@@ -71,6 +76,7 @@ namespace KachiGun
             z.height = r.height * scaleMul;
             z.radius = r.radius * scaleMul;
             z.sr.flipX = true;      // 그림은 오른쪽을 봄 → 분대(왼쪽)를 보게
+            if (z.f[Art.ZWalk]) z.halfW = Mathf.Clamp(z.f[Art.ZWalk].bounds.extents.x * z.scale * 0.8f, 0.4f, 2.2f);
 
             var fg = new GameObject("Flash");
             fg.transform.SetParent(z.body, false);
@@ -117,7 +123,7 @@ namespace KachiGun
                 foreach (var c in sq.cats) front = Mathf.Max(front, c.transform.position.x);
                 // 11-15 전진: 보스는 분대에서 Boss_Stop_Dist 칸 앞에서 멈춤 (바로 앞까지 오면 말풍선이 겹치고 답답해 보임)
                 bool adv = GameManager.I != null && GameManager.I.AdvanceMode;
-                float stop = adv && isBoss ? Mathf.Max(stopDist, (float)Tables.C("Boss_Stop_Dist", 4.0)) : stopDist;
+                float stop = (adv || sm != null) && isBoss ? Mathf.Max(stopDist, (float)Tables.C("Boss_Stop_Dist", 4.0)) : stopDist;
                 float left = Pos.x - (front + stop);
                 // 11-20 본진: 보스가 아니면 울타리 앞(울타리 + 몸 반지름 + 조금씩 다른 거리)까지 와서 멈추고 때림
                 atWall = false;
@@ -128,11 +134,12 @@ namespace KachiGun
                     atWall = left <= 0.05f && Pos.x <= wx + radius + (float)Tables.C("Base_Reach", 1.2);
                 }
                 // 11-15 전진(Advance_On): 무리는 다 같이 Horde_Approach_Speed 로 천천히 (빠른 좀비만 튀어나와 무리가 풀리지 않게)
-                float sp = adv ? Mathf.Min(speed, ApproachSpeed) : speed;
+                float sp = (adv ? Mathf.Min(speed, ApproachSpeed) : speed) * runMul;
                 if (Treadmill) want = TreadmillStop ? 0f : speed;
                 else if (left > 0f) want = sp * Mathf.Clamp01(left / 0.6f + 0.15f);
                 if (hitT > 0) want *= 0.35f;
                 if (slowEnd > Time.time) want *= 1f - slowK;   // 11-20 빙결
+                if (stunEnd > Time.time) want = 0f;   // 12-01 기절
             }
             curSpeed = Mathf.MoveTowards(curSpeed, want, speed * 5f * dt);
             if (curSpeed > 0.01f)
@@ -162,6 +169,7 @@ namespace KachiGun
                 float minX = BaseWall.FrontX + radius * 0.5f;
                 if (transform.position.x < minX) transform.position = new Vector3(minX, transform.position.y, transform.position.z);
             }
+            KeepScreen();
             AttackTick(dt);
             walkW = Mathf.MoveTowards(walkW, moving ? 1f : 0f, dt * (moving ? 6f : 3.5f));
             sr.flipX = flash.flipX = dir < 0;
@@ -251,7 +259,7 @@ namespace KachiGun
             if (!atWall || isBoss || standStill || BaseWall.I == null) { atkT = -1f; return; }
             float gap = Mathf.Max(0.2f, (float)Tables.C("Base_Hit_Gap", 1.0));
             if (atkT < 0) atkT = gap * Random.Range(0.3f, 1f);   // 처음 닿으면 조금 뒤에 첫 대
-            float rate = AttackSlowed ? 1f - atkSlowK : 1f;
+            float rate = stunEnd > Time.time ? 0f : AttackSlowed ? 1f - atkSlowK : 1f;
             atkT -= dt * rate;
             if (atkT > 0) return;
             atkT = gap * Random.Range(0.85f, 1.15f);
@@ -295,6 +303,17 @@ namespace KachiGun
         /// <summary>빙결 탄두로 빙결됨 (2차 수정: 받는 피해 + Frost_Dmg_Bonus) — 얼음 수정의 느려짐과 구분</summary>
         public bool Frozen => frozenEnd > Time.time;
         public void Freeze(float k, float time) { Slow(k, time); frozenEnd = Mathf.Max(frozenEnd, Time.time + time); }
+        // ---------- 12-01 생존의 던전 ----------
+        float stunEnd;
+        public bool Stunned => stunEnd > Time.time;
+        /// <summary>잠깐 멈춤 (이동 · 공격)</summary>
+        public void Stun(float t) { if (dead || isBoss) return; stunEnd = Mathf.Max(stunEnd, Time.time + t); Slow(0f, t); }
+        /// <summary>밀어냄 (보스는 안 밀림)</summary>
+        public void Push(Vector2 v) { if (!dead && !isBoss) knock = v; }
+        /// <summary>본진 때리는 속도를 느리게</summary>
+        public void SlowAttack(float k, float t) { atkSlowEnd = Mathf.Max(atkSlowEnd, Time.time + t); atkSlowK = Mathf.Clamp01(k); }
+        /// <summary>체력 회복 (재생 기믹)</summary>
+        public void Heal(double v) { if (dead || v <= 0) return; hp = System.Math.Min(maxHp, hp + v); ShowBar(isBoss); }
         /// <summary>11-20 질주 균열: 이동 속도 배율</summary>
         public void SpeedMul(float m) => speed *= m;
 
@@ -370,7 +389,7 @@ namespace KachiGun
             if (knock.sqrMagnitude > 0.0001f)
             {
                 var kp = transform.position + (Vector3)(knock * dt);
-                if (standStill) kp.x = Mathf.Min(kp.x, Field.I.ViewHalfW - StandEdge);
+                kp = (Vector3)KeepIn(kp);
                 transform.position = kp;
                 knock = Vector2.MoveTowards(knock, Vector2.zero, dt * 8f);
             }
@@ -437,7 +456,25 @@ namespace KachiGun
 
         /// <summary>11-24 도전 던전 결함 "좀비들이 화면 밖으로 나감": 제자리 좀비(던전)는 화면 오른쪽 끝 안쪽까지만 밀림.
         /// Field.Clamp 의 오른쪽 한계는 좀비가 나오는 화면 밖 자리(+1.6칸)라, 걸어 돌아오지 않는 던전 좀비는 계속 맞으면 밖으로 밀려 나간 채 남았음</summary>
-        Vector2 KeepIn(Vector2 p) { if (standStill) p.x = Mathf.Min(p.x, Field.I.ViewHalfW - StandEdge); return p; }
+        /// 12-01 4차 의견 "도전이나 다른 던전에서 몬스터들이 화면밖으로 나가지 않게": 모든 던전 좀비 — 제자리 좀비(도전 · 보스 · 친구 · 균열 보스)뿐 아니라 걸어오는 좀비(균열 · 생존)도
+        ///   화면에 한 번 들어온 뒤엔 좌우 화면 끝 안쪽(그림 반 너비, 최소 StandEdge)에 머묾. 밀치기 · 무리 겹침 · 쓰러질 때 모두
+        Vector2 KeepIn(Vector2 p)
+        {
+            if (!KeepMode) return p;
+            float e = Mathf.Max(StandEdge, halfW), w = Field.I.ViewHalfW;
+            if (!entered && (standStill || p.x <= w - e)) entered = true;
+            if (!entered) return p;
+            p.x = Mathf.Clamp(p.x, -w + e, w - e);
+            return p;
+        }
+        /// <summary>화면 안에 가두는 판 = 스테이지가 아닌 던전 (스테이지 좀비는 화면 밖에서 줄지어 기다림) · 시험 표적(제자리)은 스테이지에서도</summary>
+        bool KeepMode => standStill || GameManager.I != null && GameManager.I.mode != GameManager.Mode.Stage;
+        void KeepScreen()
+        {
+            if (!KeepMode) return;
+            Vector2 p = transform.position, q = KeepIn(p);
+            if (q != p) transform.position = new Vector3(q.x, q.y, transform.position.z);
+        }
         public const float StandEdge = 0.8f;   // = Field.RandomRoad 의 가장 먼 자리 (화면 끝 - 0.8)
 
         public override void Hit(double dmg, Vector2 from, bool knock = true)
@@ -447,7 +484,7 @@ namespace KachiGun
             hitT = HitTime;
             // 11-04: 계속 맞아도(레이저·속사) 하얗게 덮이지 않게 — 번쩍임은 0.14초(보스 0.22초)에 한 번
             if (flashCool <= 0) { flashT = FlashTime; flashCool = isBoss ? 0.22f : 0.14f; }
-            if (!isBoss && knock) this.knock = (Pos - from).normalized * 1.1f * Tactics.KnockMul;   // 11-20 근접 제압 넉백
+            if (!isBoss && knock) this.knock = (Pos - from).normalized * 1.1f * Tactics.KnockMul * runKnock;   // 11-20 근접 제압 넉백 · 12-01 생존 넉백
             Fx.I?.Damage(Center + Random.insideUnitCircle * 0.25f, dmg, isBoss, this);
             if (hp <= 0) Die(from, knock);
             else { AudioManager.Play(AudioManager.Sfx.Hit); ShowBar(isBoss); }
@@ -465,6 +502,7 @@ namespace KachiGun
             sr.sprite = f[Art.ZDie];
             sr.color = Art.TintColor(tint);
             blastPending = row != null && row.Blast;
+            if (sm != null) { if (sm.bubble) sm.bubble.enabled = false; if (sm.ring) sm.ring.enabled = false; }
             ShowRig(false);
             if (shaderFlash) { flashT = FlashTime; if (rig) Art.SetFlash(rig.sr, 0); }
             fallFrom = 0.35f * scale;

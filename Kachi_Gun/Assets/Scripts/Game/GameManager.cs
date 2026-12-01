@@ -11,7 +11,7 @@ namespace KachiGun
     /// </summary>
     public partial class GameManager : MonoBehaviour   // 11-20 2차 업데이트 = GameManager2.cs
     {
-        public enum Mode { Stage, Challenge, Mine, Boss, Friend, Rift }   // 11-18 Friend = 친구 던전 · 11-20 Rift = 차원 균열
+        public enum Mode { Stage, Challenge, Mine, Boss, Friend, Rift, Survival }   // 11-18 Friend = 친구 던전 · 11-20 Rift = 차원 균열
         public static GameManager I;
         public Mode mode = Mode.Stage;
         public event Action Changed;          // 골드·레벨 등 화면 갱신
@@ -38,7 +38,7 @@ namespace KachiGun
         public static bool HoldFire;   // 스토어 촬영(PlayTest.RunStore, 11-07): 좀비가 화면 안으로 걸어 들어올 때까지 사격만 멈춤 — 게임에선 늘 false
         public bool InputAllowed => !eco && !(HUD.I && HUD.I.PopupOpen);
 
-        void Awake() { I = this; Tables.Load(); }
+        void Awake() { I = this; Tables.Load(); SurvivalRun.Cur = null; Time.timeScale = 1f; }   // 12-01 생존의 던전 중에 화면을 다시 만들어도 멈춘 채로 남지 않게
 
         void Start()
         {
@@ -592,9 +592,10 @@ namespace KachiGun
                 Mode.Boss => new Color(0.8f, 0.68f, 0.68f),
                 Mode.Friend => new Color(0.9f, 0.86f, 0.72f),
                 Mode.Rift => new Color(0.8f, 0.72f, 0.98f),   // 11-20 차원 균열 = 보랏빛
+                Mode.Survival => SurvivalRun.Cur != null ? SurvivalRun.Cur.con.tint : Color.white,   // 12-01 구역 색
                 _ => Field.ChapterTint(S.Chapter),
             };
-            Field.I.SetMap(Tables.Chapter(S.Chapter).mapSprite);   // 11-11 챕터 좀비 색에 맞춘 배경 판 (세모 나무 · 죽은 나무 · 황폐)
+            Field.I.SetMap(mode == Mode.Survival && SurvivalRun.Cur != null ? SurvivalRun.Cur.con.map : Tables.Chapter(S.Chapter).mapSprite);   // 11-11 챕터 좀비 색에 맞춘 배경 판 (세모 나무 · 죽은 나무 · 황폐)
             Field.I.Tint(c);
         }
 
@@ -610,16 +611,20 @@ namespace KachiGun
             if (mode == Mode.Mine) { t.Hit(1, from, knock); return; }     // 광산 = 고정 피해 1 (11-20 치명타 · 연구 효과 없음)
             // 11-20 2차 업데이트: 치명타 → 보스(처형 · 프리즘 · 광전사의 뿔) / 일반(융단 폭격 · 화약통) → 빙결 · 감속 → 균열 중갑 → 맞음 → 번개 · 빙결 · 감속 (GameManager2.cs)
             double baseDmg = dmg;
-            bool crit = src != SrcProc && Tactics.CritChance > 0 && Random.value * 100 < Tactics.CritChance;
-            if (crit) dmg *= Tactics.CritMul;
+            var run = mode == Mode.Survival ? SurvivalRun.Cur : null;   // 12-01 생존의 던전 한 판 버프
+            double critPct = Tactics.CritChance + (run != null ? run.CritChance(SurvivalRun.hitType) : 0);
+            bool crit = src != SrcProc && critPct > 0 && Random.value * 100 < critPct;
+            if (crit) dmg *= Tactics.CritMul + (run != null ? run.CritDmg(SurvivalRun.hitType) : 0);
             var z = t as Zombie;
             if (z != null) dmg *= z.isBoss ? bossMul * BossPhaseMul(z) * Tactics.BossDmgMul : Tactics.NormalDmgMul;
             if (z != null && z.Frozen) dmg *= 1 + Tactics.FrostDmgPct / 100;   // 11-20 2차 수정: 빙결된 적 +10%
             if (z != null && z.Slowed && Tactics.SlowDmgPct > 0) dmg *= 1 + Tactics.SlowDmgPct / 100;   // 11-20 제압 사격: 감속된 적 +%
             if (mode == Mode.Rift) dmg *= ArmorMul(src, crit);
+            if (run != null && z != null) { dmg = run.Modify(z, dmg, src, crit); if (dmg < 0) return; }   // 회피 · 방어막 = 피해 없음
             Fx.critHit = crit;
             t.Hit(dmg, from, knock);
             Fx.critHit = false;
+            if (run != null && z != null) { z.runKnock = 1f; run.AfterHit(z, baseDmg, src, crit, bossMul); }
             if (z != null && src != SrcProc && src != SrcExplode) AfterHit(z, baseDmg);
         }
 
@@ -632,6 +637,7 @@ namespace KachiGun
                 CodexAdd(z.row);            // 11-20 좀비 도감: 어디서 잡아도
                 if (mode != Mode.Mine) CorpseBlast(z);   // 11-20 연쇄 폭발
                 if (mode == Mode.Rift) { RiftKilled(); return; }
+                if (mode == Mode.Survival) { SurvKilled(z); return; }   // 12-01
                 if (mode == Mode.Stage)
                 {
                     double g = z.gold * Stats.GoldMul * (z.row != null && z.row.role == "보물" ? Tactics.TreasureGoldMul : 1);   // 11-20 보물 추적 (도적의 주머니는 GoldMul 에 — 방치 · 미션도)
@@ -1378,6 +1384,7 @@ namespace KachiGun
         void DungeonTick(float dt)
         {
             if (dungeonOver) return;
+            if (mode == Mode.Survival) { SurvivalTick(dt); return; }   // 12-01 GameManagerSurvival.cs
             if (mode == Mode.Mine && mineDoneT > 0)
             {
                 mineDoneT -= dt;
@@ -1412,6 +1419,7 @@ namespace KachiGun
             if (mode == Mode.Challenge) { title = win ? L.F("도전 {0} 성공!", dungeonChapter) : FailTitle; if (win) reward = Tables.Challenge(dungeonChapter).reward; }
             else if (mode == Mode.Mine) { title = L.T("채굴 끝!"); reward = Math.Round(dungeonGems, 1); }
             else if (mode == Mode.Rift) { EndRift(win); return; }   // 11-20 GameManager2.cs
+            else if (mode == Mode.Survival) { EndSurvival(win); return; }   // 12-01
             else if (mode == Mode.Friend)
             {
                 // 11-18 이기면 카드를 여기서 정해 결과 창에 보여 주고, [받기] 때 넣음 · 지면 티켓은 돌아오지 않음 (기획 6번)
@@ -1441,6 +1449,7 @@ namespace KachiGun
                     HUD.I?.Toast(L.F("다음 입장은 Lv.{0} 으로 골라 두었어요 (던전 창 화살표로 바꿀 수 있어요)", friendRunLv - 1));
                 }
             }
+            else if (mode == Mode.Survival) { }   // 12-01 보상은 이긴 순간에 줌 (EndSurvival)
             else if (mode == Mode.Rift) ClaimRift(reward, win);   // 11-20 파편 (광고 = 배율) · 첫 돌파 보너스
             else if (win || mode == Mode.Mine)
             {
@@ -1453,6 +1462,7 @@ namespace KachiGun
 
         public void ExitDungeon()
         {
+            CloseSurvival();   // 12-01
             ClearTargets();
             mode = Mode.Stage;
             dungeonOver = false;

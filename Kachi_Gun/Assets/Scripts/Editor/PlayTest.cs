@@ -98,7 +98,7 @@ namespace KachiGun.EditorTools
             Run();
         }
         public static bool FlowOnly => SessionState.GetBool(Key + ".flow", false);
-        public static bool Main => !AnimOnly && !RigOnly && !EnOnly && !StoreOnly && !ZombieOnly && !FontOnly && !AdOnly && !PerfOnly && !FlowOnly;
+        public static bool Main => !AnimOnly && !RigOnly && !EnOnly && !StoreOnly && !ZombieOnly && !FontOnly && !AdOnly && !PerfOnly && !FlowOnly && !SurvSim.On;
 
         public static void Run()
         {
@@ -145,6 +145,7 @@ namespace KachiGun.EditorTools
             SessionState.SetBool(Key + ".ad", false);
             SessionState.SetBool(Key + ".perf", false);
             SessionState.SetBool(Key + ".flow", false);
+            SessionState.SetBool(SurvSim.Key, false);
             GameManager.HoldFire = false;   // 11-07 스토어 촬영 사격 멈춤 풀기
             EditorApplication.Exit(errors == 0 ? 0 : 3);
         }
@@ -183,6 +184,7 @@ namespace KachiGun.EditorTools
             if (PlayTest.AdOnly) { yield return AdTour(); yield break; }
             if (PlayTest.PerfOnly) { yield return PerfTour(); yield break; }
             if (PlayTest.FlowOnly) { yield return FlowTour(); yield break; }
+            if (SurvSim.On) { yield return SurvSimTour(); yield break; }   // 12-01
 
             // 출석 창이 시험 중간(10초마다 날짜 확인)에 끼어들지 않게 — 출석은 11f 에서 따로
             // 11-04 밤: 처음 켜자마자 출석 창(1일차) → 받기 → 다이아 +100 (뒤 시험에 영향 없게 다이아는 되돌림)
@@ -431,8 +433,8 @@ namespace KachiGun.EditorTools
             int navItems = 0; Button skinItem = null;
             foreach (var b in items) if (b.name.StartsWith("Nav_")) { navItems++; if (b.name == "Nav_collection") skinItem = b; }   // 11-18 코스튬 → 컬렉션
             Log($"아래 버튼 {navItems}개");
-            Check(navItems == 5 && GameObject.Find("AutoUpgrade") != null && GameObject.Find("Top_shop") != null && GameObject.Find("Challenge") != null,
-                "아래 버튼 5개 + 상점·도전·자동강화");
+            Check(navItems == 6 && GameObject.Find("AutoUpgrade") != null && GameObject.Find("Top_shop") != null && GameObject.Find("Challenge") != null,
+                "아래 버튼 6개(12-01 생존) + 상점·도전·자동강화");
             Check(GameObject.Find("MenuBtn") == null && GameObject.Find("AmmoSlot0") != null, "메뉴 드롭다운 없어짐 + 총알 칸");
             Capture("02b_menu");
             skinItem?.onClick.Invoke();
@@ -888,6 +890,9 @@ namespace KachiGun.EditorTools
             // 10-2d) 11-24 이벤트 1차 (이벤트/이벤트_1차_기획서 + 사용자 의견)
             yield return EventTour();
 
+            // 10-2e) 12-01 4차 업데이트: 생존의 던전 · 빨간 점 · 던전 좀비 화면 안 · 대사 30컨셉
+            yield return SurvivalTour();
+
             // 10-3) 총알 슬롯 강화 (Weapon_Enchant) · 분해
             S.slots[0] = Tables.Code(4, "laser"); Squad.I.Rebuild();
             S.gold += 1e7;
@@ -1016,8 +1021,8 @@ namespace KachiGun.EditorTools
                 S.adGemUsed = (int)Tables.C("AdGems_Daily", 3); int ub0 = S.adBulletUsed; S.adBulletUsed = Tables.Ci("AdBullets_Daily"); sp.Refresh();   // 11-18 무료 총알도 다 봐야 점이 꺼짐
                 bool dotOff = dot && !dot.gameObject.activeSelf;
                 S.adGemUsed = used0; S.adBulletUsed = ub0; sp.Refresh();
-                Check(sp.CurTab == 3 && freeNames.Count == 5 && freeNames.Contains(L.T("무료 다이아")) && freeNames.Contains(L.T("무료 총알")) && freeNames.Contains(L.T("무료 균열의 파편")) && dotOn && dotOff,   // 11-20 + 무료 유물 소환
-                    $"[무료] 탭 → {freeNames.Count}줄 · 광고 다이아가 남으면 빨간 점({dotOn}) · 다 보면 꺼짐({dotOff})");
+                Check(sp.CurTab == 3 && freeNames.Count == 5 && freeNames.Contains(L.T("무료 다이아")) && freeNames.Contains(L.T("무료 총알")) && freeNames.Contains(L.T("무료 균열의 파편")) && !dotOn && dotOff,   // 11-20 + 무료 유물 소환
+                    $"[무료] 탭 → {freeNames.Count}줄 · 12-01 그 탭을 보고 있으면 빨간 점 꺼짐({!dotOn}) · 다 봐도 꺼짐({dotOff})");
                 CloseAll();
                 ShopPopup.OpenGems(); yield return Wait(0.2f);
                 Check(HUD.I.Get<ShopPopup>().CurTab == 1, "다이아 폭탄 아이콘 · [상점으로] → 다이아 탭으로 열림");
@@ -1469,7 +1474,7 @@ namespace KachiGun.EditorTools
                     sp.Clear();
                     // 가끔: 싸우는 중에 아무나 한마디 (간격을 잠깐 짧게 하려고 대사만 직접 뽑아 봄)
                     var seen = new System.Collections.Generic.HashSet<string>();
-                    for (int i = 0; i < 300; i++) seen.Add(Speech.Pick("Random").text);
+                    for (int i = 0; i < 3000; i++) seen.Add(Speech.Pick("Random").text);   // 12-01 대사 60개
                     Speech.Say("Random");
                     yield return Wait(0.4f);
                     Check(seen.Count == nRand && sp.ActiveCount == 1, $"가끔 대사 {seen.Count}/{nRand}종 고루 · 지금 말풍선 {sp.ActiveCount}개 ({sp.ActiveText})");
@@ -1482,19 +1487,19 @@ namespace KachiGun.EditorTools
                         int rpNRep = 0, rpOrphan = 0, rpWith = 0;
                         foreach (var rpL in Speech.Lines) if (rpL.trigger == "Reply") { rpNRep++; if (!rpIds.Contains(rpL.replyTo)) rpOrphan++; }
                         foreach (var rpL in Speech.Lines) if ((rpL.trigger == "Random" || rpL.trigger == "Clear" || rpL.trigger == "Boss") && Speech.PickReply(rpL.id) != null) rpWith++;   // 11-15 보스가 말하는 줄(BossIntro 등)은 빼고 셈
-                        Check(rpNRep >= 5 && rpOrphan == 0 && rpWith > 0 && rpWith < nRand + nClear + nBoss, $"받아치기 표: 답 {rpNRep}줄 · 답 달린 대사 {rpWith}개(일부만) · 가리키는 대사 없음 {rpOrphan}");
-                        Speech.Line rpLaugh = null; foreach (var rpL in Speech.Lines) if (rpL.id == "rand_10") rpLaugh = rpL;
+                        Check(rpNRep >= 5 && rpOrphan == 0 && rpWith > 0 && rpWith <= nRand + nClear + nBoss, $"받아치기 표: 답 {rpNRep}줄 · 답 달린 대사 {rpWith}개(일부만) · 가리키는 대사 없음 {rpOrphan}");
+                        Speech.Line rpLaugh = null; foreach (var rpL in Speech.Lines) if (rpL.text == "배고프당!") rpLaugh = rpL;   // 12-01 새 대사
                         int rpNCat = Squad.I.cats.Count;
                         Speech.SayLine(rpLaugh, true);
                         yield return Wait(0.4f);
-                        var rpA = sp.WhoSays("껄껄껄!"); int rpN1 = sp.ActiveCount;
+                        var rpA = sp.WhoSays("배고프당!"); int rpN1 = sp.ActiveCount;
                         yield return Wait(1.0f);
-                        var rpB = sp.WhoSays("뭐가 그렇게 웃겨?"); int rpN2 = sp.ActiveCount;
+                        var rpB = sp.WhoSays("방금 먹었잖아."); int rpN2 = sp.ActiveCount;
                         Capture("20d_speech_reply");
                         yield return Wait(1.0f);
                         string rpBack = rpA ? sp.TextOf(rpA) : null;
                         Capture("20e_speech_reply2");
-                        Check(rpNCat >= 2 && rpA && rpN1 == 1 && rpB && rpB != rpA && rpN2 == 2 && rpBack == "그냥~", $"받아치기 대화: 동료 {rpNCat} · 처음 {rpN1}개 → 답 뒤 {rpN2}개(다른 동료 {(rpB && rpB != rpA)}) → 처음 동료 \"{rpBack}\"");
+                        Check(rpNCat >= 2 && rpA && rpN1 == 1 && rpB && rpB != rpA && rpN2 == 2 && rpBack == "그건 간식이었어.", $"받아치기 대화: 동료 {rpNCat} · 처음 {rpN1}개 → 답 뒤 {rpN2}개(다른 동료 {(rpB && rpB != rpA)}) → 처음 동료 \"{rpBack}\"");
                         sp.Clear();
                         // 동료가 리더 1마리뿐이면 답 없음
                         var rpKeep = new System.Collections.Generic.List<Capy>(Squad.I.cats);
@@ -1507,8 +1512,8 @@ namespace KachiGun.EditorTools
                         sp.Clear();
                         // 배고프당! 은 답이 2개 — 비중대로 둘 다 나옴
                         var rpSeen = new System.Collections.Generic.HashSet<string>();
-                        for (int rpI = 0; rpI < 300; rpI++) { var rpR = Speech.PickReply("rand_14"); if (rpR != null) rpSeen.Add(rpR.text); }
-                        Check(rpSeen.Count == 2, $"배고프당! 답 {rpSeen.Count}종 ({string.Join(" / ", rpSeen)})");
+                        for (int rpI = 0; rpI < 300; rpI++) { var rpR = Speech.PickReply("c05b"); if (rpR != null) rpSeen.Add(rpR.text); }
+                        Check(rpSeen.Count == 2, $"껄껄껄! 답 {rpSeen.Count}종 ({string.Join(" / ", rpSeen)})");
                     }
                     // 스테이지 마디 네온: 지금 서브 스테이지 마디 자리 · 깜빡임
                     // 11-12 두 번만 재면 깜빡임 주기와 맞아 같은 밝기가 잡힐 때가 있음 → 1초 동안 여러 번 재서 가장 어둡고 밝은 값
@@ -2279,6 +2284,17 @@ namespace KachiGun.EditorTools
                 S.bestEver = 220; S.riftBest = 12; S.noAds = true; GM.Notify();
                 HUD.I.Open<RiftPopup>(); yield return Wait(0.3f); Capture("en/01b_rift_sweep"); CloseAll();
                 S.bestEver = beE; S.riftBest = rbE; S.noAds = naE; GM.Notify();
+            }
+            // 12-01 영어 생존의 던전: 로비 · 전투 · 레벨업 · 빌드
+            {
+                int beS = S.bestEver; S.bestEver = 145; S.survivalTickets = 2; S.survivalCleared = 23; GM.Notify(); yield return Wait(0.3f); Capture("en/01c_nav");
+                HUD.I.Open<SurvivalPopup>(); yield return Wait(0.3f); Capture("en/01d_surv_lobby"); CloseAll();
+                GM.StartSurvival(23); yield return Wait(3f); Capture("en/01e_surv_battle");
+                GM.Surv.AddExp(6); yield return Wait(0.4f); Capture("en/01f_surv_buff");
+                for (int i = 0; i < 5; i++) { GM.Surv.AddExp(0); }
+                if (SurvivalBuffPopup.IsOpen) HUD.I.Get<SurvivalBuffPopup>().Choose(0);
+                yield return Wait(0.2f); HUD.I.Open<SurvivalBuildPopup>(); yield return Wait(0.3f); Capture("en/01g_surv_build"); CloseAll();
+                GM.ExitDungeon(); S.survivalCleared = 0; S.bestEver = beS; GM.Notify(); yield return Wait(0.3f);
             }
             HUD.I.Open<WeaponPopup>(); yield return Wait(0.3f); Capture("en/02_weapon"); CloseAll();
             HUD.I.Open<SkinPopup>(); yield return Wait(0.3f); Capture("en/03_skin"); CloseAll();

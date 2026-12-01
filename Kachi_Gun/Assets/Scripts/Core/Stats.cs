@@ -43,6 +43,7 @@ namespace KachiGun
         // 11-08: 스킨·보급품 합은 가진 목록이 바뀔 때만 다시 셈 (전엔 총알 한 발·좀비 한 마리마다 표 전체를 돌았음)
         //        목록 내용으로 지문을 만들어 비교 — 개수가 같아도 내용이 바뀌면(세이브 바꾸기·시험) 다시 셈
         static SaveData sumOf; static long sumKey = long.MinValue;
+        static double vAtk, vSpd, vGold, vBoss, vCrit, vBase;   // 12-01 생존의 던전 영구 능력치 (%)
         static double sAtk, sSpd, sGold, pAtk, pSpd, pGold, pBoss, fAtk, fSpd, fGold, fBoss;
         static void Sums()
         {
@@ -53,12 +54,21 @@ namespace KachiGun
             foreach (var i in s.supplies) k = k * 31 + i + 1;
             k = k * 137 + 11;
             foreach (var i in s.friendLv) k = k * 31 + i + 1;
+            k = k * 139 + 13 + s.survivalCleared;
+            foreach (var i in s.survivalConceptClaimed) k = k * 31 + i + 1;
             if (ReferenceEquals(s, sumOf) && k == sumKey) return;
             sumOf = s; sumKey = k;
             sAtk = sSpd = sGold = 0;
             foreach (var i in s.skins) { var r = Skin(i); if (r == null) continue; sAtk += r.atk; sSpd += r.spd; sGold += r.gold; }
             pAtk = pSpd = pGold = pBoss = 0;
             foreach (var r in Tables.Supplies) if (s.supplies.Contains(r.id)) { pAtk += r.atk; pSpd += r.spd; pGold += r.gold; pBoss += r.boss; }
+            vAtk = vSpd = vGold = vBoss = vCrit = vBase = 0;
+            foreach (var v in Tables.SurvStages)
+            {
+                if (v.id >= s.survivalCleared) break;
+                switch (v.stat) { case "Atk": vAtk += v.statVal; break; case "Spd": vSpd += v.statVal; break; case "Gold": vGold += v.statVal; break; case "Boss": vBoss += v.statVal; break; case "Crit": vCrit += v.statVal; break; case "Base": vBase += v.statVal; break; }
+            }
+            foreach (var v in Tables.SurvConcepts) if (s.survivalConceptClaimed.Contains(v.id)) vAtk += v.clearAtk;   // 구역 정복 보상
             fAtk = fSpd = fGold = fBoss = 0;
             foreach (var r in Tables.Friends)
             {
@@ -68,6 +78,14 @@ namespace KachiGun
                 switch (r.stat) { case "Atk": fAtk += b; break; case "Spd": fSpd += b; break; case "Gold": fGold += b; break; case "Boss": fBoss += b; break; }
             }
         }
+
+        // ---------- 12-01 생존의 던전: 깬 스테이지 · 정복 보상의 영구 능력치 (%) — 합 = 보급품 25종의 70% (사용자 결정) ----------
+        public static double SurvAtk { get { Sums(); return vAtk; } }
+        public static double SurvSpd { get { Sums(); return vSpd; } }
+        public static double SurvGold { get { Sums(); return vGold; } }
+        public static double SurvBoss { get { Sums(); return vBoss; } }
+        public static double SurvCrit { get { Sums(); return vCrit; } }
+        public static double SurvBase { get { Sums(); return vBase; } }
 
         // ---------- 총알 슬롯 강화 (장착 칸마다, 효과 = 표 값 x 장착한 총알 등급 배율) ----------
         /// <summary>그 칸에 장착한 총알 등급이 허용하는 최대 강화 레벨</summary>
@@ -89,20 +107,22 @@ namespace KachiGun
 
         // ---------- 버프 (Buff_Table) ----------
         public static bool BuffAtk => S.buffAtkEnd > SaveData.NowD;
+        /// <summary>12-01 지금 공격력에 들어가는 광고 버프 (생존의 던전에선 안 씀 — 사용자 결정)</summary>
+        public static bool BuffAtkOn => BuffAtk && (GameManager.I == null || GameManager.I.mode != GameManager.Mode.Survival);
         public static bool BuffGold => S.buffGoldEnd > SaveData.NowD;
 
         // ---------- 최종 ----------
-        public static double AtkMul => Power(S.lvAtk) / 100.0 * (1 + SkinAtk / 100) * (1 + SupplyAtk / 100) * (1 + FriendAtk / 100) * Tactics.AtkMul * (BuffAtk ? Tables.Buff("buff_atk").mul : 1);
-        public static double SpdMul => Speed(S.lvSpd) / 100.0 * (1 + SkinSpd / 100) * (1 + SupplySpd / 100) * (1 + FriendSpd / 100) * Tactics.SpdMul;
-        public static double GoldMul => Money(S.lvGold) / 100.0 * (1 + SkinGold / 100) * (1 + SupplyGold / 100) * (1 + FriendGold / 100) * Tactics.GoldMul * (BuffGold ? Tables.Buff("buff_gold").mul : 1);
+        public static double AtkMul => Power(S.lvAtk) / 100.0 * (1 + SkinAtk / 100) * (1 + SupplyAtk / 100) * (1 + FriendAtk / 100) * (1 + SurvAtk / 100) * Tactics.AtkMul * (BuffAtkOn ? Tables.Buff("buff_atk").mul : 1);
+        public static double SpdMul => Speed(S.lvSpd) / 100.0 * (1 + SkinSpd / 100) * (1 + SupplySpd / 100) * (1 + FriendSpd / 100) * (1 + SurvSpd / 100) * Tactics.SpdMul;
+        public static double GoldMul => Money(S.lvGold) / 100.0 * (1 + SkinGold / 100) * (1 + SupplyGold / 100) * (1 + FriendGold / 100) * (1 + SurvGold / 100) * Tactics.GoldMul * (BuffGold ? Tables.Buff("buff_gold").mul : 1);
 
         /// <summary>slot = 쏘는 카피바라의 장착 칸 (-1 = 슬롯 강화 없음). 공속 상한을 넘은 만큼 1:1 로 곱함</summary>
         public static double Damage(WeaponRow w, int slot = -1) => w.atk * AtkMul * (slot >= 0 ? 1 + SlotAtkPct(slot) / 100 : 1) * SpeedOverflow(w, slot) * Tactics.TypeDmgMul(w.type);   // 11-20 근접 제압 · 관통 일섬
         public static double BossMul(int slot = -1) => 1 + (SupplyBoss + FriendBoss + (slot >= 0 ? SlotBossPct(slot) : 0)) / 100;   // 11-20 시너지·유물 보스 피해는 GameManager.Damage 에서 따로 곱 (Tactics.BossDmgMul)
 
-        static float MinInterval => Tables.P("Min_Fire_Interval", 0.06f);
+        public static float MinInterval => Tables.P("Min_Fire_Interval", 0.06f);
         /// <summary>상한 없이 계산한 발사 간격</summary>
-        static double RawInterval(WeaponRow w, int slot) => w.interval / (SpdMul * (slot >= 0 ? 1 + SlotSpdPct(slot) / 100 : 1));
+        public static double RawInterval(WeaponRow w, int slot) => w.interval / (SpdMul * (slot >= 0 ? 1 + SlotSpdPct(slot) / 100 : 1));
         /// <summary>실제 발사 간격 (최소 Min_Fire_Interval)</summary>
         public static float Interval(WeaponRow w, int slot = -1) => Math.Max(MinInterval, (float)RawInterval(w, slot));
         /// <summary>공속이 상한(Min_Fire_Interval)을 넘으면 넘친 배율 그대로 공격력 배율로 (1 = 안 넘침). 초당 피해가 상한 없이 공속에 비례</summary>
@@ -120,7 +140,7 @@ namespace KachiGun
         public static double SquadDps()
         {
             double d = SquadCombatDps() * Tactics.ExpectedCritMul * Tactics.NormalDmgMul;   // 11-20 치명타 평균 · 융단 폭격 · 화약통 인형
-            if (BuffAtk) d /= Tables.Buff("buff_atk").mul;
+            if (BuffAtkOn) d /= Tables.Buff("buff_atk").mul;
             return d;
         }
 
@@ -156,7 +176,7 @@ namespace KachiGun
                 if (lead <= 0) lead = d;   // 맨 앞 칸 = 리더 (리더 칸이 비면 다음 카피바라 — Squad.Leader 와 같음)
             }
             if (sum <= 0) return 0;
-            if (BuffAtk) { double b = Tables.Buff("buff_atk").mul; sum /= b; lead /= b; }
+            if (BuffAtkOn) { double b = Tables.Buff("buff_atk").mul; sum /= b; lead /= b; }
 
             double gun = sum;
             if (Tactics.PhantomPct > 0)
@@ -177,7 +197,7 @@ namespace KachiGun
             total *= Tactics.NormalDmgMul * (1 - bw) + boss * bw;
             total *= 1 + Uptime(hits, Tactics.FrostChance, Tables.C("Frost_Time", 1.5)) * Tactics.FrostDmgPct / 100;
             total *= 1 + Uptime(hits, Tactics.SlowChance, Tables.C("Syn_Slow_Time", 2)) * Tactics.SlowDmgPct / 100;
-            total *= 1 + Tactics.ShieldPct / 100 * Math.Max(0, Tables.C("Power_Base_W", 0.1));
+            total *= 1 + (Tactics.ShieldPct + SurvBase) / 100 * Math.Max(0, Tables.C("Power_Base_W", 0.1));
             return total * Tables.C("Power_Mul", 1);
         }
         /// <summary>한 발마다 확률(%)로 sec 초 걸리는 효과가 걸려 있는 시간 비율 (0~1)</summary>

@@ -94,6 +94,25 @@ namespace KachiGun.EditorTools
 
             EditorGUILayout.Space(8);
 
+            // ---------- 12-01 생존의 던전 ----------
+            GUILayout.Label($"생존의 던전  깬 스테이지 {s.survivalCleared}/50 · 입장 {s.survivalTickets}", EditorStyles.boldLabel);
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                if (GUILayout.Button("입장 +10")) { s.survivalTickets += 10; Apply(false); }
+                if (GUILayout.Button("깬 것 -1")) { SurvCheat(s.survivalCleared - 1); }
+                if (GUILayout.Button("+1")) { SurvCheat(s.survivalCleared + 1); }
+                if (GUILayout.Button("+5")) { SurvCheat(s.survivalCleared + 5); }
+                if (GUILayout.Button("0으로")) { SurvCheat(0); }
+            }
+            if (Application.isPlaying && GameManager.I != null && GameManager.I.Surv != null)
+                using (new EditorGUILayout.HorizontalScope())
+                {
+                    if (GUILayout.Button("경험치 (레벨 업)")) GameManager.I.Surv.AddExp(GameManager.I.Surv.NeedExp);
+                    if (GUILayout.Button("지금 좀비 모두 처치")) GameManager.I.KillAllForTest();
+                }
+
+            EditorGUILayout.Space(8);
+
             // ---------- 11-24 이벤트 미리 보기 (시작 전에도 에디터에서만 보임) ----------
             GUILayout.Label($"이벤트  코인 {s.eventCoins} · 누적 뽑기 {s.eventPulls}", EditorStyles.boldLabel);
             bool pv = EditorGUILayout.ToggleLeft("시작 전 미리 보기 (에디터 전용)", GameManager.EventPreviewOn);
@@ -110,6 +129,15 @@ namespace KachiGun.EditorTools
                 if (GUILayout.Button("코인 +100")) { s.eventCoins += 100; Apply(false); }
                 if (GUILayout.Button("이벤트 창") && Application.isPlaying && GameManager.I != null && GameManager.I.EventOn) EventPopup.OpenTab(0);
             }
+        }
+
+        static void SurvCheat(int n)
+        {
+            var s = SaveData.Cur;
+            s.survivalCleared = Mathf.Clamp(n, 0, 50);
+            s.survivalSel = -1;
+            s.survivalConceptClaimed.RemoveAll(c => c * 5 > s.survivalCleared);
+            Apply(false);
         }
 
         static void EventApply()

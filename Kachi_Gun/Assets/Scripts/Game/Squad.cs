@@ -56,14 +56,14 @@ namespace KachiGun
             var gm = GameManager.I;
 
             // 스테이지: 자리 고정 (11-15 전진 중엔 그 자리에서 걷는 그림 — 땅이 흐름)
-            if (gm.mode == GameManager.Mode.Stage)
+            if (gm.mode == GameManager.Mode.Stage || gm.mode == GameManager.Mode.Survival)   // 12-01 생존의 던전 = 고정 방어 진지
             {
                 Manual = false; blocked = false;
                 float rate = Mathf.Clamp(gm.WalkSpeedNow / GameManager.AdvanceSpeed, 1f, 2.2f);
                 for (int i = 0; i < cats.Count; i++)
                 {
                     cats[i].transform.position = Field.I.Home + Offset(i);
-                    cats[i].moving = gm.advancing;
+                    cats[i].moving = gm.advancing && gm.mode == GameManager.Mode.Stage;
                     cats[i].walkRate = rate;
                 }
                 if (marker) marker.gameObject.SetActive(false);

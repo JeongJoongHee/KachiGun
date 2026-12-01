@@ -67,6 +67,9 @@ namespace KachiGun
         class Card { public RectTransform rt, holder; public Text lv, val, cost, name; public Image img; }
         class SideBtn { public Button b; public Image icon; public GameObject lockIcon, dot; public Text label; public Func<bool> open; public string lockText; }
 
+        SurvivalHud survHud;
+        public SurvivalHud SurvHud => survHud;
+
         void Awake() { I = this; }
 
         // =====================================================================
@@ -82,6 +85,7 @@ namespace KachiGun
             BuildBottom();
             BuildNav();
             BuildDungeonHud();
+            survHud = SurvivalHud.Make(root);   // 12-01 생존의 던전 위쪽 표시
             BuildBossBar();
 
             // 토스트 (안내·오류·스테이지/보스 알림 모두 이것 하나로)
@@ -379,11 +383,15 @@ namespace KachiGun
 
         // ---------- 맨 아래 버튼 줄 (무기 · 스킨 · 보급품 · 보스 · 광산) ----------
         RectTransform navBar;
-        const float NavY = 12f, NavH = 128f, NavW = 198f, NavStep = 210f;
+        // 12-01 4차 업데이트: 아래 버튼 5개 → 6개 (끝에 [생존]) — 폭 198 → 166 · 간격 210 → 174 (Config Surv_On 0 = 예전 5개)
+        const float NavY = 12f, NavH = 128f;
+        static int NavCount => GameManager.SurvOn ? 6 : 5;
+        static float NavW => GameManager.SurvOn ? 166f : 198f;
+        static float NavStep => GameManager.SurvOn ? 174f : 210f;
 
         void BuildNav()
         {
-            navBar = UIKit.Rect(root, "NavBar").Place(0.5f, 0, new Vector2(0, NavY), new Vector2(NavStep * 5, NavH), new Vector2(0.5f, 0));
+            navBar = UIKit.Rect(root, "NavBar").Place(0.5f, 0, new Vector2(0, NavY), new Vector2(NavStep * NavCount, NavH), new Vector2(0.5f, 0));
             // 잠금 글 = Unlock_Roadmap 의 Lock_Toast_Message
             NavBtn(0, "weapon", "UI/icon_pistol", L.T("총알"), () => GM.WeaponOpen, "weapon", () => Open<WeaponPopup>());
             // 11-18 1차 업데이트: 코스튬 → [컬렉션](코스튬 · 보급품 · 카피친구 탭) · 보급품 자리 → [친구] 던전
@@ -393,6 +401,7 @@ namespace KachiGun
             side["friend"].icon.preserveAspect = true;
             NavBtn(3, "boss", null, L.T("보스"), () => GM.BossRaidOpen, "boss_raid", () => Confirm(ConfirmPopup.Kind.Boss));
             NavBtn(4, "mine", "UI/icon_gem", MineNav, () => GM.MineOpen, "mine", () => Confirm(ConfirmPopup.Kind.Mine));
+            if (GameManager.SurvOn) NavBtn(5, "survival", "Survival/nav_survival", L.T("생존"), () => GM.SurvOpen, "survival", () => Open<SurvivalPopup>());
         }
 
         void NavBtn(int i, string id, string icon, string label, Func<bool> open, string lockText, Action click)
@@ -404,14 +413,14 @@ namespace KachiGun
                 click();
             }, "Nav_" + id);
             sb.b.GetComponent<Image>().pixelsPerUnitMultiplier = 1.3f;   // 판 테두리를 버튼 크기에 맞게
-            var rt = ((RectTransform)sb.b.transform).Place(0.5f, 0, new Vector2(-NavStep * 2 + i * NavStep, 0), new Vector2(NavW, NavH), new Vector2(0.5f, 0));
+            var rt = ((RectTransform)sb.b.transform).Place(0.5f, 0, new Vector2((i - (NavCount - 1) * 0.5f) * NavStep, 0), new Vector2(NavW, NavH), new Vector2(0.5f, 0));
             var isz = icon != null ? new Vector2(64, 58) : new Vector2(76, 72);
             Image ic = UIKit.Img(rt, icon != null ? Art.Get(icon) : Art.Zombie("ogre")[0], isz, "Icon");
             if (icon == null) bossNavIcon = ic;
             ic.rectTransform.Place(0.5f, 1, new Vector2(0, icon != null ? -50 : -48), isz, new Vector2(0.5f, 0.5f));
             sb.icon = ic;
-            sb.label = UIKit.Fit(UIKit.Label(rt, label, 30, Color.white, TextAnchor.MiddleCenter, 3), 18);
-            sb.label.rectTransform.Place(0.5f, 0, new Vector2(0, 28), new Vector2(NavW - 10, 38), new Vector2(0.5f, 0.5f));
+            sb.label = UIKit.Fit(UIKit.Label(rt, label, GameManager.SurvOn ? 28 : 30, Color.white, TextAnchor.MiddleCenter, 3), 15);
+            sb.label.rectTransform.Place(0.5f, 0, new Vector2(0, 28), new Vector2(NavW - 8, 38), new Vector2(0.5f, 0.5f));
             var lk = UIKit.KitImg(rt, "lock", new Vector2(30, 43), "Lock");
             lk.rectTransform.Place(0.5f, 1, new Vector2(34, -66), new Vector2(30, 43), new Vector2(0.5f, 0.5f));
             sb.lockIcon = lk.gameObject;
@@ -574,7 +583,7 @@ namespace KachiGun
             if (paw.gameObject.activeSelf)
                 paw.anchoredPosition = new Vector2(-CardStep, CardY + 254 * CardScale + 56 + Mathf.Abs(Mathf.Sin(Time.unscaledTime * 5f)) * 22f);   // 공격력 카드 위에서 아래를 가리키며 콩콩
 
-            if (GM.mode != GameManager.Mode.Stage)
+            if (GM.mode != GameManager.Mode.Stage && GM.mode != GameManager.Mode.Survival)
             {
                 timerText.text = Mathf.CeilToInt(GM.dungeonTime).ToString();
                 timerText.color = GM.dungeonTime < 10 ? UIKit.Red : Color.white;
@@ -641,14 +650,15 @@ namespace KachiGun
             bool menu = GM.MenuOpen;
             missionBtn.gameObject.SetActive(menu);
             bool buffOpen = GM.Unlocked("buff");
-            missionDot.SetActive(GM.AnyMissionReady);
+            missionDot.SetActive(Dots.Show("mission"));   // 12-01 빨간 점 = Dots (그 창을 열어 보면 꺼지고 새 까닭이 생기면 다시)
             RefreshStarter();
             RefreshBomb();
             RefreshSss();
             RefreshEventRow();
             ecoBtn.gameObject.SetActive(GM.Unlocked("eco") && GM.mode == GameManager.Mode.Stage);
-            buffAtk.gameObject.SetActive(buffOpen);
-            buffGold.gameObject.SetActive(buffOpen);
+            bool surv = GM.mode == GameManager.Mode.Survival;   // 생존의 던전 = 광고 공격 버프 안 씀 (사용자 결정)
+            buffAtk.gameObject.SetActive(buffOpen && !surv);
+            buffGold.gameObject.SetActive(buffOpen && !surv);
             double now = SaveData.NowD;
             buffAtkT.text = Stats.BuffAtk ? Num.Time(S.buffAtkEnd - now) : L.T("공격") + " " + BuffX(true);
             buffGoldT.text = Stats.BuffGold ? Num.Time(S.buffGoldEnd - now) : L.T("골드") + " " + BuffX(false);
@@ -666,18 +676,23 @@ namespace KachiGun
             int cc = GM.ChallengeChapter;
             ch.label.text = cc > 0 ? L.F("도전 {0}", cc) : L.T("도전");
             ch.icon.color = cc > 0 ? Color.white : new Color(0.5f, 0.5f, 0.5f);
-            challengeDot.SetActive(cc > 0);
+            challengeDot.SetActive(Dots.Show("challenge"));
             S.RefreshDaily();
             side["mine"].label.text = GM.MineOpen ? $"{MineNav} {S.mineTickets}/{Tables.Ci("MineTickets")}" : MineNav;
             side["boss"].label.text = GM.BossRaidOpen ? $"{L.T("보스")} {S.bossTickets}/{Tables.Ci("BossRaidTickets")}" : L.T("보스");
             side["friend"].label.text = GM.FriendOpen ? $"{L.T("던전")} {S.friendTickets}/{Tables.Ci("FriendDgn_Tickets")}" : L.T("던전");
-            side["friend"].dot.SetActive(GM.FriendOpen && S.friendTickets > 0 || GM.RiftOpen && S.riftTickets > 0);   // 11-20 + 차원 균열 입장
-            side["collection"].dot.SetActive(GM.SkinOpen && (GM.FriendOpen && GM.AnyFriendReady || GM.AnyCodexReady || GM.AnyResearchReady));   // 11-18 카피친구 레벨 업 가능 · 11-20 도감 보상 · 연구 가능
-            side["weapon"].dot.SetActive(GM.WeaponOpen && GM.AnyRelicReady);   // 11-20 유물 무료 소환 · 소환 · 레벨 업 가능
-            side["mine"].dot.SetActive(GM.MineOpen && S.mineTickets > 0);
-            side["boss"].dot.SetActive(GM.BossRaidOpen && S.bossTickets > 0);
-            side["shop"].dot.SetActive(GM.Unlocked("shop") && GM.AdGemsLeft > 0);
-            if (gearDot) gearDot.SetActive(GM.NotesUnseen);   // 11-20 업데이트 내용
+            side["friend"].dot.SetActive(Dots.Show("friend"));   // 11-20 + 차원 균열 입장
+            side["collection"].dot.SetActive(Dots.Show("collection"));   // 11-18 카피친구 레벨 업 가능 · 11-20 도감 보상 · 연구 가능
+            side["weapon"].dot.SetActive(Dots.Show("weapon"));   // 11-20 유물 무료 소환 · 소환 · 레벨 업 가능
+            side["mine"].dot.SetActive(Dots.Show("mine"));
+            side["boss"].dot.SetActive(Dots.Show("boss"));
+            side["shop"].dot.SetActive(Dots.Show("shop"));
+            if (side.TryGetValue("survival", out var svb))
+            {
+                svb.label.text = GM.SurvOpen ? $"{L.T("생존")} {S.survivalTickets}/{Tables.Ci("Surv_Tickets")}" : L.T("생존");
+                svb.dot.SetActive(Dots.Show("survival"));
+            }
+            if (gearDot) gearDot.SetActive(Dots.Show("gear"));   // 11-20 업데이트 내용
             if (autoState)
             {
                 autoState.text = S.autoUpgrade ? (S.autoOn ? "ON" : "OFF") : "";
@@ -686,9 +701,9 @@ namespace KachiGun
             }
             RefreshSlots();
 
-            pctFill.rectTransform.anchorMax = new Vector2(Mathf.Max(0.03f, GM.StageProgress), 1);
-            pctFill.sprite = Art.Kit(GM.bossPhase ? "bar_red" : "bar_green");
-            pctText.text = GM.bossPhase ? L.F("보스! {0}초", Mathf.CeilToInt(GM.bossTime)) : GM.BossFarm ? (GM.FarmRetryNext ? L.T("반복 사냥 중 — 강화 후 다시 도전!") : L.T("반복 사냥 중 — 강화 후 보스 도전!")) : Mathf.FloorToInt(GM.StageProgress * 100) + "%";
+            pctFill.rectTransform.anchorMax = new Vector2(Mathf.Max(0.03f, surv ? GM.SurvProgress : GM.StageProgress), 1);
+            pctFill.sprite = Art.Kit(GM.bossPhase || surv && GM.SurvBossPhase ? "bar_red" : "bar_green");
+            pctText.text = surv && GM.Surv != null ? GM.Surv.st.Label + " " + L.T(GM.Surv.st.name) : GM.bossPhase ? L.F("보스! {0}초", Mathf.CeilToInt(GM.bossTime)) : GM.BossFarm ? (GM.FarmRetryNext ? L.T("반복 사냥 중 — 강화 후 다시 도전!") : L.T("반복 사냥 중 — 강화 후 보스 도전!")) : Mathf.FloorToInt(GM.StageProgress * 100) + "%";
             bool showBoss = GM.mode == GameManager.Mode.Stage && GM.BossFarm && !GM.bossPhase;
             if (bossBtn.gameObject.activeSelf != showBoss) bossBtn.gameObject.SetActive(showBoss);
             if (showBoss) { string bt = GM.FarmRetryNext ? L.T("다음 스테이지 도전") : L.T("보스 도전"); var bl = UIKit.LabelOf(bossBtn); if (bl.text != bt) bl.text = bt; }   // 11-20 본진이 무너져 물러났으면
@@ -733,7 +748,7 @@ namespace KachiGun
             if (!show) return;
             string d = "D-" + GM.EventDaysLeft;
             if (eventDays.text != d) eventDays.text = d;
-            eventDot.SetActive(GM.EventDot);
+            eventDot.SetActive(Dots.Show("event"));
         }
 
         /// <summary>11-24 사용자 "다이아 폭탄 옆에 SS 총알 지급처럼 SSS 랜덤 총알 / 2900원 아이콘": 상점의 sss_random_bullet(계정당 Sss_Bullet_Limit 번)을
@@ -985,7 +1000,7 @@ namespace KachiGun
         {
             bool stage = GM.mode == GameManager.Mode.Stage;
             stageGroup.gameObject.SetActive(stage);
-            dungeonGroup.gameObject.SetActive(!stage);
+            dungeonGroup.gameObject.SetActive(!stage && GM.mode != GameManager.Mode.Survival);
             navBar.gameObject.SetActive(stage);
             if (bossBtnIcon) bossBtnIcon.sprite = Art.Zombie(BossId(Tables.Stage((S.Chapter - 1) * 5 + 4).bossId))[0];   // 이 챕터 보스
             if (bossNavIcon) bossNavIcon.sprite = Art.Zombie(BossId(Tables.BossRaid(S.bossLv).bossId))[0];               // 다음 보스 던전 보스
@@ -1189,6 +1204,7 @@ namespace KachiGun
             Make<WeaponPopup>(); Make<WeaponInfoPopup>(); Make<SkinPopup>(); Make<SupplyPopup>(); Make<FriendPopup>(); Make<FriendDungeonPopup>();
             Make<ShopPopup>(); Make<MissionPopup>(); Make<ConfirmPopup>(); Make<ResultPopup>();
             Make<RelicPopup>(); Make<CodexPopup>(); Make<ResearchPopup>(); Make<RiftPopup>();   // 11-20 2차 업데이트
+            if (GameManager.SurvOn) { Make<SurvivalPopup>(); Make<SurvivalBuffPopup>(); Make<SurvivalBuildPopup>(); }   // 12-01
             var made = new List<Popup>(popups.Values);
             foreach (var p in made) p.gameObject.SetActive(true);
             Canvas.ForceUpdateCanvases();                   // 글자 그물·글꼴 그림을 지금 만듦 (화면에 그려지기 전에 다시 닫음)
